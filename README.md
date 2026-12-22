@@ -137,5 +137,3 @@ After the fall of King's Landing, Jon stabbed Daenerys to death in the throne ro
 The short summaries of each book are the pack's own readings, written for this fictional trial exercise. Check them against the books themselves if the course needs close academic reading or exact quotations.
 
 Names are spelled as in the TV series: Tyrion Lannister and Daenerys Targaryen.
-#   T r i b u n a l  
- 

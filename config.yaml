@@ -1,0 +1,11 @@
+# Model and provider are set here (or via env vars), never hard-coded in code.
+llm:
+  provider: anthropic
+  model: claude-sonnet-5-5
+  temperature: 0.7
+  max_tokens: 2000
+retries:
+  max_validation_retries: 2
+paths:
+  assets: assets
+  runs: runs

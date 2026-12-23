@@ -231,14 +231,16 @@ class GeminiProvider(Provider):
         from google import genai
         from google.genai import types
 
-        client = genai.Client(
+        # Keep a reference: a genai.Client closes its HTTP client when garbage-collected, and
+        # returning only the bound method would let that happen before the first request.
+        self._client = genai.Client(
             api_key=key,
             http_options=types.HttpOptions(
                 timeout=REQUEST_TIMEOUT_MS,
                 retry_options=types.HttpRetryOptions(attempts=NETWORK_ATTEMPTS),
             ),
         )
-        return client.models.generate_content
+        return self._client.models.generate_content
 
     def build_request(self, system: str, messages: list[Any], schema: dict[str, Any]) -> dict[str, Any]:
         from google.genai import types

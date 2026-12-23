@@ -348,3 +348,34 @@ def test_a_bad_finish_reason_is_resent_unchanged_and_not_replayed():
                                  validate=Box.model_validate)
     assert [r.outcome for r in records] == ["refusal", "ok"]
     assert fake.requests[1]["contents"] == fake.requests[0]["contents"]
+
+
+# --- regression: the real client must stay alive (found in the first live run) -----------------------------
+
+def test_the_real_client_is_kept_alive_and_built_from_config_and_key(monkeypatch):
+    import gc
+
+    import google.genai as genai
+
+    made = {}
+
+    class FakeClient:
+        closed = False
+
+        def __init__(self, **kwargs):
+            made.update(kwargs)
+            self.models = type("M", (), {"generate_content": staticmethod(lambda **k: "ok")})()
+
+        def __del__(self):  # the real Client closes its HTTP client here
+            FakeClient.closed = True
+
+    monkeypatch.setattr(genai, "Client", FakeClient)
+    monkeypatch.setenv("GEMINI_API_KEY", "key-for-" + "this-test")
+    provider = GeminiProvider(GEMINI_SETTINGS)
+    create = provider.make_create()
+    gc.collect()
+    assert FakeClient.closed is False, "the client was garbage-collected while its method is still in use"
+    assert create() == "ok"
+    assert made["api_key"] == "key-for-this-test"
+    assert made["http_options"].timeout == 300_000
+    assert made["http_options"].retry_options.attempts == 3

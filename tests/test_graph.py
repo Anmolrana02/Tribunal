@@ -396,3 +396,56 @@ def test_the_saved_file_never_combines_or_counts_the_rulings(kit, tmp_path):
         assert word not in text
     assert set(store.data) == set(json.loads(store.path.read_text(encoding="utf-8")))
     assert not [k for k in store.data if "verdict" in k or "ruling" in k]
+
+
+# --- progress (Session 6) ----------------------------------------------------------------------------
+
+def progress_events(kit, router, tmp_path, **kw):
+    events, threads = [], set()
+
+    def progress(slug, state):
+        events.append((slug, state))
+        threads.add(threading.get_ident())
+
+    store, _ = trial(kit, router, tmp_path, progress=progress, **kw)
+    return store, events, threads
+
+
+def test_progress_reports_each_agent_running_then_done_in_the_callers_thread(kit, tmp_path):
+    store, events, threads = progress_events(kit, Router(kit, delay=0.15), tmp_path)
+    assert threads == {threading.get_ident()}  # the callback never runs in a worker thread
+    assert sorted(events) == sorted([(s, st) for s in ALL for st in ("running", "done")])
+    for slug in ALL:
+        assert events.index((slug, "running")) < events.index((slug, "done"))
+    first_judge = min(events.index((j, "running")) for j in JUDGE_SLUGS)
+    assert all(events.index((a, "done")) < first_judge for a in ADVOCATE_SLUGS)  # judges start after the join
+    assert all(events.index((a, "running")) < min(events.index((x, "done")) for x in ADVOCATE_SLUGS) for a in ADVOCATE_SLUGS)
+
+
+def test_progress_reports_a_failed_agent_and_no_judge_events(kit, tmp_path):
+    store, events, _ = progress_events(kit, Router(kit, script={"tyrion": [BAD_ADVOCATE] * 3}), tmp_path)
+    assert ("tyrion", "failed") in events and not [e for e in events if e[0] in JUDGE_SLUGS]
+    store2, events2, _ = progress_events(kit, Router(kit, script={"judge_b_mill": [BAD_JUDGE] * 3}), tmp_path)
+    assert ("judge_b_mill", "failed") in events2 and ("judge_a_kant", "done") in events2
+
+
+def test_progress_reports_resumed_agents_as_reused(kit, tmp_path):
+    first, _ = trial(kit, Router(kit, script={"judge_c_arendt": [BAD_JUDGE] * 3}), tmp_path)
+    store, events, _ = progress_events(kit, Router(kit), tmp_path, resume=first.run_id, seed=None)
+    assert {e for e in events if e[1] == "reused"} == {(s, "reused") for s in ALL if s != "judge_c_arendt"}
+    assert ("judge_c_arendt", "done") in events
+
+
+def test_a_progress_callback_is_optional(kit, tmp_path):
+    store, _ = trial(kit, Router(kit), tmp_path)
+    assert store.status == "ok"
+
+
+def test_the_header_records_who_started_the_run_and_the_time_it_took(kit, tmp_path):
+    store, _ = trial(kit, Router(kit, delay=0.1), tmp_path)
+    assert store.data["source"] == "cli" and 0.1 < store.data["elapsed_s"] < 30
+    app_run, _ = trial(kit, Router(kit), tmp_path, source="app")
+    assert app_run.data["source"] == "app"
+    before = store.data["elapsed_s"]
+    again, _ = trial(kit, Router(kit), tmp_path, resume=store.run_id, seed=None)
+    assert again.data["elapsed_s"] >= before  # a resume adds its own time

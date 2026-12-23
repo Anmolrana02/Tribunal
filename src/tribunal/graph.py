@@ -19,6 +19,7 @@ Nothing here counts or combines rulings (rule 3). ``run_trial`` returns the save
 """
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, TypedDict
@@ -33,6 +34,7 @@ from tribunal.schemas import AdvocateOutput, JudgeOutput
 from tribunal.storage import RUNS_DIR, RunStore, agent_entry, prompt_hash
 
 ClientFactory = Callable[[], LLMClient]
+Progress = Callable[[str, str], None]  # (agent slug, "running" | "done" | "failed" | "reused")
 MAX_CONCURRENCY = 4  # the four advocates run at once, then the three judges
 
 
@@ -169,6 +171,20 @@ def build_graph(seed: int | str, factory: ClientFactory, store: RunStore, assets
     return g.compile()
 
 
+def report(event: dict[str, Any], progress: Progress | None) -> None:
+    """Turn one LangGraph "tasks" event into a progress call. Runs in the caller's thread."""
+    name = event["name"]
+    if progress is None or name not in (*ADVOCATE_SLUGS, *JUDGE_SLUGS):
+        return  # the joins are not agents
+    if "result" not in event:
+        progress(name, "running")
+    elif event.get("error"):
+        progress(name, "failed")
+    else:
+        result = event["result"][name]
+        progress(name, "reused" if result.reused else "done" if result.ok else "failed")
+
+
 # --- the trial ----------------------------------------------------------------------------------
 
 def final_status(store: RunStore) -> tuple[str, str | None]:
@@ -193,8 +209,14 @@ def run_trial(
     runs_dir: Path = RUNS_DIR,
     assets: Assets | None = None,
     resume: str | Path | None = None,
+    progress: Progress | None = None,
+    source: str = "cli",
 ) -> RunStore:
-    """Run (or resume) one trial and return its saved run. Raises only for bugs, after saving."""
+    """Run (or resume) one trial and return its saved run. Raises only for bugs, after saving.
+
+    ``progress(slug, state)`` is called as each agent starts and finishes, from the calling
+    thread (so a web page can update itself safely).
+    """
     assets = assets or load_all()
     settings = factory().settings
     resumed: RunStore | None = None
@@ -219,15 +241,19 @@ def run_trial(
     else:
         if seed is None:
             raise ValueError("a seed is needed for a new run")
-        store = RunStore.create(settings=settings, seed=seed, case_id=assets.charge_sheet.case_id, runs_dir=runs_dir)
+        store = RunStore.create(settings=settings, seed=seed, case_id=assets.charge_sheet.case_id,
+                                runs_dir=runs_dir, source=source)
+    started = time.perf_counter()
     try:
-        build_graph(seed, factory, store, assets, resumed).invoke({}, config={"max_concurrency": MAX_CONCURRENCY})
+        graph = build_graph(seed, factory, store, assets, resumed)
+        for event in graph.stream({}, config={"max_concurrency": MAX_CONCURRENCY}, stream_mode="tasks"):
+            report(event, progress)
     except Exception as exc:  # noqa: BLE001 - a bug: keep what was saved, say so, and fail loudly
-        store.finish("failed", f"crashed: {type(exc).__name__}: {exc}")
+        store.finish("failed", f"crashed: {type(exc).__name__}: {exc}", time.perf_counter() - started)
         raise
     status, error = final_status(store)
     if any(store.data["agents"].get(a, {}).get("status") != "ok" for a in ADVOCATE_SLUGS):
         # the judges did not run this time: any ruling left from an earlier run saw other arguments
         store.drop_agents(list(JUDGE_SLUGS))
-    store.finish(status, error)
+    store.finish(status, error, time.perf_counter() - started)
     return store

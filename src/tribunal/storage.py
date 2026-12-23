@@ -124,7 +124,7 @@ class RunStore:
     # -- creating and loading ------------------------------------------------------------
     @classmethod
     def create(cls, *, settings: dict[str, Any], seed: int | str, case_id: str,
-               runs_dir: Path = RUNS_DIR, run_id: str | None = None) -> RunStore:
+               runs_dir: Path = RUNS_DIR, run_id: str | None = None, source: str = "cli") -> RunStore:
         now = datetime.now(timezone.utc)
         run_id = run_id or uuid.uuid4().hex[:8]
         data = {
@@ -136,8 +136,10 @@ class RunStore:
             "provider": settings["provider"],
             "settings": settings,
             "seed": seed,
+            "source": source,  # "cli" or "app": who started this run (the hosted app's runs are temporary)
             "status": "running",
             "error": None,
+            "elapsed_s": 0.0,  # wall-clock seconds spent running, summed over resumes
             "resumes": [],
             "agents": {},
         }
@@ -165,11 +167,12 @@ class RunStore:
                 self.data["agents"].pop(slug, None)
             self._write()
 
-    def finish(self, status: str, error: str | None = None) -> None:
+    def finish(self, status: str, error: str | None = None, elapsed_s: float = 0.0) -> None:
         if status not in STATUSES:
             raise RunStorageError(f"unknown status {status!r}")
         with self._lock:
             self.data["status"], self.data["error"] = status, error
+            self.data["elapsed_s"] = round(self.data.get("elapsed_s", 0.0) + elapsed_s, 2)
             self._write()
 
     def note_resume(self, reused: list[str]) -> None:

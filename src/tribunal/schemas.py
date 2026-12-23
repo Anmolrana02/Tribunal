@@ -32,14 +32,26 @@ class Verdict(str, Enum):
 
 
 Text = Annotated[StrictStr, AfterValidator(v.clean_text)]
-Sentence = Annotated[Text, AfterValidator(v.check_one_sentence)]
-Closing = Annotated[Text, AfterValidator(v.check_closing)]
+Sentence = Annotated[
+    Text,
+    AfterValidator(v.check_one_sentence),
+    Field(description="Exactly one sentence."),
+]
+Closing = Annotated[
+    Text,
+    AfterValidator(v.check_closing),
+    Field(description=f"At most {v.MAX_CLOSING_WORDS} words (words are split on whitespace)."),
+]
 EvidenceTag = Annotated[
     StrictStr,
     AfterValidator(v.check_tag),
     WithJsonSchema({"type": "string", "enum": list(v.allowed_tags())}),
 ]
-Evidence = Annotated[list[EvidenceTag], AfterValidator(v.check_evidence)]
+Evidence = Annotated[
+    list[EvidenceTag],
+    AfterValidator(v.check_evidence),
+    Field(description="Evidence tags. Must include at least one agreed fact (F1-F8)."),
+]
 
 
 class _Strict(BaseModel):
@@ -142,3 +154,27 @@ class JudgeOutput(JudgeBody):
     def from_raw(cls, raw: dict[str, Any], slug: str) -> Self:
         body = JudgeBody.model_validate(raw)
         return cls(**body.model_dump(), agent=AgentInfo.for_slug(slug))
+
+
+# --- JSON Schema export, for structured output (Session 3) -----------------------
+
+_SCHEMA_MODELS: dict[str, type[BaseModel]] = {
+    "advocate": AdvocateBody,
+    "judge": JudgeBody,
+}
+
+
+def export_json_schema(role: Literal["advocate", "judge"]) -> dict[str, Any]:
+    """JSON Schema of what the *model* writes for this role.
+
+    It is the body only: ``agent`` is set by our code, so the model is never asked
+    for it. Allowed evidence tags and verdicts are listed as enums, and the F-IDs
+    come from the loaded charge sheet.
+    """
+    if role not in _SCHEMA_MODELS:
+        raise ValueError(f"role must be 'advocate' or 'judge', not {role!r}")
+    return _SCHEMA_MODELS[role].model_json_schema()
+
+
+def export_all_schemas() -> dict[str, dict[str, Any]]:
+    return {role: export_json_schema(role) for role in _SCHEMA_MODELS}  # type: ignore[arg-type]

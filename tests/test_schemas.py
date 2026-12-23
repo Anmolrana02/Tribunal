@@ -329,3 +329,62 @@ def test_retry_message_handles_output_that_is_not_an_object():
     with pytest.raises(ValidationError) as info:
         JudgeBody.model_validate(["JUSTIFIED"])
     assert "(output)" in format_validation_error(info.value)
+
+
+# --- JSON Schema export ------------------------------------------------------------
+
+from tribunal.schemas import export_all_schemas, export_json_schema  # noqa: E402
+
+
+def _defs(schema: dict) -> dict:
+    return schema["$defs"]
+
+
+def test_advocate_schema_requires_exactly_3_arguments():
+    schema = export_json_schema("advocate")
+    args = schema["properties"]["arguments"]
+    assert args["minItems"] == 3 and args["maxItems"] == 3
+    assert set(schema["required"]) == {"position", "arguments", "strongest_counterpoint", "doubt", "closing"}
+    assert schema["additionalProperties"] is False
+
+
+def test_judge_schema_requires_at_least_2_reasons_and_lists_the_verdicts():
+    schema = export_json_schema("judge")
+    assert schema["properties"]["reasons"]["minItems"] == 2
+    assert _defs(schema)["Verdict"]["enum"] == ["JUSTIFIED", "NOT JUSTIFIED"]
+    assert set(schema["required"]) == {"verdict", "main_principle", "reasons", "strongest_objection", "doubt"}
+
+
+@pytest.mark.parametrize("role,point", [("advocate", "ArgumentPoint"), ("judge", "Reason")])
+def test_schema_lists_the_evidence_tags_from_the_charge_sheet(role, point):
+    schema = export_json_schema(role)
+    assert _defs(schema)[point]["properties"]["evidence"]["items"]["enum"] == list(allowed_tags())
+    assert "F8" in allowed_tags() and "F9" not in allowed_tags()
+
+
+def test_schema_tells_the_model_the_word_and_sentence_limits():
+    props = export_json_schema("advocate")["properties"]
+    assert "120 words" in props["closing"]["description"]
+    assert "one sentence" in props["position"]["description"].lower()
+
+
+def test_schemas_leave_out_agent_so_the_model_cannot_claim_an_identity():
+    for schema in export_all_schemas().values():
+        assert "agent" not in schema["properties"]
+        assert "agent" not in schema["required"]
+
+
+def test_export_all_schemas_and_bad_role():
+    assert set(export_all_schemas()) == {"advocate", "judge"}
+    with pytest.raises(ValueError):
+        export_json_schema("clerk")
+
+
+def test_exported_schemas_are_json_serialisable():
+    json.dumps(export_all_schemas())
+
+
+def test_a_valid_fixture_satisfies_its_own_exported_schema_shape():
+    schema = export_json_schema("advocate")
+    assert set(load("valid_advocate.json")) == set(schema["properties"])
+    assert set(load("valid_judge.json")) == set(export_json_schema("judge")["properties"])

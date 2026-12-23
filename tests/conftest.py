@@ -11,6 +11,14 @@ ENV_VARS = (
 )
 
 
+@pytest.fixture(params=["anthropic", "gemini"])
+def kit(request):
+    """Run the test once per provider, against that provider's fake API."""
+    from helpers import ANTHROPIC_KIT, GEMINI_KIT
+
+    return ANTHROPIC_KIT if request.param == "anthropic" else GEMINI_KIT
+
+
 def pytest_configure(config):
     config.addinivalue_line("markers", "live: calls the real API (costs money); skipped by default")
 

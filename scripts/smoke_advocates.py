@@ -2,7 +2,7 @@
 
     uv run python scripts/smoke_advocates.py
 
-Needs ANTHROPIC_API_KEY in .env (or the environment). Makes at least 4 paid calls
+Needs the key for the configured provider (GEMINI_API_KEY or ANTHROPIC_API_KEY) in .env or the environment. Makes at least 4 paid calls
 (more if an output needs a retry). Saves outputs and every CallRecord to
 runs/smoke/session3_<timestamp>.json, then prints total tokens and retries.
 Exit codes: 0 ok, 1 an advocate failed (the failure is saved too), 2 no API key.
@@ -35,12 +35,14 @@ def git_commit() -> str | None:
 
 
 def totals(records: list[CallRecord]) -> dict:
+    """Tokens: Gemini reports thinking tokens apart (thinking_tokens); on Anthropic they are inside output."""
     return {
         "calls": len(records),
         "retries": sum(1 for r in records if r.attempt > 1),
         "input_tokens": sum(r.input_tokens for r in records),
         "output_tokens": sum(r.output_tokens for r in records),
-        "total_tokens": sum(r.input_tokens + r.output_tokens for r in records),
+        "thinking_tokens": sum(r.thinking_tokens for r in records),
+        "total_tokens": sum(r.input_tokens + r.output_tokens + r.thinking_tokens for r in records),
         "latency_s": round(sum(r.latency_s for r in records), 2),
     }
 
@@ -50,6 +52,7 @@ def run_smoke(client: LLMClient, out_dir: Path = OUT_DIR) -> tuple[Path, dict]:
     started = datetime.now(timezone.utc)
     saved: dict = {
         "session": 3,
+        "provider": client.provider.name,
         "started": started.isoformat(),
         "git_commit": git_commit(),
         "settings": client.settings,
@@ -75,6 +78,12 @@ def run_smoke(client: LLMClient, out_dir: Path = OUT_DIR) -> tuple[Path, dict]:
         }
         records += res.records
     saved["totals"] = totals(records)
+    # first-try validity: advocates whose very first reply was already valid
+    first = [res.records[0].outcome == "ok" for res in results.values()]
+    if failure is not None:
+        first.append(False)  # the advocate that failed never produced a valid reply
+    saved["totals"]["first_try_valid"] = sum(first)
+    saved["totals"]["advocates_run"] = len(first)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"session3_{started.strftime('%Y%m%dT%H%M%SZ')}.json"
     path.write_text(json.dumps(saved, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
@@ -84,17 +93,21 @@ def run_smoke(client: LLMClient, out_dir: Path = OUT_DIR) -> tuple[Path, dict]:
 
 def main() -> int:
     load_dotenv(REPO_ROOT / ".env")
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        print("ANTHROPIC_API_KEY is not set (.env or environment). No call was made.", file=sys.stderr)
+    client = LLMClient()  # provider, model and settings from config.yaml / .env
+    key_env = client.provider.api_key_env
+    if not os.environ.get(key_env):
+        print(f"{key_env} is not set (.env or environment). No call was made.", file=sys.stderr)
         return 2
-    path, saved = run_smoke(LLMClient())
+    print(f"provider: {client.provider.name}  model: {client.settings['model']}")
+    path, saved = run_smoke(client)
     t = saved["totals"]
     print(f"saved: {path.relative_to(REPO_ROOT)}")
     for slug, adv in saved["advocates"].items():
         print(f"{slug}: {adv['output']['position']}")
     print(f"calls: {t['calls']}  retries: {t['retries']}  "
-          f"tokens in/out/total: {t['input_tokens']}/{t['output_tokens']}/{t['total_tokens']}  "
-          f"latency: {t['latency_s']}s")
+          f"first-try valid: {t['first_try_valid']}/{t['advocates_run']}  "
+          f"tokens in/out/thinking/total: {t['input_tokens']}/{t['output_tokens']}/"
+          f"{t['thinking_tokens']}/{t['total_tokens']}  latency: {t['latency_s']}s")
     if saved["status"] != "ok":
         print(f"FAILED: {saved['error']}", file=sys.stderr)
         return 1

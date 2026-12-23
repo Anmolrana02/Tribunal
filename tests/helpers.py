@@ -112,14 +112,16 @@ class Kit:
         self.name = name
         self.settings = settings
 
-    def reply(self, text=None, *, stop: str = "ok", input_tokens: int = 100, output_tokens: int = 50, model: str | None = None):
+    def reply(self, text=None, *, stop: str = "ok", input_tokens: int = 100, output_tokens: int = 50,
+              thinking_tokens: int = 0, model: str | None = None):
         if self.name == "anthropic":
             reason = {"ok": "end_turn", "refusal": "refusal", "max_tokens": "max_tokens", "other": "pause_turn"}[stop]
             return make_message(text, stop_reason=reason, input_tokens=input_tokens, output_tokens=output_tokens,
                                 model=model or self.settings["model"])
         reason = {"ok": "STOP", "refusal": "SAFETY", "max_tokens": "MAX_TOKENS", "other": "OTHER"}[stop]
         return make_gemini_response(text, finish_reason=reason, prompt_tokens=input_tokens,
-                                    candidate_tokens=output_tokens, model_version=model or self.settings["model"])
+                                    candidate_tokens=output_tokens, thoughts_tokens=thinking_tokens,
+                                    model_version=model or self.settings["model"])
 
     def turns(self, request: dict) -> list[tuple[str, str]]:
         """The conversation sent, as [(role, text)] with roles 'user' / 'assistant'."""
@@ -140,6 +142,47 @@ class Kit:
 
     def settings_with(self, **overrides) -> dict:
         return {**self.settings, **overrides}
+
+    # -- reading what was sent, the same way for both providers --
+    @property
+    def depth_key(self) -> str:
+        return "effort" if self.name == "anthropic" else "thinking_level"
+
+    def model_of(self, request: dict) -> str:
+        return request["model"]
+
+    def max_tokens_of(self, request: dict) -> int:
+        return request["max_tokens"] if self.name == "anthropic" else request["config"].max_output_tokens
+
+    def depth_of(self, request: dict) -> str:
+        if self.name == "anthropic":
+            return request["output_config"]["effort"]
+        return request["config"].thinking_config.thinking_level.value.lower()
+
+    def sampling_of(self, request: dict) -> set[str]:
+        names = {"temperature", "top_p", "top_k"}
+        if self.name == "anthropic":
+            return names & set(request)
+        return {n for n in names if getattr(request["config"], n) is not None}
+
+    def schema_of(self, request: dict) -> dict:
+        if self.name == "anthropic":
+            return request["output_config"]["format"]["schema"]
+        return request["config"].response_json_schema
+
+    def everything(self, request: dict) -> str:
+        """All the text in a request: system prompt and every turn."""
+        return self.system_of(request) + "\n" + "\n".join(t for _, t in self.turns(request))
+
+    def api_error(self) -> Exception:
+        if self.name == "anthropic":
+            import anthropic
+            import httpx2 as httpx
+
+            return anthropic.APIConnectionError(request=httpx.Request("POST", "https://api.anthropic.com"))
+        from google.genai import errors
+
+        return errors.ServerError(503, {"error": {"message": "unavailable", "status": "UNAVAILABLE"}})
 
 
 ANTHROPIC_KIT = Kit("anthropic", SETTINGS)

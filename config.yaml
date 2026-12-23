@@ -11,10 +11,16 @@ llm:
   max_tokens: 16000        # output cap; thinking tokens count against it on both providers
   gemini:
     model: gemini-3.8-flash
-    thinking_level: high   # minimal | low | medium | high | xhigh (model dependent)
+    thinking_level: high   # default; minimal | low | medium | high | xhigh (model dependent)
+    roles:                 # per-role override of the default above
+      advocates: high
+      judges: high
   anthropic:
     model: claude-sonnet-5-5
-    effort: high           # low | medium | high | xhigh | max
+    effort: high           # default; low | medium | high | xhigh | max
+    roles:
+      advocates: high
+      judges: high
 retries:
   max_validation_retries: 2
 paths:

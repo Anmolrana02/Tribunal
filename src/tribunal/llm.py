@@ -76,6 +76,10 @@ class LLMClient:
         self.provider: Provider = get_provider(self.settings)
         self._create = create
 
+    def depth_for(self, role: str | None) -> str | None:
+        """Effort / thinking level for a role ("advocates", "judges"); None = the default."""
+        return (self.settings.get("role_depth") or {}).get(role) if role else None
+
     # -- the one place the network is touched ---------------------------------
     def _api_create(self) -> Callable[..., Any]:
         if self._create is None:
@@ -90,13 +94,14 @@ class LLMClient:
         schema: dict[str, Any],
         agent: str | None = None,
         attempt: int = 1,
+        role: str | None = None,
     ) -> tuple[Any | None, CallRecord]:
         """One API call. Returns (response, record); ``response`` is None on an API error.
 
         The record has outcome "ok" only if the model stopped normally; whether its text
         is valid output is decided by the caller.
         """
-        params = self.provider.build_request(system, messages, schema)
+        params = self.provider.build_request(system, messages, schema, depth=self.depth_for(role))
         sent = self.provider.request_for_record(params)  # messages grow later: keep what was sent
         started = datetime.now(timezone.utc).isoformat()
         t0 = time.perf_counter()
@@ -142,6 +147,7 @@ class LLMClient:
         user: str,
         schema: dict[str, Any],
         validate: Callable[[dict[str, Any]], BaseModel],
+        role: str | None = None,
     ) -> tuple[BaseModel, list[CallRecord]]:
         """Call the model until its output validates (FR4).
 
@@ -159,7 +165,7 @@ class LLMClient:
         records: list[CallRecord] = []
         for attempt in range(1, retries + 2):
             response, record = self.call(
-                system=system, messages=messages, schema=schema, agent=agent, attempt=attempt
+                system=system, messages=messages, schema=schema, agent=agent, attempt=attempt, role=role
             )
             records.append(record)
             if record.outcome == "api_error":

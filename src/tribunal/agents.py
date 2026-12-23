@@ -48,6 +48,7 @@ def run_advocate(slug_or_name: str, client: LLMClient, assets: Assets | None = N
             user=prompt.user,
             schema=export_json_schema("advocate"),
             validate=lambda raw: AdvocateOutput.from_raw(raw, slug),
+            role="advocates",
         )
     except StructuredOutputFailed as exc:
         raise AdvocateFailed(str(exc), exc.records, slug) from exc

@@ -186,3 +186,18 @@ def test_live_one_advocate_gives_a_valid_argument():
     result = run_advocate("jon_snow", LLMClient())
     assert len(result.output.arguments) == 3
     assert result.records[-1].outcome == "ok"
+
+
+# --- per-role depth reaches the API call (Session 4) ----------------------------------------------
+
+def test_the_advocates_depth_comes_from_their_role(kit):
+    other = "low" if kit.name == "gemini" else "medium"
+    c, fake = client(kit, [kit.reply(VALID)], role_depth={"advocates": other, "judges": "high"})
+    run_advocate("jon_snow", c)
+    assert kit.depth_of(fake.requests[0]) == other
+
+
+def test_without_role_settings_the_default_depth_is_sent(kit):
+    c, fake = client(kit, [kit.reply(VALID)])
+    run_advocate("jon_snow", c)
+    assert kit.depth_of(fake.requests[0]) == "high"

@@ -120,3 +120,41 @@ def test_bad_anthropic_effort_is_refused():
     cfg["llm"]["anthropic"]["effort"] = "extreme"
     with pytest.raises(ConfigError, match="effort"):
         llm_settings(cfg)
+
+
+# --- per-role depth (Session 4) ------------------------------------------------------------
+
+@pytest.mark.parametrize("provider,key", [("gemini", "thinking_level"), ("anthropic", "effort")])
+def test_roles_default_to_the_provider_value(provider, key):
+    s = llm_settings(good(provider))
+    assert s["role_depth"] == {"advocates": "high", "judges": "high"} and s[key] == "high"
+
+
+def test_the_repo_config_keeps_both_roles_at_the_current_value():
+    s = llm_settings()
+    assert s["role_depth"] == {"advocates": "high", "judges": "high"}
+
+
+def test_roles_can_differ_and_an_unset_role_uses_the_default():
+    cfg = good("gemini")
+    cfg["llm"]["gemini"]["roles"] = {"judges": "low"}
+    assert llm_settings(cfg)["role_depth"] == {"advocates": "high", "judges": "low"}
+
+
+def test_role_env_beats_global_env_beats_yaml(monkeypatch):
+    cfg = good("gemini")
+    cfg["llm"]["gemini"]["roles"] = {"advocates": "medium", "judges": "medium"}
+    monkeypatch.setenv("TRIBUNAL_THINKING_LEVEL", "low")
+    assert llm_settings(cfg)["role_depth"] == {"advocates": "low", "judges": "low"}
+    monkeypatch.setenv("TRIBUNAL_THINKING_LEVEL_JUDGES", "minimal")
+    assert llm_settings(cfg)["role_depth"] == {"advocates": "low", "judges": "minimal"}
+
+
+def test_bad_or_unknown_roles_are_refused():
+    cfg = good("gemini")
+    cfg["llm"]["gemini"]["roles"] = {"judges": "extreme"}
+    with pytest.raises(ConfigError):
+        llm_settings(cfg)
+    cfg["llm"]["gemini"]["roles"] = {"clerks": "low"}
+    with pytest.raises(ConfigError):
+        llm_settings(cfg)

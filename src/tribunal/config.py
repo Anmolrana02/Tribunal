@@ -3,7 +3,10 @@
 Provider: ``llm.provider`` (override: TRIBUNAL_PROVIDER). Model: GEMINI_MODEL /
 ANTHROPIC_MODEL (from .env or the environment), else TRIBUNAL_MODEL, else the
 provider's ``model`` in config.yaml. Effort / thinking level: TRIBUNAL_EFFORT /
-TRIBUNAL_THINKING_LEVEL. API keys are never in config: GEMINI_API_KEY or
+TRIBUNAL_THINKING_LEVEL. Per role (advocates, judges): ``roles`` under the provider in
+config.yaml; a role that is not set uses the provider default. Precedence for a role:
+TRIBUNAL_EFFORT_<ROLE> / TRIBUNAL_THINKING_LEVEL_<ROLE>, then the global env override, then
+``roles`` in config.yaml, then the provider default. API keys are never in config: GEMINI_API_KEY or
 ANTHROPIC_API_KEY come from .env locally and Streamlit secrets when deployed.
 """
 from __future__ import annotations
@@ -20,6 +23,7 @@ EFFORTS = ("low", "medium", "high", "xhigh", "max")  # anthropic
 THINKING_LEVELS = ("minimal", "low", "medium", "high", "xhigh")  # gemini
 MODEL_ENV = {"gemini": "GEMINI_MODEL", "anthropic": "ANTHROPIC_MODEL"}
 SAMPLING_KEYS = ("temperature", "top_p", "top_k")
+ROLES = ("advocates", "judges")
 
 
 class ConfigError(Exception):
@@ -74,14 +78,23 @@ def llm_settings(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
         "max_tokens": llm["max_tokens"],
         "max_validation_retries": retries,
     }
-    if provider == "anthropic":
-        effort = os.environ.get("TRIBUNAL_EFFORT") or section.get("effort")
-        if effort not in EFFORTS:
-            raise ConfigError(f"llm.anthropic.effort must be one of {EFFORTS}, not {effort!r}")
-        out["effort"] = effort
-    else:
-        level = os.environ.get("TRIBUNAL_THINKING_LEVEL") or section.get("thinking_level")
-        if level not in THINKING_LEVELS:
-            raise ConfigError(f"llm.gemini.thinking_level must be one of {THINKING_LEVELS}, not {level!r}")
-        out["thinking_level"] = level
+    key, allowed, env = (
+        ("effort", EFFORTS, "TRIBUNAL_EFFORT") if provider == "anthropic"
+        else ("thinking_level", THINKING_LEVELS, "TRIBUNAL_THINKING_LEVEL")
+    )
+    default = os.environ.get(env) or section.get(key)
+    if default not in allowed:
+        raise ConfigError(f"llm.{provider}.{key} must be one of {allowed}, not {default!r}")
+    out[key] = default
+    configured = section.get("roles") or {}
+    for role in configured:
+        if role not in ROLES:
+            raise ConfigError(f"llm.{provider}.roles has unknown role {role!r} (known: {ROLES})")
+    by_role = {}
+    for role in ROLES:
+        value = os.environ.get(f"{env}_{role.upper()}") or os.environ.get(env) or configured.get(role) or default
+        if value not in allowed:
+            raise ConfigError(f"llm.{provider}.roles.{role} must be one of {allowed}, not {value!r}")
+        by_role[role] = value
+    out["role_depth"] = by_role  # the effort / thinking level used for each role
     return out

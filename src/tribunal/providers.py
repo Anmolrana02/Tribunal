@@ -48,7 +48,10 @@ class Provider(ABC):
         """The real API function, called as ``create(**request)``. Built lazily; needs the key."""
 
     @abstractmethod
-    def build_request(self, system: str, messages: list[Any], schema: dict[str, Any]) -> dict[str, Any]: ...
+    def build_request(
+        self, system: str, messages: list[Any], schema: dict[str, Any], depth: str | None = None
+    ) -> dict[str, Any]:
+        """``depth`` is the effort / thinking level for this call; None means the default."""
 
     def request_for_record(self, request: dict[str, Any]) -> dict[str, Any]:
         """A JSON-safe copy of exactly what was sent."""
@@ -106,7 +109,9 @@ class AnthropicProvider(Provider):
 
         return anthropic.Anthropic().messages.create
 
-    def build_request(self, system: str, messages: list[Any], schema: dict[str, Any]) -> dict[str, Any]:
+    def build_request(
+        self, system: str, messages: list[Any], schema: dict[str, Any], depth: str | None = None
+    ) -> dict[str, Any]:
         s = self.settings
         return {
             "model": s["model"],
@@ -114,7 +119,7 @@ class AnthropicProvider(Provider):
             "system": system,
             "messages": messages,
             "output_config": {
-                "effort": s["effort"],
+                "effort": depth or s["effort"],
                 "format": {"type": "json_schema", "schema": to_wire_schema(schema)},
             },
         }
@@ -242,7 +247,9 @@ class GeminiProvider(Provider):
         )
         return self._client.models.generate_content
 
-    def build_request(self, system: str, messages: list[Any], schema: dict[str, Any]) -> dict[str, Any]:
+    def build_request(
+        self, system: str, messages: list[Any], schema: dict[str, Any], depth: str | None = None
+    ) -> dict[str, Any]:
         from google.genai import types
 
         s = self.settings
@@ -252,7 +259,7 @@ class GeminiProvider(Provider):
             max_output_tokens=s["max_tokens"],
             response_mime_type="application/json",
             response_json_schema=to_gemini_schema(schema),
-            thinking_config=types.ThinkingConfig(thinking_level=s["thinking_level"].upper()),
+            thinking_config=types.ThinkingConfig(thinking_level=(depth or s["thinking_level"]).upper()),
         )
         return {"model": s["model"], "contents": messages, "config": config}
 

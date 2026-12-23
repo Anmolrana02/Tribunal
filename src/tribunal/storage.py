@@ -231,5 +231,6 @@ def list_runs(runs_dir: Path = RUNS_DIR) -> list[dict[str, Any]]:
             out.append({"run_id": path.stem.split("_")[-1], "created": None, "status": "unreadable", "path": path})
             continue
         out.append({"run_id": d["run_id"], "created": d["created"], "status": d["status"],
-                    "provider": d.get("provider"), "model": d.get("settings", {}).get("model"), "path": path})
+                    "provider": d.get("provider"), "model": d.get("settings", {}).get("model"),
+                    "source": d.get("source", "cli"), "path": path})  # older files have no source: made by the CLI
     return out

@@ -128,6 +128,7 @@ FORBIDDEN_PROSE = re.compile(
 
 def code_and_doc_files() -> list[Path]:
     files = sorted(SRC.rglob("*.py")) + sorted((ROOT / "scripts").glob("*.py"))
+    files += sorted((ROOT / "app_pages").glob("*.py")) if (ROOT / "app_pages").exists() else []
     files += [p for p in (ROOT / "app.py", ROOT / "README.md") if p.exists()]
     files += sorted((ROOT / "eval").rglob("*.py")) if (ROOT / "eval").exists() else []
     return files

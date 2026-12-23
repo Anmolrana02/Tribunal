@@ -158,3 +158,93 @@ made tests fail, then passed after restoring the code.
 
 Session 3: LLM wrapper (`llm.py`), prompts and the four advocates, with all LLM
 calls mocked in unit tests.
+
+## Session 3: LLM wrapper and the 4 advocates
+
+- **Date and time:** 2026-12-23, about 10:50 to 11:20
+- **Goal (SPEC section 10, session 3; FR2, FR3, FR4):** the LLM wrapper, the advocate
+  prompts, the retry loop and the 4 advocates as plain functions. No judges, no LangGraph.
+- **Plan:** `docs/plans/session-3.md` (approved before any code was written).
+
+### Status: built and tested with a fake API; the live run did NOT happen
+
+The session's last step was to run `scripts/smoke_advocates.py` once for real and
+record its token count and retries here. **That run has not been made.** The key was
+said to be in `.env` as `ANTHROPIC_API_KEY`, but `.env` has no such variable. Only the
+variable names were read (never the values): it contains `GEMINI_API_KEY` and
+`GEMINI_MODEL`. `ANTHROPIC_API_KEY` is not set in the environment either, and the `ant`
+CLI (browser sign-in) is not installed, so no Anthropic credential was available. No
+API call was made, and no other provider's key was used. `scripts/smoke_advocates.py`
+stops with exit code 2 and "No call was made" when the key is missing. **Tokens: not
+measured. Retries: not measured.** The numbers go in here once the run is made, and
+SPEC section 10's "all 4 give valid arguments" is not yet shown against the real model.
+
+### What was built
+
+- `config.yaml` / `config.py`: `llm_settings()` checks provider, model, effort,
+  `max_tokens` and retries, and raises `ConfigError` (ask the user) if the provider or
+  model is missing. `temperature` in config is refused.
+- `src/tribunal/prompts.py`: `build_advocate_prompt(slug_or_name)`. System part: framing
+  (an AI taking the role, not the real character, argues but does not decide), the
+  advocate's own profile verbatim, a note that events after the killing are background
+  only, rules R1-R5 and the "not allowed" line verbatim, the evidence tags with the
+  labelling rule, and the pack's advocate output format. User part: the charge sheet.
+- `src/tribunal/llm.py`: `LLMClient` (the API call is one injectable function),
+  `CallRecord`, `StructuredOutputFailed`, `to_wire_schema`, and `generate()`, the retry loop.
+- `src/tribunal/agents.py`: `run_advocate`, `run_advocates` (sequential), `AdvocateFailed`.
+- `scripts/smoke_advocates.py` and the tests: `test_llm.py`, `test_isolation.py`,
+  `test_advocates.py`, `test_smoke_script.py`; `@pytest.mark.live` tests are skipped
+  by default (`-m live` runs them).
+
+### Decisions and why
+
+- **Temperature removed from the config, CLAUDE.md and SPEC.md** (changelog at the end
+  of SPEC.md). The API rejects `temperature`, `top_p` and `top_k` with HTTP 400 (every
+  model since 2026-10-21; non-default values already failed on `claude-sonnet-5-5`).
+  Depth is set with `effort: high`. **Consequence for the evaluation: the stability and
+  order-bias experiments measure the model's default sampling.** All runs, including
+  evaluation, use `claude-sonnet-5-5`.
+- **`max_tokens` is 16000** (it was 2000): thinking tokens count against it.
+- **The schema sent to the API is a copy without keywords the structured-output API
+  does not support** (`minItems`, `maxItems`, `minLength`, and similar). The limits
+  stay enforced by our validators, and the field descriptions tell the model
+  ("Exactly 3 argument points", "At most 120 words"). The exported schema from Session 2
+  is unchanged.
+- **Retry:** invalid output goes back as the model's own reply (content blocks unchanged)
+  plus a user turn with the Session 2 error message, up to `max_validation_retries`
+  (2) more times. A `refusal`, `max_tokens` or other abnormal stop fails the attempt:
+  the reply is discarded and the same messages are sent again. An API error ends the run
+  at once (the SDK has already retried network errors). Exhausted attempts raise
+  `AdvocateFailed` with every `CallRecord`; `run_advocates` also attaches the advocates
+  that had succeeded.
+- **No refusal fallback.** A refusal fails the attempt and is recorded, so every output
+  was written by the model named in its record (a test checks that no `fallbacks` or
+  `betas` are ever sent).
+- **A bug is not a retry:** only invalid JSON, a non-object reply and a Pydantic
+  `ValidationError` trigger a retry. Other errors, such as an unknown agent slug, propagate.
+- **Advocates run one after another;** parallel runs come with LangGraph in Session 5.
+
+### Tests
+
+`uv run pytest`: 231 passed, 1 skipped (the live test). Mutation checks: sending a
+fixed message instead of the validation error, hard-coding `effort`, and not treating
+a bad stop as a failed attempt each made tests fail, then passed after restoring.
+
+### Known issues and limits
+
+- **The live run is outstanding** (above), so nothing is known yet about the real
+  model's first-try validity, the schema being accepted by the API, token use or latency.
+  If the API rejects the wire schema, the likely fix is in `to_wire_schema`.
+- `.env` holds Gemini variables, but the code supports only the `anthropic` provider
+  (`config.SUPPORTED_PROVIDERS`). If Gemini was intended, that is a decision to make
+  before Session 4, not something to switch silently.
+- The retry replays the assistant turn as returned by the API. This has only been tested
+  against fakes, so how the real API treats thinking blocks in that replay is unverified.
+- `tests/helpers.py` builds fake replies with `Message.construct`, so SDK field changes
+  could slip past them.
+- Tests take about 13 s, mostly from importing the SDK.
+
+### Next step
+
+Make the live smoke run (needs `ANTHROPIC_API_KEY`), fill in the token and retry numbers
+above, then Session 4: judges and the full isolation test.

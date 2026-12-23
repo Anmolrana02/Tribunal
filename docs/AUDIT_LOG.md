@@ -552,3 +552,122 @@ judge's key, and a tally line added to `show` (caught by the CLI test and by the
 
 Session 6: the Streamlit app (list and show saved trials, start a new one, access code and rate
 limit for a public app), first deploy. Keep the isolation of rulings in the UI.
+
+## Session 6: the Streamlit app and deployment prep
+
+- **Date and time:** 2026-12-23, about 14:10 to 16:00
+- **Goal (SPEC section 10, session 6; FR9, FR10, SPEC section 7):** a web app that shows saved
+  trials, can start a new one behind an access code, and is ready to deploy.
+- **Plan:** `docs/plans/session-6.md` (approved before any code was written).
+
+### Status: done, except the deploy itself (the user does that; steps are in the README)
+
+### Task 0: prompt fix and the second demo run
+
+- **Cause:** the judge prompt said predictions and "what ifs" must be labelled "in your text and
+  with its tag", so the models wrote `what if [WHAT_IF]` and `[evidence: F1, F7]` into prose.
+- **Fix** (advocates and judges, as agreed): tags and fact IDs go only in the evidence fields;
+  in text, say it in plain words ("this is a prediction"); never write a tag name, an F-number
+  or a bracketed list in a text field. The shared tag block is now per role, which also fixed a
+  small bug: judges were told "each of your 3 argument points", which is advocate wording; they
+  now read "each of your reasons".
+- **Second demo run:** `runs/20261223T084144Z_775212c9.json`, seed 20261224, `ok`, 7 agents valid
+  first try, 0 retries, **156.1 s** wall-clock (run 1 took 114.8 s; Tyrion alone took 71.9 s,
+  mostly thinking, so the 2-minute target is not reliably met at `high` thinking).
+- **Result of the fix, measured:** tag-like strings (tag names, F-IDs, brackets) inside text
+  fields: **128 in run 1, 0 in run 2**. The plain word "prediction" now appears, as asked. This
+  is a prompt effect on one sample; no validator enforces it.
+
+### What was built
+
+- **Config and secrets:** `app:` in `config.yaml` (`daily_trial_cap` 10, `max_concurrent_trials` 2,
+  `max_wrong_codes` 5). `app_secrets.py` reads `st.secrets` first, then `.env` / the environment,
+  copies only known names into `os.environ`, and never prints or logs a value. Blank counts as
+  missing. `.streamlit/secrets.toml.example` has placeholders only; `.streamlit/secrets.toml` and
+  `.env` are git-ignored (a test checks it).
+- **Backend:** `run_trial(progress=..., source=...)` now uses `graph.stream(stream_mode="tasks")`
+  and reports each agent as running / done / failed / reused, from the calling thread. The run
+  header gained `source` (`cli` or `app`) and `elapsed_s` (summed over resumes). `list_runs`
+  reports `source`. Crash messages now pass through `redact_keys` before they are saved.
+- **App:** `app.py` (thin; `st.navigation` with four file pages in `app_pages/`) and
+  `src/tribunal/ui/`.
+  - **Trials:** saved-run picker (demo runs first, newest first; a demo run is any run not made
+    by the hosted app); run info (date, model, seed, thinking per role, status, total time);
+    advocates grouped Defense / Prosecution with their full output; the three judges in three
+    columns, always A, B, C, each with verdict, main principle, reasons with evidence, objection,
+    doubt and the argument order that judge saw; header "Each judge ruled alone ... never merged
+    into one answer"; failed / partial / unfinished banners with the reason; tokens and time per
+    agent; download button for the run JSON. No metric, chart, count or ordering by verdict.
+  - **Run a trial:** access code (constant-time compare; no configured code closes the page);
+    wrong-code lock per session; one trial per session at a time; a daily cap and a concurrency
+    cap shared by all visitors; a seven-row live status list (waiting / running / done / failed /
+    reused); the new run is saved with `source: app` and opens on the Trials page; a note that
+    hosted runs are temporary.
+  - **Case file:** charge sheet (F1-F8, Q1-Q6, R1-R5) and the seven profiles, taken from `assets/`.
+  - **About:** pipeline diagram (each judge has its own ruling node and nothing joins them), the
+    rules, and links to `docs/AUDIT_LOG.md`, `docs/plans/`, `docs/sessions/`, `runs/` on GitHub.
+- **Deployment prep:** `streamlit` added (`uv.lock` updated), `.python-version` 3.12, README
+  "Run the web app" and "Deploy" sections, `tests/test_deploy.py`.
+
+### Decisions and why
+
+- **Trials run in a background thread, not in the page script.** In Streamlit, touching any
+  widget while a script runs stops that script, so a stray click would cancel a trial whose API
+  calls were already paid for. The thread writes only to a plain status object (never to
+  Streamlit), and the page polls it with a self-refreshing fragment. The concurrency slot is
+  released in a `finally`, also after a crash. A consequence: closing the tab does not cancel a
+  trial; it finishes and is saved.
+- **No `requirements.txt`.** Community Cloud uses the first dependency file it finds and
+  `uv.lock` comes before `requirements.txt`, so a second file would be ignored and could drift.
+  A test fails if one is added. (Checked on the current Streamlit docs; the forum answer I found
+  first disagreed with the table's order, so I read the official page.)
+- **Python 3.12.** Community Cloud defaults to 3.12 and offers a dropdown in Advanced settings;
+  `requires-python` stays `>=3.11`. I verified with a fresh clone, `uv sync --frozen --python
+  3.12` (3.12.16) and the real server: health `ok`, `/` 200, all four pages render, the Run page
+  is closed when no secrets exist, and no server was left running.
+- **`app.py` puts `src/` on `sys.path`**, so `assets/` and `config.yaml` resolve even if the
+  package is installed non-editably.
+- **`st.navigation` with page files, not page functions:** AppTest can switch to file pages only
+  (checked with a small spike first).
+- **Limits live in memory.** They reset when the app restarts or wakes, and a visitor can reload
+  to clear the per-session wrong-code lock. The shared daily and concurrency caps are the real
+  guard; the README says to keep the code private and to set a spending limit on the key.
+- **Crash messages are redacted.** A test found that a crash message containing the API key made
+  the run store (correctly) refuse to write it, leaving the file stuck at `running` with no
+  note. `redact_keys` now cleans the message first.
+- **Two commits on the pre-commit hook:** none blocked this session after the first fixes; the
+  suite now takes about 70 s per commit.
+
+### Tests
+
+`uv run pytest`: **752 passed, 2 skipped** (the live tests). New: `test_prompt_tags`,
+`test_app_secrets`, `test_limits`, `test_app` (Trials, Case file, About, every page against the
+FR10 words, failed / partial / unfinished / unreadable runs), `test_app_run` (closed page, wrong
+code, lock, right code, progress, one-at-a-time, daily cap, shared concurrency, missing key,
+secrets never on a page, crash), `test_deploy`, plus graph progress and storage tests. The app
+tests use Streamlit's AppTest with fake agents, so no network and no key. Mutation checks, each
+made tests fail and then passed after restoring: sorting the judge cards by verdict, removing the
+access-code check, removing the limits check, a tally line in `show` (Session 5), and the lock
+on the lazy client (Session 5).
+
+### Known issues and limits
+
+- **The app has been tested with AppTest and a real server start, not clicked through in a
+  browser, and the Run page has not run a real trial.** AppTest does not fire the fragment's
+  1-second refresh, so the live refresh itself is untested; the status object it reads is tested
+  with held-open fake calls. First thing to do after deploying: run one real trial from the page.
+- **Speed:** 114.8 s and 156.1 s for two full trials; the 2-minute target is not reliable at
+  `high` thinking. The judges' level is a per-role config setting, still `high`; measure the
+  effect on rulings before lowering it (Session 7).
+- **The prompt fix is a prompt, not a rule.** Nothing rejects a tag in a text field; if it comes
+  back, a validator is the next step.
+- **Hosted limits reset on restart;** runs made on the hosted app are lost on restart.
+- **Run files are 0.6 MB each;** the hosted app and the repository can hold a few, not many.
+- CLAUDE.md's repository layout does not yet list `src/tribunal/ui/` and `app_pages/`.
+- The Anthropic provider is still covered by fakes only; the live app has only used Gemini.
+
+### Next step
+
+Deploy (user): follow the README "Deploy" section, then run one real trial from the **Run a
+trial** page and put the app URL in the README. Then Session 7: the evaluation (stability, order
+bias, advocate impact), including a measured comparison of the judges' thinking level.

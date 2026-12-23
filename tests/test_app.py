@@ -188,3 +188,93 @@ def test_the_run_json_can_be_downloaded(tmp_path):
     button = [e for e in at.main if getattr(e, "type", "") == "download_button"] or list(at.get("download_button"))
     assert button, "there is no download button"
     assert "Download this run" in button[0].proto.label
+
+
+# --- the Case file and About pages, and every page against the FR10 words -----------------------------------
+
+PAGES = ["app_pages/trials.py", "app_pages/run_trial.py", "app_pages/case_file.py", "app_pages/about.py"]
+
+
+def test_the_case_file_shows_the_charge_sheet_and_all_seven_profiles_verbatim(tmp_path):
+    from tribunal.assets import load_all
+
+    a = load_all()
+    at = app(tmp_path).run().switch_page("app_pages/case_file.py").run()
+    assert not at.exception
+    text = all_text(at)
+    cs = a.charge_sheet
+    for fid, fact in cs.facts.items():
+        assert f"**{fid}** {fact}" in text
+    for qid, q in cs.questions.items():
+        assert f"**{qid}** {q}" in text
+    for rid, rule in cs.rules.items():
+        assert f"**{rid}** {rule}" in text
+    assert f"**Not allowed as evidence** {cs.not_allowed}" in text and cs.note_to_judges in text
+    assert [t.label for t in at.tabs] == ["Charge sheet", "Jon Snow", "Tyrion Lannister", "Daenerys Targaryen",
+                                          "Grey Worm", "Judge A — Duty and Right", "Judge B — Harm and Liberty",
+                                          "Judge C — Power and Responsibility"]
+    for adv in a.advocates.values():
+        for label, body in adv.fields.items():
+            assert f"**{label}** {body}" in text, (adv.name, label)
+    for j in a.judges.values():
+        for label, body in j.fields.items():
+            assert f"**{label}** {body}" in text, (j.name, label)
+        for q in j.questions:
+            assert q in text
+        for book, takes in j.books:
+            assert book in text and takes in text
+
+
+def test_the_about_page_has_the_pipeline_the_rules_and_the_audit_trail_links(tmp_path):
+    at = app(tmp_path).run().switch_page("app_pages/about.py").run()
+    assert not at.exception
+    text = all_text(at)
+    assert len(at.get("graphviz_chart")) == 1
+    for phrase in ("never merged", "isolated", "Judges do not impersonate thinkers", "what he knew at that moment",
+                   "agreed facts"):
+        assert phrase in text
+    base = "https://github.com/Anmolrana02/Tribunal"
+    for path in ("blob/main/docs/AUDIT_LOG.md", "tree/main/docs/plans", "tree/main/docs/sessions", "tree/main/runs"):
+        assert f"{base}/{path}" in text
+    assert not BANNED.search(text)
+
+
+def test_the_pipeline_diagram_gives_each_judge_its_own_ruling_and_never_joins_them():
+    from tribunal.ui.about import PIPELINE
+
+    edges = [line.strip() for line in PIPELINE.splitlines() if "->" in line]
+    flat = " ".join(edges)
+    assert "a -> ra" in flat and "b -> rb" in flat and "c -> rc" in flat
+    for ruling in ("ra", "rb", "rc"):
+        assert f"{ruling} ->" not in flat  # no ruling flows into anything
+    assert flat.count("args ->") >= 1 and "jon -> args" in flat and "gw -> args" in flat
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_every_page_renders_with_and_without_saved_runs_and_says_no_tally(tmp_path, page, monkeypatch):
+    monkeypatch.setenv("ACCESS_CODE", "x" * 12)
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    at = app(empty).run().switch_page(page).run()
+    assert not at.exception, page
+    assert not BANNED.search(all_text(at))
+    full = tmp_path / "full"
+    make_run(full)
+    make_run(full, script={"judge_b_mill": [BAD_JUDGE] * 3}, seed=2)
+    make_run(full, script={"tyrion": [BAD_ADVOCATE] * 3}, seed=3, source="app")
+    at = app(full).run().switch_page(page).run()
+    assert not at.exception, page
+    assert not BANNED.search(all_text(at))
+    assert not at.metric and not at.get("bar_chart") and not at.get("line_chart") and not at.get("plotly_chart")
+
+
+def test_the_navigation_has_the_four_pages_and_the_case_id_in_the_sidebar(tmp_path):
+    at = app(tmp_path).run()
+    assert "Case TRB-JS-001" in all_text(at)
+    import re
+    from pathlib import Path
+
+    src = (Path(__file__).resolve().parents[1] / "app.py").read_text(encoding="utf-8")
+    assert re.findall(r'st\.Page\("([^"]+)"', src) == PAGES
+    for page in PAGES:
+        assert (Path(__file__).resolve().parents[1] / page).is_file()

@@ -19,6 +19,9 @@ common.bootstrap()
 
 pages = [
     st.Page("app_pages/trials.py", title="Trials", icon="📜", default=True),
+    st.Page("app_pages/run_trial.py", title="Run a trial", icon="▶️", url_path="run"),
+    st.Page("app_pages/case_file.py", title="Case file", icon="📂", url_path="case"),
+    st.Page("app_pages/about.py", title="About", icon="ℹ️", url_path="about"),
 ]
 st.navigation(pages).run()
 st.sidebar.caption(f"Case {common.CASE_ID}")

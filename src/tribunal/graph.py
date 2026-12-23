@@ -31,7 +31,7 @@ from tribunal.assets import ADVOCATE_SLUGS, JUDGE_SLUGS, Assets, load_all
 from tribunal.llm import CallRecord, LLMClient
 from tribunal.prompts import build_advocate_prompt, build_judge_prompt
 from tribunal.schemas import AdvocateOutput, JudgeOutput
-from tribunal.storage import RUNS_DIR, RunStore, agent_entry, prompt_hash
+from tribunal.storage import RUNS_DIR, RunStore, agent_entry, prompt_hash, redact_keys
 
 ClientFactory = Callable[[], LLMClient]
 Progress = Callable[[str, str], None]  # (agent slug, "running" | "done" | "failed" | "reused")
@@ -249,7 +249,7 @@ def run_trial(
         for event in graph.stream({}, config={"max_concurrency": MAX_CONCURRENCY}, stream_mode="tasks"):
             report(event, progress)
     except Exception as exc:  # noqa: BLE001 - a bug: keep what was saved, say so, and fail loudly
-        store.finish("failed", f"crashed: {type(exc).__name__}: {exc}", time.perf_counter() - started)
+        store.finish("failed", redact_keys(f"crashed: {type(exc).__name__}: {exc}"), time.perf_counter() - started)
         raise
     status, error = final_status(store)
     if any(store.data["agents"].get(a, {}).get("status") != "ok" for a in ADVOCATE_SLUGS):

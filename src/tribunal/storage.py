@@ -103,6 +103,17 @@ def git_info() -> dict[str, Any]:
     return {"git_commit": run("rev-parse", "HEAD"), "git_dirty": bool(status) if status is not None else None}
 
 
+def redact_keys(text: str) -> str:
+    """Replace any API key value from the environment (and key-shaped strings) with ***."""
+    for name in KEY_ENV_NAMES:
+        value = os.environ.get(name)
+        if value and len(value) >= 8:
+            text = text.replace(value, "***")
+    for shape in KEY_SHAPES:
+        text = shape.sub("***", text)
+    return text
+
+
 def _check_no_keys(text: str) -> None:
     for name in KEY_ENV_NAMES:
         value = os.environ.get(name)

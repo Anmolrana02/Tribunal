@@ -237,11 +237,12 @@ class Router:
     agent slug to replies to give it first (a raw reply, a dict, or an Exception), in order.
     """
 
-    def __init__(self, kit, *, delay: float = 0.0, script: dict | None = None, variant: str = ""):
+    def __init__(self, kit, *, delay: float = 0.0, script: dict | None = None, variant: str = "", hold=None):
         import json as _json
         from pathlib import Path
 
         self.kit, self.delay, self.variant = kit, delay, variant
+        self.hold = hold  # a threading.Event: every call waits for it to be set (to look at a trial mid-run)
         self.script = {k: list(v) for k, v in (script or {}).items()}
         self.calls: dict[str, int] = {}
         self.requests: list[tuple[str, dict]] = []
@@ -275,6 +276,8 @@ class Router:
             scripted = self.script.get(slug, [])
             item = scripted.pop(0) if scripted else None
         try:
+            if self.hold is not None:
+                self.hold.wait(timeout=60)
             if self.delay:
                 time.sleep(self.delay)
         finally:

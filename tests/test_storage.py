@@ -186,3 +186,14 @@ def test_usage_sums_every_call_including_thinking():
     entry, _ = an_entry(thinking=10)
     u = usage(entry["records"] + entry["records"])
     assert u["calls"] == 2 and u["thinking_tokens"] == 20 and u["total_tokens"] == 320
+
+
+def test_redact_keys_removes_the_real_values_and_key_shapes(monkeypatch):
+    from tribunal.storage import redact_keys
+
+    marker = "FAKE" + "KEYMARKER" + "0123456789"
+    monkeypatch.setenv("GEMINI_API_KEY", "AI" + "za" + marker)
+    text = f"failed at https://x?key={'AI' + 'za' + marker} and again {'sk' + '-ant-' + 'A' * 30}"
+    out = redact_keys(text)
+    assert marker not in out and "sk-ant-" not in out and out.count("***") == 2
+    assert redact_keys("nothing secret here") == "nothing secret here"

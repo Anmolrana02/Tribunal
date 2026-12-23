@@ -151,6 +151,9 @@ def render() -> None:
         st.info("There are no saved trials yet. Start one on the **Run a trial** page.")
         return
     by_id = {r["run_id"]: r for r in rows}
+    focus = st.session_state.pop("focus_run", None)  # set by the Run page when a trial has just finished
+    if focus in by_id:
+        st.session_state[SELECTED] = focus
     if st.session_state.get(SELECTED) not in by_id:
         st.session_state[SELECTED] = rows[0]["run_id"]
     st.selectbox("Saved trial", list(by_id), format_func=lambda rid: run_label(by_id[rid]), key=SELECTED,

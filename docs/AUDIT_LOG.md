@@ -429,3 +429,126 @@ seed, and putting a second judge's profile into a prompt.
 Session 5: LangGraph pipeline (parallel advocates, then parallel judges), run storage in
 `runs/<timestamp>_<run_id>.json` and the CLI. Check `LLMClient` thread safety first, and
 decide the judges' thinking level with a measured comparison.
+
+## Session 5: LangGraph pipeline, run storage and the CLI
+
+- **Date and time:** 2026-12-23, about 13:00 to 14:10
+- **Goal (SPEC section 10, session 5; FR2, FR5, FR6, FR7, FR8, FR10):** one command runs a
+  full trial; every trial is saved; a failed trial can be resumed.
+- **Plan:** `docs/plans/session-5.md` (approved before any code was written).
+
+### Status: done
+
+### What was built
+
+0. **Pre-commit hook** (`.githooks/pre-commit`, `scripts/install_hooks.py`, README "Setup").
+   It runs `uv run pytest -q` (the mocked suite; live tests are skipped by default) and blocks
+   the commit on any failure. Proven by trying to commit a deliberately failing test: exit 1,
+   HEAD unchanged. `.gitattributes` pins the hook to LF so Windows does not break `#!/bin/sh`.
+   From the second commit on I relied on the hook, not on command chains. It then blocked two
+   commits for real reasons (below).
+1. **Thread safety.** Decision: the graph gives every node its own `LLMClient` (one factory
+   call per agent), so nothing is shared between threads; I could not confirm that a shared
+   `genai.Client` is safe, so I did not rely on it. A shared `LLMClient` is also safe now: the
+   lazy API-function build is behind a lock (a test with 8 threads and a barrier fails without
+   it) and `call` / `generate` keep their state in locals.
+2. **Rate limits.** `LLMClient.call` retries 429, 408, 500, 502, 503, 504, 529 and connection
+   errors with exponential backoff and jitter (`base * 2^n`, never above `backoff_max_s`),
+   honours a numeric `Retry-After` (capped; a date is ignored), and does not retry 400, 401,
+   403, 404 or 422. The SDKs' own hidden retries are off (Gemini `attempts=1`, Anthropic
+   `max_retries=0`), so every wait is ours. Config: `retries.max_rate_limit_retries: 4`,
+   `backoff_base_s: 2`, `backoff_max_s: 30`. `CallRecord` has `rate_limit_retries` and
+   `rate_limit_events` (status, error, wait). These are separate from validation retries
+   (`attempt`). Gemini connection errors (`httpx` or `httpx2`, whichever the SDK uses) count as
+   temporary. Backoff sleeps are injected in tests, so nothing waits.
+3. **`graph.py`.** `START -> 4 advocate nodes -> join -> 3 judge nodes -> join -> END`.
+   Every agent has its own state key, written by one node only (no reducers). A node reads the
+   state only through `advocate_input` (reads nothing) or `judge_input` (reads the four parsed
+   advocate outputs, never a judge key). A failing agent writes its failure into its own key,
+   so siblings finish and every record is kept. An advocate failure routes to END (judges do
+   not run, status `failed`); a judge failure leaves the other rulings (`partial`); all three
+   judges failing is `failed`. A bug (not a validation or API failure) saves what exists, marks
+   the run `failed` ("crashed: ...") and re-raises.
+4. **`storage.py`.** `runs/<UTC timestamp>_<run_id>.json`, rewritten atomically after every
+   agent, with run id, times, git commit and dirty flag, provider, settings (thinking level
+   per role), seed, status and, per agent: exact prompt, input hash, raw reply, parsed output,
+   validation errors, usage (tokens incl. thinking, validation retries, rate-limit retries,
+   latency), every `CallRecord`, and for judges the argument order. Before writing, the text is
+   checked against the real keys in the environment and key-shaped strings; a match raises and
+   writes nothing.
+5. **Resume (FR8).** `--resume RUN_ID` reuses an agent's saved output only if it is valid and
+   the hash of the prompt we would send now equals the saved one, so a judge's ruling is redone
+   when an argument it saw changed (tested). A resume keeps the saved seed; a different seed,
+   provider, model or thinking level is refused ("start a new run"). If the advocates fail
+   again on resume, old rulings are dropped from the file, since they saw other arguments.
+6. **`cli.py`.** `run [--seed N] [--resume RUN_ID]` (prints run id, status, seed, wall-clock
+   time, tokens and retries per agent; exit 0 ok, 1 partial/failed, 2 no key), `list`, and
+   `show RUN_ID` (each advocate's position, then each judge in its own block: verdict, main
+   principle, doubt; nothing that counts or sums up). `python -m tribunal.cli ...` and a
+   `tribunal` script entry.
+
+### Live run (first demo run, committed): `runs/20261223T083129Z_13172617.json`
+
+Gemini `gemini-3.8-flash`, thinking `high` for both roles, seed 20261223, git commit `e53b3b6`
+(tree clean). **Wall-clock time: 114.8 s.** Status `ok`. 7 calls, 0 validation retries,
+0 rate-limit waits, every agent valid on the first try.
+
+| Agent | Tokens in | out | thinking | Time |
+|---|---|---|---|---|
+| Jon Snow | 2155 | 712 | 3460 | 32.8 s |
+| Tyrion | 2174 | 613 | 6291 | 45.4 s |
+| Daenerys | 2154 | 558 | 3786 | 36.0 s |
+| Grey Worm | 2105 | 492 | 3934 | 44.9 s |
+| Judge A | 4667 | 1143 | 8772 | 68.8 s |
+| Judge B | 4686 | 1011 | 7419 | 63.3 s |
+| Judge C | 4694 | 985 | 7130 | 58.4 s |
+
+The sum of the agents' times is 349.6 s; the run took 114.8 s, about 45 s for the advocates
+(the slowest was Tyrion's, 45.4 s) plus 69 s for the judges. Each judge's argument order for
+this seed is the same as in the Session 4 run, as it should be. The file is 632 KB (Gemini
+thought signatures). Resuming this real file on a scratch copy reused all 7 agents and made
+no API call.
+
+### Decisions and why
+
+- **Per-node clients, not one shared client.** See task 1.
+- **Resume lives in our run file, not in LangGraph checkpoints.** The file is the audit
+  record anyway, and a prompt-hash check is what makes reuse safe.
+- **Graph and resume are one commit** (the resume check sits inside the nodes).
+- **Windows: `os.replace` can be denied while a reader has the file open** (found by a test
+  that read the file while another thread wrote it). `_write` retries up to 20 times, 50 ms
+  apart. The same would hit `show` or the app reading a run in progress.
+- **The pre-commit hook caught two real problems:** a Session 3 test that still asserted the
+  Gemini SDK's own 3 retries (now 1, by design), and a docstring of mine containing the word
+  the FR10 scan forbids (reworded; the scan was not loosened).
+- **`show` header** carries the date, model and thinking levels; the FR10 test checks the
+  body below it, because a model name such as `claude-sonnet-5-5` looks like a score.
+
+### Tests
+
+`uv run pytest`: **652 passed, 2 skipped** (the live tests). New: `test_hooks`, `test_threads`,
+`test_rate_limits`, `test_storage`, `test_graph`, `test_cli`, plus config tests. All run on both
+providers' fakes where a provider matters. Mutation checks, each made tests fail and then passed
+after restoring: no lock on the lazy client build, ignoring `Retry-After`, running the judges
+after an advocate failure, skipping the prompt-hash check on resume, a judge reading another
+judge's key, and a tally line added to `show` (caught by the CLI test and by the FR10 scan).
+
+### Known issues and limits
+
+- **Speed:** 115 s for a full trial, close to SPEC section 7's 2 minutes but with no margin.
+  The judges' phase (about 69 s) is the floor at `high` thinking. A lower judges' level is
+  now a config setting; its effect on the rulings is for Session 7 to measure.
+- **Four calls at once** have not yet hit a 429 live, so the backoff has only been tested with
+  fakes. The Anthropic provider is still fakes only.
+- **Run files are 0.6 MB** each (thought signatures). Fine for a few demo runs; the evaluation
+  runs in Session 7 should store a compact form or live outside the repo.
+- Judges still write a tag twice ("what if [WHAT_IF]") and one doubt says "[evidence: F1, F7]"
+  inline; harmless, but visible in `show`. A prompt line could fix it.
+- `show` is a plain-text view; the Streamlit app (Session 6) will need its own, with the same
+  rule: each ruling on its own.
+- A run interrupted by a hard kill stays `running` until it is resumed.
+
+### Next step
+
+Session 6: the Streamlit app (list and show saved trials, start a new one, access code and rate
+limit for a public app), first deploy. Keep the isolation of rulings in the UI.

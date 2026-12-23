@@ -26,6 +26,59 @@ uv run pytest                        # the mocked test suite (no network)
 The pre-commit hook (`.githooks/pre-commit`) runs the full mocked test suite and blocks the
 commit if any test fails. `install_hooks.py` points git at `.githooks/`; run it once after cloning.
 
+## Run the web app
+
+```
+uv run streamlit run app.py
+```
+
+Open the address it prints (usually http://localhost:8501). Browsing the saved demo trials needs no key.
+To start a new trial from the page, create `.streamlit/secrets.toml` from `.streamlit/secrets.toml.example`
+(it is git-ignored) with your `GEMINI_API_KEY` and an `ACCESS_CODE`. A `.env` file with `GEMINI_API_KEY`
+also works for the key. The command line does the same job without the page:
+
+```
+uv run python -m tribunal.cli run --seed 20261223     # one full trial, saved to runs/
+uv run python -m tribunal.cli list                    # saved runs
+uv run python -m tribunal.cli show RUN_ID             # each advocate, then each judge on its own
+```
+
+## Deploy (Streamlit Community Cloud)
+
+The app is `app.py` at the repository root. Community Cloud installs dependencies from the **first**
+dependency file it finds (`uv.lock` comes before `requirements.txt`), and this repository has a
+`uv.lock`, so that is what it uses. Do not add a `requirements.txt`: it would be ignored, and it could go out of date.
+
+1. Push the repository to GitHub (it must be readable by Streamlit; public is simplest).
+2. Go to <https://share.streamlit.io>, sign in with GitHub, click **Create app**, then **Yup, I have an app**.
+3. Fill in: **Repository** `Anmolrana02/Tribunal`, **Branch** `main`, **Main file path** `app.py`.
+   Optionally pick an **App URL** subdomain.
+4. Click **Advanced settings**:
+   - **Python version**: `3.12` (it is the default, and the version this repository is developed on).
+   - **Secrets**: paste this, with your own values:
+
+     ```toml
+     GEMINI_API_KEY = "your-key-here"
+     GEMINI_MODEL = "gemini-3.8-flash"
+     ACCESS_CODE = "a-code-you-choose-and-share-only-with-people-who-may-use-your-quota"
+     ```
+
+   Click **Save**.
+5. Click **Deploy**. The first build takes a few minutes.
+6. Open the app. Check that the **Trials** page shows the two demo trials, and that **Run a trial** asks for
+   the access code. Put the app's URL here in this README.
+
+What to know about the hosted app:
+
+- **Cost protection.** Reading saved trials is free. A new trial needs the access code (with no `ACCESS_CODE` set, the
+  page is closed), runs one at a time per browser session, and is capped for the whole app by `app:` in
+  `config.yaml` (10 new trials a day and 2 at once, by default). These counters live in memory, so they reset
+  when the app restarts or wakes up. Keep the access code private, and set a spending limit on the API key.
+- **Runs are temporary.** The server's disk is wiped when the app restarts, so trials made on the hosted app
+  disappear. Each trial has a **Download this run (JSON)** button. The demo trials come from the repository
+  (`runs/`), so they are always there.
+- **Secrets** are changed under the app's **Settings > Secrets** in your Streamlit workspace, never in the repository.
+
 ## How to run the Tribunal
 
 The Tribunal produces **separate judgments**. Each judge explains their reasons, and the verdicts are **never merged** into one answer.

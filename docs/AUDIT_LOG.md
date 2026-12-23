@@ -321,3 +321,111 @@ then passed after restoring.
 
 Session 4: judges and the full isolation test (judge input functions; no judge sees
 another's ruling). Consider `thinking_level` and parallel runs before Session 5.
+
+## Session 4: the 3 judges and the full isolation tests
+
+- **Date and time:** 2026-12-23, about 11:35 to 12:10
+- **Goal (SPEC section 10, session 4; FR2, FR3, FR4, FR6, FR10):** the 3 judges as plain
+  functions, judge prompts, isolation tests, per-role thinking level. No LangGraph.
+- **Plan:** `docs/plans/session-4.md` (approved before any code was written).
+
+### Status: done
+
+### What was built
+
+- **Per-role thinking level** (`config.py`, `config.yaml`, `llm.py`, `providers.py`):
+  `roles: {advocates, judges}` under each provider; an unset role uses the provider default.
+  Both are `high`, the current value, so nothing changed in behaviour. Precedence for a role:
+  `TRIBUNAL_THINKING_LEVEL_<ROLE>` / `TRIBUNAL_EFFORT_<ROLE>`, then the global env override,
+  then `roles` in `config.yaml`, then the provider default. `LLMClient.call/generate` take a
+  `role`, and every attempt (retries too) sends that role's level.
+- **`build_judge_prompt(judge_slug, arguments, seed)`** (`prompts.py`): returns `JudgePrompt`
+  (system, user, order). Inputs: the charge sheet, this judge's own profile (verbatim), the
+  evidence rules and tags, the judge output format asset, and the 4 parsed `AdvocateOutput`s
+  labelled with the advocate's name and side (from the assets). Anything that is not an
+  `AdvocateOutput` under its own advocate's slug (a dict, a string, a `CallRecord`, another
+  advocate's output) raises `TypeError` before a prompt is built. The framing says the judge
+  applies principles drawn from its books, must not claim to be or speak for its thinker,
+  must say where the case goes beyond the books, and decides only the moment of the killing
+  on what Jon could know then (R1).
+- **Shuffle (FR6):** `argument_order(judge, seed)` uses `random.Random(f"{seed}:{judge}")`.
+  The same seed and judge always give the same order; the 3 judges can get different orders;
+  one recorded seed reproduces all three. The order is returned with each result and saved.
+- **`run_judge` / `run_judges`** (`agents.py`): sequential. `run_judge(judge_slug, arguments,
+  client, seed, assets)` has no parameter that could carry another judge's ruling. Results are
+  `JudgeResult(output, records, order)`; `run_judges` returns a plain dict with one entry per
+  judge and nothing else. `JudgeFailed` carries all `CallRecord`s, the slug and the order, and
+  (from `run_judges`) the judges that had already succeeded.
+- **`scripts/smoke_judges.py`:** loads only the parsed advocate outputs from the Session 3
+  run file, runs the 3 judges, saves `runs/smoke/session4_<timestamp>.json`.
+
+### Decisions and why
+
+- **The framing names only the judge's own thinker.** The first draft said "You are not
+  Kant, Mill or Arendt" in every judge prompt. That told each judge about the other two, so
+  it now names one, derived from the slug. A test checks that no judge prompt contains another
+  judge's thinker name, profile text, books or questions.
+- **"Your ruling" is the same text in all 3 profiles** (asset wording, rule 8), so the
+  isolation test treats it as shared text, not a leak. Every other field is checked.
+- **Seed per trial, order per judge.** One seed (the smoke run uses 20261223) is recorded;
+  each judge's order comes from `(seed, judge slug)`.
+- **Evidence rules R1 to R5 and the tag help are in the judge prompt.** They are part of the
+  charge sheet, so this is within the allowed input.
+- **Unknown judge slug is a bug, not a retry**, as for advocates.
+- **FR10 scan widened** to `scripts/`, `app.py`, `eval/` and `README.md`, with a prose check
+  (no "majority", "tally", "2-1 for ...", "combined/overall verdict"). `JudgeResult` and
+  `run_judges`' return value are checked for fields or attributes that count or combine.
+- **My commit chain bug, noticed and fixed:** the first commit gate was `pytest | tail -1 |
+  grep passed`, which also matches "3 failed, 380 passed". From the second commit on, the
+  chain is `uv run pytest -q && git commit`, which stops on any failure.
+- One real bug found by the full suite while building: the Gemini `build_request` kept its
+  old signature after the provider interface changed (74 tests failed); fixed before any commit.
+
+### Live run (`scripts/smoke_judges.py`, `runs/smoke/session4_20261223T062817Z.json`)
+
+Provider `gemini`, model `gemini-3.8-flash`, judges' thinking level `high`, no temperature,
+seed 20261223, advocates not re-run. 3 calls, 0 retries, every judge valid on the first try.
+
+| Judge | Argument order shown | Tokens in / out / thinking | Time |
+|---|---|---|---|
+| A (Duty and Right) | jon_snow, grey_worm, daenerys, tyrion | 4741 / 989 / 7067 | 70.6 s |
+| B (Harm and Liberty) | grey_worm, jon_snow, tyrion, daenerys | 4760 / 938 / 7585 | 63.7 s |
+| C (Power and Responsibility) | grey_worm, tyrion, daenerys, jon_snow | 4768 / 960 / 6715 | 69.1 s |
+
+Each ruling is in the run file and stands alone. None names Kant, Mill or Arendt or speaks
+as them; B and C each say where the case goes beyond the books, and A's doubt names the
+"state of nature" assumption.
+
+### Tests
+
+`uv run pytest`: **507 passed, 2 skipped** (the two live tests, `-m live`). New: per-role
+config and depth tests (both providers), `tests/test_judges.py`, judge section of
+`tests/test_isolation.py`, widened `tests/test_no_verdict_merging.py`,
+`tests/test_smoke_judges_script.py`. Mutation checks, each made tests fail and then passed
+after restoring: sending the advocates' role from a judge, ignoring the judge in the shuffle
+seed, and putting a second judge's profile into a prompt.
+
+### Known issues and limits
+
+- **Speed:** each judge took 64 to 71 s (60 to 70% of it thinking). Run one after another,
+  the judges took about 3.4 minutes, the advocates 2.3 minutes. SPEC section 7's "under 2
+  minutes" needs the parallel runs of Session 5 and probably a lower judges' thinking level
+  (now configurable per role; the effect on rulings should be measured, not assumed).
+- **Provider thread safety** is still unchecked before running judges and advocates in
+  parallel (see Session 3).
+- Judges sometimes write the tag twice in prose ("WHAT_IF [WHAT_IF]"), copying the advocates'
+  style. It is harmless to validation, but it reads oddly in the UI; consider a prompt line.
+- Judges have no check that they use only the agreed facts: `SERIES` / `PREDICTION` / `WHAT_IF`
+  labels are validated, but an invented "fact" inside a reason is not caught by code. Judge A's
+  principle also adds the phrase "deceitfully weaponize trust", which is the judge's own
+  reading rather than an agreed fact. Consider a manual review step in Session 7.
+- The Anthropic provider is still covered by fakes only.
+- `session4_...json` is 273 KB (Gemini thought signatures); committed as audit trail.
+- The order bias and stability experiments (SPEC section 8) have not run; this live run is
+  one sample and says nothing about stability.
+
+### Next step
+
+Session 5: LangGraph pipeline (parallel advocates, then parallel judges), run storage in
+`runs/<timestamp>_<run_id>.json` and the CLI. Check `LLMClient` thread safety first, and
+decide the judges' thinking level with a measured comparison.

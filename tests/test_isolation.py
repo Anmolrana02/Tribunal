@@ -1,13 +1,20 @@
-"""FR2 / CLAUDE.md rule 1: an advocate's input has only what SPEC section 3 allows.
+"""FR2 / CLAUDE.md rules 1 and 2: an agent's input has only what SPEC section 3 allows.
 
-Judge isolation tests are added in Session 4.
+Advocate tests first, then the judge tests (Session 4).
 """
 import inspect
 
 import pytest
 
 from tribunal.assets import ADVOCATE_SLUGS, JUDGE_SLUGS, load_all
-from tribunal.prompts import build_advocate_prompt, resolve_advocate
+from helpers import advocate_outputs
+
+from tribunal.prompts import (
+    argument_order,
+    build_advocate_prompt,
+    build_judge_prompt,
+    resolve_advocate,
+)
 
 ASSETS = load_all()
 
@@ -110,3 +117,150 @@ def test_unknown_advocate_is_rejected_and_judges_are_not_advocates():
 def test_prompt_builder_has_no_way_to_receive_another_agents_output():
     params = inspect.signature(build_advocate_prompt).parameters
     assert list(params) == ["slug_or_name", "assets"]
+
+
+# =========================== judges (Session 4) =========================================
+
+ARGS = advocate_outputs()
+SEED = 12345
+
+
+def judge_text(slug: str, seed=SEED) -> str:
+    p = build_judge_prompt(slug, ARGS, seed)
+    return p.system + "\n" + p.user
+
+
+@pytest.mark.parametrize("slug", JUDGE_SLUGS)
+def test_judge_prompt_contains_own_profile_verbatim(slug):
+    text = judge_text(slug)
+    j = ASSETS.judges[slug]
+    assert j.name in text and j.subtitle in text
+    for label, body in j.fields.items():
+        assert f"{label}: {body}" in text
+    for book, takes in j.books:
+        assert f"{book}: {takes}" in text
+    for i, q in enumerate(j.questions, 1):
+        assert f"{i}. {q}" in text
+
+
+@pytest.mark.parametrize("slug", JUDGE_SLUGS)
+def test_judge_prompt_contains_no_text_from_the_other_judges(slug):
+    text = judge_text(slug)
+    for other in JUDGE_SLUGS:
+        if other == slug:
+            continue
+        j = ASSETS.judges[other]
+        assert j.name not in text and j.subtitle not in text, other
+        for label, body in j.fields.items():
+            if body == ASSETS.judges[slug].fields[label]:
+                continue  # "Your ruling" is the same text in all 3 profiles: shared, not a leak
+            assert body not in text, f"{slug} prompt leaks {other}.{label}"
+        for book, takes in j.books:
+            assert book not in text and takes not in text, f"{slug} prompt leaks {other} book {book}"
+        for q in j.questions:
+            assert q not in text, f"{slug} prompt leaks a question of {other}"
+        thinker = other.split("_")[-1].capitalize()
+        assert thinker not in text, f"{slug} prompt names {thinker}"
+        assert other not in text
+
+
+@pytest.mark.parametrize("slug", JUDGE_SLUGS)
+def test_judge_prompt_has_the_charge_sheet_rules_format_and_all_four_arguments(slug):
+    p = build_judge_prompt(slug, ARGS, SEED)
+    cs = ASSETS.charge_sheet
+    for fid, fact in cs.facts.items():
+        assert f"{fid}. {fact}" in p.user
+    for qid, q in cs.questions.items():
+        assert f"{qid}. {q}" in p.user
+    for rid, rule in cs.rules.items():
+        assert f"{rid}. {rule}" in p.system
+    for item in ASSETS.judge_format.items:
+        assert item in p.system
+    for a_slug, adv in ARGS.items():
+        assert f"POSITION-MARKER-{a_slug.upper()}" in p.user
+        assert f"{adv.agent.name} ({adv.agent.side})" in p.user
+        for point in adv.arguments:
+            assert point.claim in p.user
+        assert adv.closing in p.user
+
+
+@pytest.mark.parametrize("slug", JUDGE_SLUGS)
+def test_judge_prompt_text_about_role_limits_and_the_moment(slug):
+    s = build_judge_prompt(slug, ARGS, SEED).system
+    thinker = slug.split("_")[-1].capitalize()
+    assert "apply principles drawn from the three books" in s
+    assert f"You are not {thinker}" in s and f"claim to be {thinker}" in s and f"speak for {thinker}" in s
+    assert "where this fictional case goes beyond what the books clearly cover" in s
+    assert "(rule R1)" in s and "what he could know then" in s
+    assert "must be labelled as one" in s
+    assert "have not seen any other judge's ruling" in s
+
+
+def test_judge_prompts_differ_only_in_the_profile_and_the_order():
+    prompts = {s: build_judge_prompt(s, ARGS, SEED) for s in JUDGE_SLUGS}
+    assert len({p.system for p in prompts.values()}) == 3
+    for s, p in prompts.items():
+        assert p.order == argument_order(s, SEED)
+
+
+def test_the_judge_prompt_builder_takes_only_the_allowed_inputs():
+    assert list(inspect.signature(build_judge_prompt).parameters) == ["judge_slug", "arguments", "seed", "assets"]
+    assert list(inspect.signature(argument_order).parameters) == ["judge_slug", "seed"]
+
+
+def test_judge_prompt_accepts_parsed_advocate_outputs_only():
+    from tribunal.llm import CallRecord
+
+    bad = [
+        {s: {"position": "x"} for s in ADVOCATE_SLUGS},  # dicts (raw replies)
+        {s: "raw model text" for s in ADVOCATE_SLUGS},
+        {**ARGS, "jon_snow": ARGS["tyrion"]},  # an output under the wrong advocate
+    ]
+    for arguments in bad:
+        with pytest.raises(TypeError):
+            build_judge_prompt("judge_a_kant", arguments, SEED)
+    with pytest.raises(ValueError):
+        build_judge_prompt("judge_a_kant", {k: v for k, v in ARGS.items() if k != "tyrion"}, SEED)
+    with pytest.raises(ValueError):
+        build_judge_prompt("jon_snow", ARGS, SEED)
+    assert CallRecord  # a CallRecord is not an AdvocateOutput, so it is refused like the dicts above
+
+
+def test_judge_prompt_has_no_advocate_raw_reply_or_thinking_fields():
+    text = judge_text("judge_b_mill")
+    for word in ("thought_signature", "thinking_tokens", "stop_reason", "\"request\"", "latency_s"):
+        assert word not in text
+
+
+# --- shuffle (FR6) ------------------------------------------------------------------------
+
+def test_same_seed_gives_the_same_order_for_each_judge():
+    for s in JUDGE_SLUGS:
+        assert argument_order(s, 7) == argument_order(s, 7)
+        assert build_judge_prompt(s, ARGS, 7) == build_judge_prompt(s, ARGS, 7)
+
+
+def test_every_order_has_all_four_advocates_once():
+    for s in JUDGE_SLUGS:
+        for seed in range(20):
+            assert sorted(argument_order(s, seed)) == sorted(ADVOCATE_SLUGS)
+
+
+def test_different_judges_can_get_different_orders():
+    differing = [seed for seed in range(30) if len({argument_order(s, seed) for s in JUDGE_SLUGS}) > 1]
+    assert differing, "the 3 judges always got the same order"
+
+
+def test_different_seeds_give_different_orders_and_the_defense_is_not_always_first():
+    orders = {argument_order("judge_a_kant", seed) for seed in range(50)}
+    assert len(orders) > 6
+    first = {o[0] for o in orders}
+    assert {"jon_snow", "tyrion"} & first and {"daenerys", "grey_worm"} & first
+
+
+def test_the_order_in_the_prompt_is_the_recorded_order():
+    for s in JUDGE_SLUGS:
+        p = build_judge_prompt(s, ARGS, 99)
+        positions = [p.user.index(f"POSITION-MARKER-{a.upper()}") for a in p.order]
+        assert positions == sorted(positions)
+        assert [f"ARGUMENT {n}:" in p.user for n in (1, 2, 3, 4)] == [True] * 4

@@ -188,3 +188,21 @@ class Kit:
 ANTHROPIC_KIT = Kit("anthropic", SETTINGS)
 GEMINI_KIT = Kit("gemini", GEMINI_SETTINGS)
 KITS = [ANTHROPIC_KIT, GEMINI_KIT]
+
+
+# --- advocate outputs for judge tests --------------------------------------------------------
+
+def advocate_outputs() -> dict:
+    """The 4 parsed advocate outputs, each with a marker in its position so tests can find it."""
+    import json
+    from pathlib import Path
+
+    from tribunal.assets import ADVOCATE_SLUGS
+    from tribunal.schemas import AdvocateOutput
+
+    raw = json.loads((Path(__file__).parent / "fixtures" / "valid_advocate.json").read_text(encoding="utf-8"))
+    out = {}
+    for slug in ADVOCATE_SLUGS:
+        body = {**raw, "position": f"POSITION-MARKER-{slug.upper()} the act was decided on its facts."}
+        out[slug] = AdvocateOutput.from_raw(body, slug)
+    return out

@@ -14,6 +14,18 @@ Source document: `The Tribunal_ the Jon Snow case asset pack.docx`
 - **Type of judgment:** Moral and political. Real-world criminal law plays no part.
 - **Source of facts:** HBO series up to and including S8E6, "The Iron Throne". S8E5, "The Bells", covers the events just before it.
 
+## Setup
+
+```
+uv sync                              # install dependencies
+python scripts/install_hooks.py      # once per clone: install the pre-commit hook
+cp .env.example .env                 # then put GEMINI_API_KEY (or ANTHROPIC_API_KEY) in .env
+uv run pytest                        # the mocked test suite (no network)
+```
+
+The pre-commit hook (`.githooks/pre-commit`) runs the full mocked test suite and blocks the
+commit if any test fails. `install_hooks.py` points git at `.githooks/`; run it once after cloning.
+
 ## How to run the Tribunal
 
 The Tribunal produces **separate judgments**. Each judge explains their reasons, and the verdicts are **never merged** into one answer.

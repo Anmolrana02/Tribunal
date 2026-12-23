@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs the full mocked test suite (live tests are skipped by default) and blocks the
+# commit if anything fails. Install on a fresh clone: python scripts/install_hooks.py
+echo "pre-commit: running the full test suite..."
+if command -v uv >/dev/null 2>&1; then
+  uv run pytest -q
+else
+  python -m pytest -q
+fi
+status=$?
+if [ $status -ne 0 ]; then
+  echo "pre-commit: tests failed, commit blocked." >&2
+  exit 1
+fi

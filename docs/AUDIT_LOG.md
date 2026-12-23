@@ -307,6 +307,15 @@ then passed after restoring.
   slip past them. Tests take about 15 s, mostly from importing the SDKs.
 - The 198 KB run file `runs/smoke/session3_20261223T060936Z.json` is committed as part of
   the audit trail.
+- **A red test was pushed once:** commit `4a17271` (the audit-log and run-file commit) was
+  pushed while `test_no_secret_like_strings` failed, because my command chain did not stop
+  on the failure. The cause was a false positive: the run file holds Gemini's opaque
+  `thought_signature` base64 strings, and one contains the letters `sk-` mid-string, which
+  the scanner took for an `sk-...` key. The next commit anchors the pattern to a token start
+  and adds a test that run files do not contain the real keys from `.env`. The key itself
+  was never in the file.
+- Gemini `thought_signature` values make run files large (about 200 KB for 4 calls); a
+  full trial will be bigger.
 
 ### Next step
 

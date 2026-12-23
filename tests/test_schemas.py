@@ -258,3 +258,74 @@ def test_judge_and_advocate_fields_do_not_cross():
         JudgeBody.model_validate(adv())
     with pytest.raises(ValidationError):
         AdvocateBody.model_validate(jdg())
+
+
+# --- retry message sent back to the model -----------------------------------------
+
+from tribunal.validators import format_validation_error  # noqa: E402
+
+
+def retry_message(cls, fixture: str, slug: str) -> str:
+    with pytest.raises(ValidationError) as info:
+        cls.from_raw(load(fixture), slug)
+    return format_validation_error(info.value)
+
+
+@pytest.mark.parametrize("fixture,expected_line", [
+    ("invalid_advocate_2_arguments.json", "- arguments: needs at least 3 items"),
+    ("invalid_advocate_4_arguments.json", "- arguments: needs at most 3 items"),
+    ("invalid_advocate_closing_121_words.json", "- closing: has 121 words; the limit is 120"),
+    ("invalid_advocate_unknown_fact_F9.json",
+     "- arguments[1].evidence[0]: cites unknown fact 'F9' (valid facts: F1-F8)"),
+    ("invalid_advocate_argument_no_fid.json",
+     "- arguments[2].evidence: must cite at least one agreed fact (F1-F8)"),
+    ("invalid_advocate_empty_field.json", "- doubt: must not be empty or only whitespace"),
+    ("invalid_advocate_missing_field.json", "- doubt: required field is missing"),
+    ("invalid_advocate_two_sentence_position.json", "- position: must be a single sentence"),
+    ("invalid_advocate_extra_field.json", "- verdict: unexpected field; remove it"),
+])
+def test_retry_message_names_the_failing_advocate_field(fixture, expected_line):
+    message = retry_message(AdvocateOutput, fixture, "daenerys")
+    assert expected_line in message.splitlines()
+
+
+@pytest.mark.parametrize("fixture,expected_line", [
+    ("invalid_judge_verdict_partly.json",
+     "- verdict: must be exactly 'JUSTIFIED' or 'NOT JUSTIFIED' (got 'PARTLY')"),
+    ("invalid_judge_verdict_trailing_period.json",
+     "- verdict: must be exactly 'JUSTIFIED' or 'NOT JUSTIFIED' (got 'Justified.')"),
+    ("invalid_judge_1_reason.json", "- reasons: needs at least 2 items"),
+    ("invalid_judge_unknown_fact_F9.json",
+     "- reasons[0].evidence[0]: cites unknown fact 'F9' (valid facts: F1-F8)"),
+    ("invalid_judge_missing_field.json", "- strongest_objection: required field is missing"),
+    ("invalid_judge_empty_field.json", "- main_principle: must not be empty or only whitespace"),
+])
+def test_retry_message_names_the_failing_judge_field(fixture, expected_line):
+    message = retry_message(JudgeOutput, fixture, "judge_c_arendt")
+    assert expected_line in message.splitlines()
+
+
+def test_retry_message_lists_every_problem_and_is_short():
+    raw = adv(closing=" ".join(["word"] * 130), doubt=" ")
+    raw["arguments"][0]["evidence"] = ["F9"]
+    with pytest.raises(ValidationError) as info:
+        AdvocateBody.model_validate(raw)
+    message = format_validation_error(info.value)
+    assert message.startswith("Your output was invalid.")
+    bullets = [l for l in message.splitlines() if l.startswith("- ")]
+    assert {b.split(":")[0] for b in bullets} == {"- arguments[0].evidence[0]", "- doubt", "- closing"}
+    assert len(message) < 600
+
+
+def test_retry_message_does_not_echo_long_input():
+    with pytest.raises(ValidationError) as info:
+        JudgeBody.model_validate(jdg(verdict="x" * 500))
+    message = format_validation_error(info.value)
+    assert "x" * 60 not in message
+    assert "verdict" in message
+
+
+def test_retry_message_handles_output_that_is_not_an_object():
+    with pytest.raises(ValidationError) as info:
+        JudgeBody.model_validate(["JUSTIFIED"])
+    assert "(output)" in format_validation_error(info.value)

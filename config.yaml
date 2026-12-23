@@ -1,12 +1,20 @@
-# Model and provider are set here (or via env vars), never hard-coded in code.
-# No temperature: the API rejects temperature/top_p/top_k (HTTP 400, every model
-# since 2026-10-21; non-default values already failed on claude-sonnet-5-5).
-# Output depth is controlled with `effort` instead.
+# Provider, model and settings live here, never in code. Switching provider is a
+# one-line change (llm.provider), or TRIBUNAL_PROVIDER in the environment.
+#
+# No temperature, top_p or top_k anywhere: Anthropic rejects them (HTTP 400) and
+# current Gemini models ignore them, so experiments measure default sampling.
+#
+# The model can be overridden from .env: GEMINI_MODEL (gemini), ANTHROPIC_MODEL
+# (anthropic), or TRIBUNAL_MODEL (either). The value here is the fallback.
 llm:
-  provider: anthropic
-  model: claude-sonnet-5-5
-  effort: high            # low | medium | high | xhigh | max
-  max_tokens: 16000       # thinking tokens count against this, so keep it generous
+  provider: gemini
+  max_tokens: 16000        # output cap; thinking tokens count against it on both providers
+  gemini:
+    model: gemini-3.8-flash
+    thinking_level: high   # minimal | low | medium | high | xhigh (model dependent)
+  anthropic:
+    model: claude-sonnet-5-5
+    effort: high           # low | medium | high | xhigh | max
 retries:
   max_validation_retries: 2
 paths:

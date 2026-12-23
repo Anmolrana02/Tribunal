@@ -139,10 +139,10 @@ def test_the_retry_limit_comes_from_config():
 
 
 def test_the_repo_config_is_what_a_default_client_uses():
+    from tribunal.config import llm_settings
+
     c = LLMClient(create=FakeCreate([make_message(VALID)]))
-    run_advocate("jon_snow", c)
-    sent = c._create.requests[0]
-    assert (sent["model"], sent["output_config"]["effort"], sent["max_tokens"]) == ("claude-sonnet-5-5", "high", 16000)
+    assert c.settings == llm_settings()
 
 
 # --- all four, separately -------------------------------------------------------------

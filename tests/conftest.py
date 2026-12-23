@@ -1,17 +1,32 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parent))
+
+ENV_VARS = (
+    "GEMINI_MODEL", "ANTHROPIC_MODEL", "TRIBUNAL_MODEL", "TRIBUNAL_PROVIDER",
+    "TRIBUNAL_EFFORT", "TRIBUNAL_THINKING_LEVEL",
+)
 
 
 def pytest_configure(config):
     config.addinivalue_line("markers", "live: calls the real API (costs money); skipped by default")
 
 
-def pytest_collection_modifyitems(config, items):
-    import pytest
+@pytest.fixture(autouse=True)
+def hermetic_env(monkeypatch, request):
+    """Tests must not depend on the developer's .env or shell variables."""
+    if "live" in request.keywords:
+        return
+    monkeypatch.setenv("TRIBUNAL_NO_DOTENV", "1")
+    for name in ENV_VARS:
+        monkeypatch.delenv(name, raising=False)
 
-    if config.getoption("-m") and "live" in config.getoption("-m"):
+
+def pytest_collection_modifyitems(config, items):
+    if "live" in (config.getoption("-m") or ""):
         return
     skip = pytest.mark.skip(reason="live test: run with -m live")
     for item in items:

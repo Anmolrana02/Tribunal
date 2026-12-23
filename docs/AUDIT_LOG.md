@@ -75,3 +75,86 @@ config parses; no secret-like strings in files git would track; loader errors).
 
 Session 2: Pydantic schemas and validators (`AdvocateOutput`, `JudgeOutput`),
 with tests that bad outputs are rejected.
+
+## Session 2: schemas and validators
+
+- **Date and time:** 2026-12-23, about 10:15 to 11:00
+- **Goal (SPEC section 10, session 2):** Pydantic schemas and validators for agent
+  output. No LLM calls and no prompts.
+- **Plan:** `docs/plans/session-2.md` (approved before any code was written, with
+  three default decisions confirmed: no keyword check on the closing,
+  `main_principle` check deferred to Session 4, rule-3 test scans `src/tribunal` only).
+
+### What was built
+
+- `src/tribunal/schemas.py`: `Verdict` (exactly `JUSTIFIED`, `NOT JUSTIFIED`),
+  `EvidenceTag`, `AgentInfo`, `ArgumentPoint`, `Reason`, `Exchange`, and the
+  models `AdvocateBody`/`JudgeBody` (what the model writes) and
+  `AdvocateOutput`/`JudgeOutput` (the body plus `agent`). `from_raw(raw, slug)`
+  validates the model's output and attaches the agent. `export_json_schema(role)`
+  and `export_all_schemas()` export the JSON Schema.
+- `src/tribunal/validators.py`: the rules, plus `format_validation_error(exc)`,
+  which turns a `ValidationError` into the bullet list we send back on a retry.
+- `tests/test_schemas.py`, `tests/test_no_verdict_merging.py`, and 19 JSON
+  fixtures in `tests/fixtures/` (2 valid, 17 invalid).
+
+### Decisions and why
+
+- **Agent identity is set by code, not by the model.** The exported schema is the
+  body only, with no `agent` field, and a model that sends `agent` is rejected
+  (`extra="forbid"`). A saved output records slug, name, role and side taken from
+  the loaded assets, and `AgentInfo` rejects a name or side that does not match them.
+- **Evidence tags come from the charge sheet** (`load_charge_sheet().facts`), cached,
+  not hard-coded. Matching is exact: `F9`, `f1`, `F01` and `series` are rejected.
+  Each argument and reason also needs at least one real F-ID, so tags like
+  `SERIES` alone are not enough.
+- **Verdict is not normalised at all.** `justified`, `Justified.`, ` JUSTIFIED`,
+  `NOT_JUSTIFIED`, `PARTLY`, `1` and `True` are all rejected. Retrying with the error
+  is safer than guessing what the model meant.
+- **Other text** is trimmed at both ends and must not be empty. Non-strings (such as
+  `5`) are rejected, not converted. Unknown fields are rejected.
+- **Word count** is `len(text.split())`: whitespace-separated tokens, so "don't"
+  and "well-known" are one word each. 120 words pass, 121 fail. Documented at the
+  top of `validators.py`.
+- **One sentence** (`position`): fails on a newline, or on `.`, `!` or `?` (optionally
+  followed by closing quotes or brackets) followed by whitespace and more text.
+  Decimals like 3.5 and a final full stop pass.
+- **Schema descriptions** tell the model the closing limit, the one-sentence rule and
+  the F-ID requirement, because JSON Schema cannot express them as constraints.
+- **Rule 3 test** scans the AST of every file in `src/tribunal` for names such as
+  majority, tally, consensus, aggregate, combine, merge, overall and vote, for
+  `Counter`, and for any function that takes or returns more than one ruling. It
+  also checks that the scanner itself catches 9 examples of bad code.
+
+### Tests
+
+`uv run pytest`: 141 passed (15 from Session 1). Mutation checks: weakening the
+closing limit, the F-ID requirement, the tag check or the one-sentence check each
+made tests fail, then passed after restoring the code.
+
+### Problems found along the way
+
+- `AgentInfo` first recursed forever, because its validator built a new `AgentInfo`
+  that ran the same validator. Fixed by comparing against the assets directly.
+- The 17 invalid fixtures were committed together with the valid ones in the schemas
+  commit (`7ea3eef`), not in the later tests commit, because they were generated
+  in one step. The tests that use them came in the next commit.
+
+### Known issues and limits
+
+- **Not checked:** the closing "must not announce a verdict as decided" and
+  `main_principle` being "from the judge's own profile". The first is left to the
+  prompt in Session 3, the second to Session 4. For now `main_principle` is only
+  checked as non-empty.
+- A mid-sentence abbreviation in `position` ("St. Paul") is wrongly rejected as two
+  sentences. A retry would fix it, and it is unlikely in this case.
+- The fixtures' text is written by hand as test data. It is not model output and is
+  not a real ruling.
+- The rule-3 test is name-based. It cannot catch code that combines verdicts under
+  an innocent name, so review is still needed. It must be tightened in Session 7,
+  when `eval/` measures each judge's stability across runs.
+
+### Next step
+
+Session 3: LLM wrapper (`llm.py`), prompts and the four advocates, with all LLM
+calls mocked in unit tests.

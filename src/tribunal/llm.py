@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import json
+import random
 import threading
 import time
 from datetime import datetime, timezone
@@ -56,6 +57,9 @@ class CallRecord(BaseModel):
     model: str  # the model that answered (from the response; the requested one on API error)
     timestamp: str  # UTC, ISO 8601, when the request started
     request_id: str | None = None
+    # 429 / 5xx / connection waits inside this one call, apart from validation retries (attempt)
+    rate_limit_retries: int = 0
+    rate_limit_events: list[dict[str, Any]] = []  # one per wait: status, error, wait_s
 
 
 class _NotAnObject(Exception):
@@ -75,10 +79,12 @@ class LLMClient:
         self,
         settings: dict[str, Any] | None = None,
         create: Callable[..., Any] | None = None,
+        sleep: Callable[[float], None] = time.sleep,
     ):
         self.settings = settings if settings is not None else llm_settings()
         self.provider: Provider = get_provider(self.settings)
         self._create = create
+        self._sleep = sleep  # tests pass a fake, so backoff never really waits
         self._create_lock = threading.Lock()  # the lazy build below must happen once, not once per thread
 
     def depth_for(self, role: str | None) -> str | None:
@@ -111,18 +117,30 @@ class LLMClient:
         params = self.provider.build_request(system, messages, schema, depth=self.depth_for(role))
         sent = self.provider.request_for_record(params)  # messages grow later: keep what was sent
         started = datetime.now(timezone.utc).isoformat()
-        t0 = time.perf_counter()
-        try:
-            response = self._api_create()(**params)
-        except Exception as exc:  # noqa: BLE001 - the SDK has already retried network errors
-            if not self.provider.is_api_error(exc):
-                raise
-            return None, CallRecord(
-                agent=agent, provider=self.provider.name, attempt=attempt, request=sent,
-                response=None, stop_reason=None, text=None,
-                validation_error=f"{type(exc).__name__}: {exc}", outcome="api_error",
-                latency_s=time.perf_counter() - t0, model=self.settings["model"], timestamp=started,
-            )
+        events = []
+        max_waits = self.settings.get("max_rate_limit_retries", 0)
+        while True:
+            t0 = time.perf_counter()
+            try:
+                response = self._api_create()(**params)
+                break
+            except Exception as exc:  # noqa: BLE001 - the SDK's own retries are switched off
+                if not self.provider.is_api_error(exc):
+                    raise
+                transient = self.provider.transient(exc)
+                if transient is not None and len(events) < max_waits:
+                    wait = self._backoff(len(events), transient.retry_after_s)
+                    events.append({"status": transient.status, "error": f"{type(exc).__name__}: {exc}"[:300],
+                                   "wait_s": round(wait, 3)})
+                    self._sleep(wait)
+                    continue
+                return None, CallRecord(
+                    agent=agent, provider=self.provider.name, attempt=attempt, request=sent,
+                    response=None, stop_reason=None, text=None,
+                    validation_error=f"{type(exc).__name__}: {exc}", outcome="api_error",
+                    latency_s=time.perf_counter() - t0, model=self.settings["model"], timestamp=started,
+                    rate_limit_retries=len(events), rate_limit_events=events,
+                )
         latency = time.perf_counter() - t0
         reply = self.provider.interpret(response)
         return response, CallRecord(
@@ -144,7 +162,17 @@ class LLMClient:
             model=reply.model,
             timestamp=started,
             request_id=reply.request_id,
+            rate_limit_retries=len(events),
+            rate_limit_events=events,
         )
+
+    def _backoff(self, n: int, retry_after_s: float | None) -> float:
+        """Seconds to wait before wait number n (0-based): base * 2^n with jitter, capped."""
+        base, cap = self.settings["backoff_base_s"], self.settings["backoff_max_s"]
+        wait = min(cap, base * 2 ** n) * random.uniform(0.5, 1.0)
+        if retry_after_s is not None:  # the server asked for this long: never come back sooner
+            wait = max(wait, min(retry_after_s, cap))
+        return wait
 
     def generate(
         self,

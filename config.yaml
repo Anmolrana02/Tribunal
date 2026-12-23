@@ -22,7 +22,10 @@ llm:
       advocates: high
       judges: high
 retries:
-  max_validation_retries: 2
+  max_validation_retries: 2   # invalid output: ask the model again, with the error
+  max_rate_limit_retries: 4    # 429 / 408 / 5xx / connection errors: wait and send the same request
+  backoff_base_s: 2            # wait = base * 2^n with jitter, never more than backoff_max_s
+  backoff_max_s: 30
 paths:
   assets: assets
   runs: runs

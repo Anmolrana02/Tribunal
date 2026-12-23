@@ -55,6 +55,8 @@ class FakeCreate:
 
 # --- Gemini fakes -------------------------------------------------------------------------
 
+RATE = {"max_rate_limit_retries": 4, "backoff_base_s": 2, "backoff_max_s": 30}
+
 GEMINI_SETTINGS = {
     "provider": "gemini",
     "model": "gemini-3.8-flash",
@@ -184,6 +186,23 @@ class Kit:
 
         return errors.ServerError(503, {"error": {"message": "unavailable", "status": "UNAVAILABLE"}})
 
+
+def _status_error(self, code: int, retry_after: str | None = None) -> Exception:
+    """An API error with this HTTP status (and Retry-After header) for this provider."""
+    import httpx2 as httpx
+
+    headers = {"retry-after": retry_after} if retry_after else {}
+    response = httpx.Response(code, headers=headers, request=httpx.Request("POST", "https://api.example"))
+    if self.name == "anthropic":
+        import anthropic
+
+        return anthropic.APIStatusError("status error", response=response, body=None)
+    from google.genai import errors
+
+    return errors.APIError(code, {"error": {"message": "status error"}}, response)
+
+
+Kit.status_error = _status_error
 
 ANTHROPIC_KIT = Kit("anthropic", SETTINGS)
 GEMINI_KIT = Kit("gemini", GEMINI_SETTINGS)

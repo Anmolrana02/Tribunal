@@ -72,11 +72,23 @@ def llm_settings(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
     retries = (cfg.get("retries") or {}).get("max_validation_retries")
     if not isinstance(retries, int) or retries < 0:
         raise ConfigError("retries.max_validation_retries must be an integer of 0 or more")
+    wait = cfg.get("retries") or {}
+    rate_retries = wait.get("max_rate_limit_retries")
+    if not isinstance(rate_retries, int) or rate_retries < 0:
+        raise ConfigError("retries.max_rate_limit_retries must be an integer of 0 or more")
+    for key in ("backoff_base_s", "backoff_max_s"):
+        if not isinstance(wait.get(key), (int, float)) or wait[key] <= 0:
+            raise ConfigError(f"retries.{key} must be a positive number of seconds")
+    if wait["backoff_max_s"] < wait["backoff_base_s"]:
+        raise ConfigError("retries.backoff_max_s must be at least retries.backoff_base_s")
     out: dict[str, Any] = {
         "provider": provider,
         "model": model,
         "max_tokens": llm["max_tokens"],
         "max_validation_retries": retries,
+        "max_rate_limit_retries": rate_retries,  # 429 / 5xx waits, separate from validation retries
+        "backoff_base_s": wait["backoff_base_s"],
+        "backoff_max_s": wait["backoff_max_s"],
     }
     key, allowed, env = (
         ("effort", EFFORTS, "TRIBUNAL_EFFORT") if provider == "anthropic"

@@ -36,6 +36,34 @@ class Reply:
     problem: str | None = None  # why the attempt failed, in plain words (when outcome != "ok")
 
 
+RETRYABLE_STATUS = frozenset({408, 429, 500, 502, 503, 504, 529})
+
+
+@dataclass(frozen=True)
+class Transient:
+    status: int | None  # HTTP status, or None for a connection error
+    retry_after_s: float | None = None  # the server's Retry-After, if it sent one
+
+
+def _retry_after(headers: Any) -> float | None:
+    try:
+        value = headers.get("retry-after") if headers is not None else None
+        return max(0.0, float(value)) if value is not None else None
+    except (TypeError, ValueError, AttributeError):
+        return None  # a date, or something else we do not parse: use our own backoff
+
+
+def _transport_errors() -> tuple[type[Exception], ...]:
+    """Connection-level errors of whichever HTTP library google-genai uses here (httpx or httpx2)."""
+    found: list[type[Exception]] = []
+    for name in ("httpx", "httpx2"):
+        try:
+            found.append(__import__(name).TransportError)
+        except (ImportError, AttributeError):
+            pass
+    return tuple(found)
+
+
 class Provider(ABC):
     name: str
     api_key_env: str
@@ -69,7 +97,15 @@ class Provider(ABC):
 
     @abstractmethod
     def is_api_error(self, exc: Exception) -> bool:
-        """True for the SDK's own API/network errors (after its retries), False for our bugs."""
+        """True for the SDK's own API/network errors, False for our bugs."""
+
+    @abstractmethod
+    def transient(self, exc: Exception) -> Transient | None:
+        """Is this API error worth another try after a wait? (429, 408, 5xx, 529, connection.)
+
+        None means no: a bad request or a bad key will fail the same way again. The SDKs'
+        own retries are switched off, so every wait is ours and is recorded.
+        """
 
 
 # --- Anthropic ----------------------------------------------------------------------------
@@ -107,7 +143,7 @@ class AnthropicProvider(Provider):
         load_env()
         import anthropic
 
-        return anthropic.Anthropic().messages.create
+        return anthropic.Anthropic(max_retries=0).messages.create  # our own retries are recorded
 
     def build_request(
         self, system: str, messages: list[Any], schema: dict[str, Any], depth: str | None = None
@@ -160,6 +196,15 @@ class AnthropicProvider(Provider):
 
     def is_api_error(self, exc: Exception) -> bool:
         return type(exc).__module__.split(".")[0] == "anthropic"
+
+    def transient(self, exc: Exception) -> Transient | None:
+        import anthropic
+
+        if isinstance(exc, anthropic.APIConnectionError):  # includes timeouts
+            return Transient(None)
+        if isinstance(exc, anthropic.APIStatusError) and exc.status_code in RETRYABLE_STATUS:
+            return Transient(exc.status_code, _retry_after(getattr(exc.response, "headers", None)))
+        return None
 
 
 # --- Gemini -------------------------------------------------------------------------------
@@ -219,7 +264,7 @@ def map_gemini_finish(finish_reason: str | None) -> Outcome:
 
 
 REQUEST_TIMEOUT_MS = 300_000  # high thinking can take minutes
-NETWORK_ATTEMPTS = 3  # the SDK retries 408/429/5xx itself, like the Anthropic SDK does
+NETWORK_ATTEMPTS = 1  # one attempt: retries are ours (llm.py), so each one is recorded
 
 
 class GeminiProvider(Provider):
@@ -336,7 +381,17 @@ class GeminiProvider(Provider):
     def is_api_error(self, exc: Exception) -> bool:
         from google.genai import errors
 
-        return isinstance(exc, errors.APIError)
+        return isinstance(exc, (errors.APIError, *_transport_errors()))
+
+    def transient(self, exc: Exception) -> Transient | None:
+        from google.genai import errors
+
+        if isinstance(exc, _transport_errors()):  # connection reset, timeout, ...
+            return Transient(None)
+        if isinstance(exc, errors.APIError) and exc.code in RETRYABLE_STATUS:
+            response = getattr(exc, "response", None)
+            return Transient(exc.code, _retry_after(getattr(response, "headers", None)))
+        return None
 
 
 PROVIDERS: dict[str, type[Provider]] = {"gemini": GeminiProvider, "anthropic": AnthropicProvider}

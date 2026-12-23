@@ -11,7 +11,8 @@ def good(provider="gemini"):
             "gemini": {"model": "gemini-from-yaml", "thinking_level": "high"},
             "anthropic": {"model": "claude-from-yaml", "effort": "high"},
         },
-        "retries": {"max_validation_retries": 2},
+        "retries": {"max_validation_retries": 2, "max_rate_limit_retries": 4,
+                    "backoff_base_s": 2, "backoff_max_s": 30},
     }
 
 
@@ -156,5 +157,30 @@ def test_bad_or_unknown_roles_are_refused():
     with pytest.raises(ConfigError):
         llm_settings(cfg)
     cfg["llm"]["gemini"]["roles"] = {"clerks": "low"}
+    with pytest.raises(ConfigError):
+        llm_settings(cfg)
+
+
+# --- rate-limit retries (Session 5) --------------------------------------------------------
+
+def test_rate_limit_settings_are_read_from_config():
+    s = llm_settings(good("gemini"))
+    assert (s["max_rate_limit_retries"], s["backoff_base_s"], s["backoff_max_s"]) == (4, 2, 30)
+    r = llm_settings()  # the repo's config.yaml
+    assert r["max_rate_limit_retries"] >= 1 and 0 < r["backoff_base_s"] <= r["backoff_max_s"]
+    assert r["max_validation_retries"] == 2  # a separate setting
+
+
+@pytest.mark.parametrize("change", [
+    lambda r: r.update(max_rate_limit_retries=-1),
+    lambda r: r.update(max_rate_limit_retries="4"),
+    lambda r: r.update(backoff_base_s=0),
+    lambda r: r.update(backoff_max_s=1, backoff_base_s=2),
+    lambda r: r.pop("backoff_max_s"),
+    lambda r: r.pop("max_rate_limit_retries"),
+])
+def test_bad_rate_limit_settings_are_refused(change):
+    cfg = good("gemini")
+    change(cfg["retries"])
     with pytest.raises(ConfigError):
         llm_settings(cfg)

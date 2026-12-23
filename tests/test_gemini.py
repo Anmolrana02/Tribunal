@@ -378,4 +378,4 @@ def test_the_real_client_is_kept_alive_and_built_from_config_and_key(monkeypatch
     assert create() == "ok"
     assert made["api_key"] == "key-for-this-test"
     assert made["http_options"].timeout == 300_000
-    assert made["http_options"].retry_options.attempts == 3
+    assert made["http_options"].retry_options.attempts == 1  # retries are ours (llm.py), so each is recorded

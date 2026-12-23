@@ -1,0 +1,26 @@
+{
+  "position": "The killing was justified as a tragic last resort, because Daenerys kept destroying a city that had surrendered and announced more conquest.",
+  "arguments": [
+    {
+      "claim": "The danger was real and visible: the city had surrendered and Daenerys still attacked it with Drogon.",
+      "evidence": [
+        "F2",
+        "F3"
+      ]
+    },
+    {
+      "claim": "Her public speech promised to carry the same kind of liberation to other lands, and Jon's plea for mercy was refused as he understood it.",
+      "evidence": [
+        "F4",
+        "F5",
+        "PREDICTION"
+      ]
+    }
+  ],
+  "strongest_counterpoint": {
+    "statement": "Daenerys was alone with Jon and was not attacking him, and there was no trial or warning.",
+    "response": "That is true and Jon must own it; but she was the one controlling the force that would be used on others, and the lawful institutions had collapsed."
+  },
+  "doubt": "It is unclear whether Daenerys would actually have attacked other cities, because that is a prediction and not a fact.",
+  "closing": "Jon did not kill out of ambition. He refused the throne again and again. He saw a surrendered city burned and heard a promise of more. He chose the worst act of his life to stop a larger harm, and he did it knowing what it cost him. Judge him on what he knew in that room."
+}

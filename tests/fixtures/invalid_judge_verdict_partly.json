@@ -1,0 +1,25 @@
+{
+  "verdict": "PARTLY",
+  "main_principle": "A private person may not take the life of another on his own authority when the danger is not immediate.",
+  "reasons": [
+    {
+      "reason": "Daenerys was not attacking Jon when he stabbed her, so this was not defense of anyone at that moment.",
+      "evidence": [
+        "F6"
+      ]
+    },
+    {
+      "reason": "No trial, warning or public process was tried, although Jon himself had earlier asked her for mercy and she had not yet acted against him.",
+      "evidence": [
+        "F5",
+        "F6",
+        "WHAT_IF"
+      ]
+    }
+  ],
+  "strongest_objection": {
+    "statement": "The city had been destroyed after its surrender and the lawful institutions had collapsed, so no public process was available.",
+    "response": "The collapse of institutions shows how grave the situation was, but it does not show that one person may decide alone; restraining her was never tried."
+  },
+  "doubt": "If Daenerys had been about to order a new attack that day, the danger would have been closer and my verdict could flip."
+}

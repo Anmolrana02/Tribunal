@@ -112,3 +112,73 @@ def test_output_models_have_no_summary_or_tally_fields():
     for model in (AdvocateOutput, JudgeOutput):
         for field in model.model_fields:
             assert not FORBIDDEN_NAME.search(field), (model.__name__, field)
+
+
+# --- Session 4: judges exist now, so scan everything that could display or count rulings ----------
+
+ROOT = SRC.parents[1]
+# Words in prose that would announce a combined result (the README states the rule without them).
+FORBIDDEN_PROSE = re.compile(
+    r"majority|tally|(?:judge|verdict|ruling|split|vote).{0,25}\b[0-3]\s*[-\u2013:/]\s*[0-3]\b|"
+    r"\b[0-3]\s*[-\u2013:/]\s*[0-3]\b.{0,25}(?:judge|verdict|ruling)|"
+    r"combined (?:verdict|ruling)|overall (?:verdict|ruling)|verdict count|unanimous|consensus",
+    re.IGNORECASE,
+)
+
+
+def code_and_doc_files() -> list[Path]:
+    files = sorted(SRC.rglob("*.py")) + sorted((ROOT / "scripts").glob("*.py"))
+    files += [p for p in (ROOT / "app.py", ROOT / "README.md") if p.exists()]
+    files += sorted((ROOT / "eval").rglob("*.py")) if (ROOT / "eval").exists() else []
+    return files
+
+
+def test_scripts_and_app_also_never_combine_or_count_rulings():
+    problems = []
+    for path in code_and_doc_files():
+        if path.suffix == ".py":
+            problems += scan(path.read_text(encoding="utf-8"), str(path.relative_to(ROOT)))
+    assert not problems, "\n".join(problems)
+
+
+def test_no_prose_or_log_message_announces_a_count_or_combined_verdict():
+    problems = []
+    for path in code_and_doc_files():
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if FORBIDDEN_PROSE.search(line):
+                problems.append(f"{path.relative_to(ROOT)}:{n}: {line.strip()}")
+    assert not problems, "\n".join(problems)
+
+
+def test_the_prose_scanner_really_catches_announcements():
+    for bad in ("The judges split 2-1 for the defense", "a majority of judges", "overall verdict: JUSTIFIED",
+                "tally of verdicts", "ruling 2 : 1 by the judges"):
+        assert FORBIDDEN_PROSE.search(bad), bad
+    assert not FORBIDDEN_PROSE.search("Judge A rules NOT JUSTIFIED. Judge B rules JUSTIFIED.")
+
+
+def test_judge_results_carry_no_count_summary_or_verdict_of_their_own():
+    import dataclasses
+
+    from tribunal.agents import JudgeFailed, JudgeResult
+
+    assert [f.name for f in dataclasses.fields(JudgeResult)] == ["output", "records", "order"]
+    for name in dir(JudgeResult) + list(vars(JudgeFailed)):
+        assert not FORBIDDEN_NAME.search(name), name
+
+
+def test_run_judges_returns_one_result_per_judge_and_nothing_else(monkeypatch):
+    import json
+
+    from helpers import FakeCreate, GEMINI_KIT, advocate_outputs
+
+    from tribunal.agents import run_judges
+    from tribunal.assets import JUDGE_SLUGS
+    from tribunal.llm import LLMClient
+
+    reply = json.loads((Path(__file__).parent / "fixtures" / "valid_judge.json").read_text(encoding="utf-8"))
+    client = LLMClient(GEMINI_KIT.settings, create=FakeCreate([GEMINI_KIT.reply(reply) for _ in JUDGE_SLUGS]))
+    results = run_judges(advocate_outputs(), client, 1)
+    assert type(results) is dict and tuple(results) == JUDGE_SLUGS
+    for result in results.values():
+        assert not [a for a in dir(result) if FORBIDDEN_NAME.search(a)]

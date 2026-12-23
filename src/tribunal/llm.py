@@ -8,10 +8,14 @@
 * Every call returns a ``CallRecord`` with everything needed for the audit trail.
 * The API call is one injectable function (``create``), so tests use a fake and
   never touch the network.
+* Concurrency: the graph gives every node its own ``LLMClient`` (see ``graph.py``), so
+  nothing is shared between threads. A client shared anyway is safe: the lazy build of the
+  API function is locked, and ``call`` / ``generate`` keep their state in local variables.
 """
 from __future__ import annotations
 
 import json
+import threading
 import time
 from datetime import datetime, timezone
 from typing import Any, Callable
@@ -75,6 +79,7 @@ class LLMClient:
         self.settings = settings if settings is not None else llm_settings()
         self.provider: Provider = get_provider(self.settings)
         self._create = create
+        self._create_lock = threading.Lock()  # the lazy build below must happen once, not once per thread
 
     def depth_for(self, role: str | None) -> str | None:
         """Effort / thinking level for a role ("advocates", "judges"); None = the default."""
@@ -83,7 +88,9 @@ class LLMClient:
     # -- the one place the network is touched ---------------------------------
     def _api_create(self) -> Callable[..., Any]:
         if self._create is None:
-            self._create = self.provider.make_create()
+            with self._create_lock:
+                if self._create is None:
+                    self._create = self.provider.make_create()
         return self._create
 
     def call(

@@ -14,6 +14,9 @@ dependencies = [
     "langgraph>=1.3.6",
 ]
 
+[project.scripts]
+tribunal = "tribunal.cli:main"
+
 [dependency-groups]
 dev = ["pytest>=8.0"]
 

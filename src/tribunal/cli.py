@@ -1,0 +1,165 @@
+"""Command line: run a trial, list saved runs, show one (FR8).
+
+    uv run python -m tribunal.cli run [--seed N] [--resume RUN_ID]
+    uv run python -m tribunal.cli list
+    uv run python -m tribunal.cli show RUN_ID
+
+``show`` prints each advocate's position, then each judge on its own: verdict, main
+principle, doubt. It prints nothing that counts or sums up the rulings (CLAUDE.md rule 3, FR10).
+Exit codes of ``run``: 0 ok, 1 partial or failed, 2 no API key.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import random
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from tribunal.assets import ADVOCATE_SLUGS, JUDGE_SLUGS
+from tribunal.config import REPO_ROOT
+from tribunal.storage import RUNS_DIR, RunStorageError, RunStore, list_runs
+
+
+def _when(iso: str | None) -> str:
+    return datetime.fromisoformat(iso).astimezone().strftime("%Y-%m-%d %H:%M:%S") if iso else "?"
+
+
+def render_show(data: dict[str, Any]) -> str:
+    """One saved run as text: header, each advocate, then each judge separately."""
+    s = data["settings"]
+    lines = [
+        f"Run {data['run_id']}  ({data['status']})  {_when(data['created'])}",
+        f"{data['provider']} / {s['model']}  seed {data['seed']}  thinking per role: {s.get('role_depth')}",
+    ]
+    if data.get("error"):
+        lines.append(f"Problem: {data['error']}")
+    agents = data["agents"]
+    lines += ["", "ADVOCATES"]
+    for slug in ADVOCATE_SLUGS:
+        e = agents.get(slug)
+        if e is None:
+            lines.append(f"- {slug}: did not run")
+        elif e["status"] != "ok":
+            lines.append(f"- {slug}: FAILED. {e['error']}")
+        else:
+            a = e["output"]["agent"]
+            lines.append(f"- {a['name']} ({a['side']}): {e['output']['position']}")
+    lines += ["", "JUDGES (each ruled alone)"]
+    for slug in JUDGE_SLUGS:
+        e = agents.get(slug)
+        lines.append("")
+        if e is None:
+            lines.append(f"{slug}: did not run")
+        elif e["status"] != "ok":
+            lines.append(f"{slug}: FAILED. {e['error']}")
+        else:
+            o = e["output"]
+            lines += [
+                o["agent"]["name"],
+                f"  Verdict: {o['verdict']}",
+                f"  Main principle: {o['main_principle']}",
+                f"  Doubt: {o['doubt']}",
+            ]
+    return "\n".join(lines)
+
+
+def render_usage(data: dict[str, Any]) -> str:
+    """Tokens, retries and time per agent."""
+    rows = ["agent            in    out  think  valid-retries  rate-limit-waits  time"]
+    for slug in (*ADVOCATE_SLUGS, *JUDGE_SLUGS):
+        e = data["agents"].get(slug)
+        if not e:
+            continue
+        u = e["usage"]
+        rows.append(f"{slug:<15}{u['input_tokens']:>6}{u['output_tokens']:>6}{u['thinking_tokens']:>7}"
+                    f"{u['validation_retries']:>15}{u['rate_limit_retries']:>18}{u['latency_s']:>8.1f}s")
+    return "\n".join(rows)
+
+
+def cmd_run(args: argparse.Namespace, runs_dir: Path = RUNS_DIR, factory=None) -> int:
+    from tribunal.graph import run_trial
+    from tribunal.llm import LLMClient
+
+    if factory is None:
+        factory = LLMClient
+        key_env = factory().provider.api_key_env
+        if not os.environ.get(key_env):
+            print(f"{key_env} is not set (.env or environment). No call was made.", file=sys.stderr)
+            return 2
+    seed = args.seed
+    if seed is None and not args.resume:
+        seed = random.SystemRandom().randrange(1, 2**31)
+    if args.resume:
+        print(f"resuming run {args.resume}")
+    started = time.perf_counter()
+    try:
+        store = run_trial(seed=seed, factory=factory, runs_dir=runs_dir, resume=args.resume)
+    except (ValueError, RunStorageError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    wall = time.perf_counter() - started
+    print(f"run id: {store.run_id}")
+    print(f"status: {store.status}")
+    print(f"seed: {store.data['seed']}")
+    print(f"wall-clock time: {wall:.1f}s")
+    print(f"saved: {store.path.relative_to(REPO_ROOT) if store.path.is_relative_to(REPO_ROOT) else store.path}")
+    print()
+    print(render_usage(store.data))
+    if store.data["error"]:
+        print(f"\nproblem: {store.data['error']}", file=sys.stderr)
+    print(f"\nSee the arguments and the rulings: python -m tribunal.cli show {store.run_id}")
+    return 0 if store.status == "ok" else 1
+
+
+def cmd_list(args: argparse.Namespace, runs_dir: Path = RUNS_DIR) -> int:
+    rows = list_runs(runs_dir)
+    if not rows:
+        print("no saved runs")
+        return 0
+    print(f"{'run id':<10}{'date':<21}{'status':<11}provider / model")
+    for r in rows:
+        print(f"{r['run_id']:<10}{_when(r['created']):<21}{r['status']:<11}{r.get('provider') or '?'} / {r.get('model') or '?'}")
+    return 0
+
+
+def cmd_show(args: argparse.Namespace, runs_dir: Path = RUNS_DIR) -> int:
+    try:
+        store = RunStore.load(args.run_id, runs_dir)
+    except RunStorageError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(render_show(store.data))
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="tribunal", description="The Tribunal: Case TRB-JS-001")
+    sub = p.add_subparsers(dest="command", required=True)
+    r = sub.add_parser("run", help="run one full trial (or resume one)")
+    r.add_argument("--seed", type=int, help="seed for the argument order (default: random, and saved)")
+    r.add_argument("--resume", metavar="RUN_ID", help="continue a saved run: only missing or failed agents run")
+    r.set_defaults(func=cmd_run)
+    sub.add_parser("list", help="saved runs with status and date").set_defaults(func=cmd_list)
+    s = sub.add_parser("show", help="print a saved run: each advocate, then each judge on its own")
+    s.add_argument("run_id")
+    s.set_defaults(func=cmd_show)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")  # names have a dash; Windows consoles do not
+    from tribunal.config import load_env
+
+    load_env()
+    args = build_parser().parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

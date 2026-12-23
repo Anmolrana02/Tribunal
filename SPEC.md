@@ -131,3 +131,16 @@ repo with the first build commits (project setup and assets split out).
   They are kept as background only (rule R1).
 - **Non-determinism:** this is measured, not hidden (see Section 8).
 - **API cost on a public app:** access code, rate limit and cached demo trials.
+
+## Changelog
+
+- **2026-12-23 (Session 3): temperature removed from config.** The Claude API
+  returns HTTP 400 for any request that sends `temperature`, `top_p` or `top_k`
+  (every model, from 2026-10-21; non-default values already failed on
+  `claude-sonnet-5-5`). `config.yaml` therefore has no `temperature`; depth is set
+  with `effort: high`, and `max_tokens` is 16000 because thinking tokens count
+  against it. Consequence for section 8: the stability and order-bias experiments
+  measure the model's default sampling, which cannot be changed. All runs,
+  including evaluation, use `claude-sonnet-5-5`. A refusal or `max_tokens` stop
+  fails the attempt and is recorded; the server-side refusal fallback is not used,
+  so every output was written by the model named in its record.

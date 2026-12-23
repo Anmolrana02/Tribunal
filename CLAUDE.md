@@ -93,8 +93,10 @@ model. After that, fail loudly and save the failure to the run record.
 - Python 3.11+, `uv` for dependencies
 - Pydantic v2 for schemas and validation
 - LangGraph for orchestration (parallel advocates, then parallel judges)
-- LLM provider behind one thin wrapper (`src/tribunal/llm.py`); model name,
-  temperature and provider come from `config.yaml` / env vars, never hard-coded
+- LLM provider behind one thin wrapper (`src/tribunal/llm.py`); provider, model,
+  effort, max tokens and retry count come from `config.yaml` / env vars, never
+  hard-coded. No temperature: the API rejects `temperature`, `top_p` and `top_k`
+  (HTTP 400), so output depth is set with `effort` (see the SPEC.md changelog)
 - Structured output (JSON mode / tool calling) for every agent call
 - pytest for tests; LLM calls are mocked in unit tests
 - Streamlit for the web app, deployed on Streamlit Community Cloud

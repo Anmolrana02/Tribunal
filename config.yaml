@@ -1,9 +1,12 @@
 # Model and provider are set here (or via env vars), never hard-coded in code.
+# No temperature: the API rejects temperature/top_p/top_k (HTTP 400, every model
+# since 2026-10-21; non-default values already failed on claude-sonnet-5-5).
+# Output depth is controlled with `effort` instead.
 llm:
   provider: anthropic
   model: claude-sonnet-5-5
-  temperature: 0.7
-  max_tokens: 2000
+  effort: high            # low | medium | high | xhigh | max
+  max_tokens: 16000       # thinking tokens count against this, so keep it generous
 retries:
   max_validation_retries: 2
 paths:

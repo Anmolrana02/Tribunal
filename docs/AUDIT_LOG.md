@@ -166,18 +166,44 @@ calls mocked in unit tests.
   prompts, the retry loop and the 4 advocates as plain functions. No judges, no LangGraph.
 - **Plan:** `docs/plans/session-3.md` (approved before any code was written).
 
-### Status: built and tested with a fake API; the live run did NOT happen
+### Status: done. Provider switched to Gemini, and the live run was made
 
-The session's last step was to run `scripts/smoke_advocates.py` once for real and
-record its token count and retries here. **That run has not been made.** The key was
-said to be in `.env` as `ANTHROPIC_API_KEY`, but `.env` has no such variable. Only the
-variable names were read (never the values): it contains `GEMINI_API_KEY` and
-`GEMINI_MODEL`. `ANTHROPIC_API_KEY` is not set in the environment either, and the `ant`
-CLI (browser sign-in) is not installed, so no Anthropic credential was available. No
-API call was made, and no other provider's key was used. `scripts/smoke_advocates.py`
-stops with exit code 2 and "No call was made" when the key is missing. **Tokens: not
-measured. Retries: not measured.** The numbers go in here once the run is made, and
-SPEC section 10's "all 4 give valid arguments" is not yet shown against the real model.
+The first version of this session was built for Anthropic and tested with a fake API. The
+live run could not be made then, because `.env` had no `ANTHROPIC_API_KEY` (only
+`GEMINI_API_KEY` and `GEMINI_MODEL`; only the variable names were read, never the values).
+The user then chose **Gemini as the project's provider**. A provider layer was added
+(plan: `docs/plans/session-3-gemini.md`), Anthropic was kept behind it, and the live run
+was made against Gemini.
+
+**Live run** (`scripts/smoke_advocates.py`, saved to
+`runs/smoke/session3_20261223T060936Z.json`, git commit `cb4a708`; provider `gemini`,
+model `gemini-3.8-flash` from `GEMINI_MODEL`, `thinking_level: high`, no temperature):
+
+| | |
+|---|---|
+| Calls | 4 (one per advocate) |
+| Retries | 0 |
+| First-try validity | 4 of 4 advocates valid on the first reply |
+| Finish reasons | all `STOP` |
+| Tokens in / out / thinking / total | 8,588 / 2,501 / 16,099 / 27,188 |
+| Latency | 140.3 s in total (30 to 43 s per call, one after another) |
+| Closing lengths | 110, 111, 110 and 116 words (limit 120) |
+
+The 4 positions each cite real facts (F1-F8) plus `PREDICTION` / `SERIES` tags where they
+go beyond the agreed facts. The two defense positions say "justified", the two prosecution
+positions say "not justified". The file was checked: it contains no API key.
+
+What this does and does not show: it is **one run of 4 calls**, so "4 of 4 valid on the
+first try" says the schema, the prompt and the validators work together, not how often a
+reply will be valid. The retry path was **not exercised live** (no reply needed one), so
+how Gemini treats a replayed model turn with thought signatures is still unverified
+against the real API; it is covered only by fakes.
+
+**Bug found only by the live run:** `GeminiProvider.make_create()` returned just
+`client.models.generate_content`, so the `genai.Client` was garbage-collected and closed
+its HTTP client before the first request (`RuntimeError: Cannot send a request, as the
+client has been closed`). No request had been sent, so nothing was billed. Fixed in
+`cb4a708` by keeping a reference, with a regression test. The mocked tests could not catch it.
 
 ### What was built
 
@@ -224,27 +250,65 @@ SPEC section 10's "all 4 give valid arguments" is not yet shown against the real
   `ValidationError` trigger a retry. Other errors, such as an unknown agent slug, propagate.
 - **Advocates run one after another;** parallel runs come with LangGraph in Session 5.
 
+### Gemini decisions and why (added when the provider changed)
+
+- **Reason for the switch:** the key available for the project is a Gemini key, and the
+  user chose Gemini. `llm.provider` in `config.yaml` selects the provider (SPEC section 7:
+  config change only). CLAUDE.md (tech stack) and the SPEC.md changelog say so.
+- **Model:** read from `GEMINI_MODEL` in `.env` (`gemini-3.8-flash`), with `config.yaml` as
+  the fallback. Tests are hermetic (`TRIBUNAL_NO_DOTENV`, env vars cleared) so they never
+  depend on the developer's `.env`.
+- **Structured output:** `response_mime_type="application/json"` plus `response_json_schema`,
+  reduced to the keywords Gemini supports (allowlist from the google-genai SDK). Unlike
+  Anthropic, `minItems` / `maxItems` are supported and kept; a `$ref` node keeps only `$`
+  keys. Our validators still enforce every limit.
+- **Thinking:** `ThinkingConfig(thinking_level=...)`, `high`, set in config. Thinking tokens
+  count against `max_output_tokens` (16000) and are reported apart as `thoughts_token_count`;
+  `CallRecord.thinking_tokens` holds them (always 0 for Anthropic, where they are inside
+  `output_tokens`). Thoughts are not requested back.
+- **No sampling parameters:** `temperature`, `top_p` and `top_k` stay unset on both
+  providers, so **the stability and order-bias experiments (SPEC section 8) measure the
+  model's default sampling.** Current Gemini models ignore these parameters anyway.
+- **Retry replay:** the model's `Content` is sent back exactly as returned (thought parts and
+  signatures included), then the validation error as a user turn.
+- **Finish reasons:** `STOP` is ok; `MAX_TOKENS` is `max_tokens`; `SAFETY`, `RECITATION`,
+  `BLOCKLIST`, `PROHIBITED_CONTENT`, `SPII`, `MODEL_ARMOR` and the image variants are
+  `refusal`; a blocked prompt (no candidates, `block_reason` set) is a `refusal`; every other
+  value, including ones added in future SDKs, is `other_stop`. All fail the attempt and are
+  recorded. A test maps every value in the SDK's `FinishReason` enum.
+- **Network retries:** the Gemini SDK is configured for 3 attempts on 408/429/5xx and a
+  300 s timeout (high thinking can take minutes). These are separate from validation retries.
+- **Docs reading:** a subagent read the Gemini web docs, but those pages describe the newer
+  Interactions API, not `generateContent`. The generateContent specifics (supported schema
+  keywords, finish reasons, usage fields, `thinking_level`) were taken from the installed
+  SDK's own type documentation instead. Its claim that Gemini 3.8 Flash ignores
+  `temperature` comes from the prompting-strategies page and is unverified.
+
 ### Tests
 
-`uv run pytest`: 231 passed, 1 skipped (the live test). Mutation checks: sending a
-fixed message instead of the validation error, hard-coding `effort`, and not treating
-a bad stop as a failed attempt each made tests fail, then passed after restoring.
+`uv run pytest`: **374 passed, 1 skipped** (the live test, `-m live`). The wrapper, retry,
+advocate and smoke tests run against both providers' fakes. Mutation checks: sending a fixed
+message instead of the validation error, hard-coding `effort`, not treating a bad stop as a
+failed attempt, breaking the refusal mapping, hard-coding the thinking level, rebuilding the
+replayed turn without its signatures, and not keeping the client alive each made tests fail,
+then passed after restoring.
 
 ### Known issues and limits
 
-- **The live run is outstanding** (above), so nothing is known yet about the real
-  model's first-try validity, the schema being accepted by the API, token use or latency.
-  If the API rejects the wire schema, the likely fix is in `to_wire_schema`.
-- `.env` holds Gemini variables, but the code supports only the `anthropic` provider
-  (`config.SUPPORTED_PROVIDERS`). If Gemini was intended, that is a decision to make
-  before Session 4, not something to switch silently.
-- The retry replays the assistant turn as returned by the API. This has only been tested
-  against fakes, so how the real API treats thinking blocks in that replay is unverified.
-- `tests/helpers.py` builds fake replies with `Message.construct`, so SDK field changes
-  could slip past them.
-- Tests take about 13 s, mostly from importing the SDK.
+- **Speed:** the 4 advocates took 140 s one after another (30 to 43 s per call, mostly
+  thinking). A full trial is 7 calls, so SPEC section 7's "under 2 minutes" needs the parallel
+  runs of Session 5, and probably a lower `thinking_level`, which should be measured.
+- **Thinking dominates cost:** 16,099 of 27,188 tokens (59%) were thinking tokens.
+- The Anthropic provider is covered by fakes only; it has not been run live (no key).
+- The retry path and thought-signature replay are not yet verified against the real Gemini API.
+- A Gemini client is built lazily and kept on the provider; `LLMClient` is not thread-safe
+  yet. Check this before running the advocates in parallel.
+- `tests/helpers.py` builds fake replies with SDK constructors, so SDK field changes could
+  slip past them. Tests take about 15 s, mostly from importing the SDKs.
+- The 198 KB run file `runs/smoke/session3_20261223T060936Z.json` is committed as part of
+  the audit trail.
 
 ### Next step
 
-Make the live smoke run (needs `ANTHROPIC_API_KEY`), fill in the token and retry numbers
-above, then Session 4: judges and the full isolation test.
+Session 4: judges and the full isolation test (judge input functions; no judge sees
+another's ruling). Consider `thinking_level` and parallel runs before Session 5.

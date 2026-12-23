@@ -111,7 +111,10 @@ class Exchange(_Strict):
 
 class AdvocateBody(_Strict):
     position: Sentence
-    arguments: Annotated[list[ArgumentPoint], Field(min_length=3, max_length=3)]
+    arguments: Annotated[
+        list[ArgumentPoint],
+        Field(min_length=3, max_length=3, description="Exactly 3 argument points."),
+    ]
     strongest_counterpoint: Exchange
     doubt: Text
     closing: Closing
@@ -120,7 +123,7 @@ class AdvocateBody(_Strict):
 class JudgeBody(_Strict):
     verdict: Verdict
     main_principle: Text
-    reasons: Annotated[list[Reason], Field(min_length=2)]
+    reasons: Annotated[list[Reason], Field(min_length=2, description="At least 2 reasons.")]
     strongest_objection: Exchange
     doubt: Text
 

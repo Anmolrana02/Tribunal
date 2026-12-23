@@ -93,14 +93,21 @@ model. After that, fail loudly and save the failure to the run record.
 - Python 3.11+, `uv` for dependencies
 - Pydantic v2 for schemas and validation
 - LangGraph for orchestration (parallel advocates, then parallel judges)
-- LLM provider behind one thin wrapper (`src/tribunal/llm.py`); provider, model,
-  effort, max tokens and retry count come from `config.yaml` / env vars, never
-  hard-coded. No temperature: the API rejects `temperature`, `top_p` and `top_k`
-  (HTTP 400), so output depth is set with `effort` (see the SPEC.md changelog)
-- Structured output (JSON mode / tool calling) for every agent call
+- LLM provider behind one thin wrapper (`src/tribunal/llm.py`, providers in
+  `src/tribunal/providers.py`). **The provider is Gemini** (official `google-genai`
+  SDK); Anthropic is also supported. Switching is a config change only:
+  `llm.provider` in `config.yaml` (or `TRIBUNAL_PROVIDER`). Provider, model, thinking
+  setting, max tokens and retry count come from `config.yaml` / env vars, never
+  hard-coded; the Gemini model is read from `GEMINI_MODEL` in `.env`, with
+  `config.yaml` as the fallback. No temperature, `top_p` or `top_k` anywhere: they are
+  left at the model default (Anthropic rejects them with HTTP 400, current Gemini
+  models ignore them), so experiments measure default sampling. Depth is set with
+  `thinking_level` (Gemini) or `effort` (Anthropic). See the SPEC.md changelog.
+- Structured output (JSON Schema) for every agent call, in each provider's own format
 - pytest for tests; LLM calls are mocked in unit tests
 - Streamlit for the web app, deployed on Streamlit Community Cloud
-- API keys only in `.env` locally and Streamlit secrets in deployment.
+- API keys (`GEMINI_API_KEY`, or `ANTHROPIC_API_KEY`) only in `.env` locally and
+  Streamlit secrets in deployment.
   Never commit keys. `.env` is in `.gitignore`.
 
 ## Repository layout
@@ -118,7 +125,7 @@ assets/
   judges/{judge_a_kant,judge_b_mill,judge_c_arendt}.md
   formats/{advocate_output,judge_output}.md
 src/tribunal/
-  config.py  assets.py  schemas.py  validators.py  llm.py
+  config.py  assets.py  schemas.py  validators.py  llm.py  providers.py
   prompts.py  agents.py  graph.py  storage.py  cli.py
 app.py                   Streamlit entry point
 runs/                    saved trial records (JSON); demo runs are committed

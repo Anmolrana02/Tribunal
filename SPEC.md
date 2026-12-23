@@ -144,3 +144,16 @@ repo with the first build commits (project setup and assets split out).
   including evaluation, use `claude-sonnet-5-5`. A refusal or `max_tokens` stop
   fails the attempt and is recorded; the server-side refusal fallback is not used,
   so every output was written by the model named in its record.
+- **2026-12-23 (Session 3): provider is Gemini; Anthropic stays supported.** The key
+  available for this project is a Gemini key, and Gemini is the chosen provider. The
+  code has one `Provider` interface (`src/tribunal/providers.py`) with a Gemini and an
+  Anthropic implementation; `llm.provider` in `config.yaml` selects one, and nothing
+  else changes (section 7: model and provider are set in config only). The model is
+  read from `GEMINI_MODEL` in `.env`, with `config.yaml` as the fallback. Thinking is
+  set with Gemini's `thinking_level` (config). Temperature, `top_p` and `top_k` stay
+  unset on both providers, so section 8's experiments measure the model's default
+  sampling (current Gemini models ignore these parameters). Refusals, safety blocks,
+  recitation blocks, `MAX_TOKENS` and any other abnormal finish reason fail the
+  attempt and are recorded; there is no automatic switch to another model, so every
+  output was written by the model named in its record.
+

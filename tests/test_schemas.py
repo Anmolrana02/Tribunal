@@ -96,3 +96,165 @@ def test_verdict_has_exactly_two_values():
 
 def test_word_count_is_whitespace_separated_tokens():
     assert count_words("don't  stop\nwell-known") == 3
+
+
+# --- invalid outputs fail, with a clear error on the right field -------------------
+
+def _errors(cls, fixture: str, slug: str) -> list[tuple[str, str]]:
+    """(dotted location, message) for each error."""
+    with pytest.raises(ValidationError) as info:
+        cls.from_raw(load(fixture), slug)
+    return [(".".join(map(str, e["loc"])), e["msg"]) for e in info.value.errors()]
+
+
+ADVOCATE_CASES = [
+    ("invalid_advocate_2_arguments.json", "arguments", "at least 3"),
+    ("invalid_advocate_4_arguments.json", "arguments", "at most 3"),
+    ("invalid_advocate_closing_121_words.json", "closing", "121 words; the limit is 120"),
+    ("invalid_advocate_unknown_fact_F9.json", "arguments.1.evidence.0", "unknown fact 'F9'"),
+    ("invalid_advocate_argument_no_fid.json", "arguments.2.evidence", "at least one agreed fact"),
+    ("invalid_advocate_empty_field.json", "doubt", "must not be empty"),
+    ("invalid_advocate_missing_field.json", "doubt", "Field required"),
+    ("invalid_advocate_two_sentence_position.json", "position", "single sentence"),
+    ("invalid_advocate_extra_field.json", "verdict", "Extra inputs"),
+]
+
+JUDGE_CASES = [
+    ("invalid_judge_verdict_partly.json", "verdict", "'JUSTIFIED' or 'NOT JUSTIFIED'"),
+    ("invalid_judge_verdict_lowercase.json", "verdict", "'JUSTIFIED' or 'NOT JUSTIFIED'"),
+    ("invalid_judge_verdict_trailing_period.json", "verdict", "'JUSTIFIED' or 'NOT JUSTIFIED'"),
+    ("invalid_judge_1_reason.json", "reasons", "at least 2"),
+    ("invalid_judge_unknown_fact_F9.json", "reasons.0.evidence.0", "unknown fact 'F9'"),
+    ("invalid_judge_reason_no_fid.json", "reasons.1.evidence", "at least one agreed fact"),
+    ("invalid_judge_empty_field.json", "main_principle", "must not be empty"),
+    ("invalid_judge_missing_field.json", "strongest_objection", "Field required"),
+]
+
+
+@pytest.mark.parametrize("fixture,loc,text", ADVOCATE_CASES)
+def test_invalid_advocate_output_is_rejected(fixture, loc, text):
+    errors = _errors(AdvocateOutput, fixture, "jon_snow")
+    assert any(l == loc and text in m for l, m in errors), errors
+
+
+@pytest.mark.parametrize("fixture,loc,text", JUDGE_CASES)
+def test_invalid_judge_output_is_rejected(fixture, loc, text):
+    errors = _errors(JudgeOutput, fixture, "judge_b_mill")
+    assert any(l == loc and text in m for l, m in errors), errors
+
+
+# --- edge cases of each rule -------------------------------------------------------
+
+def adv(**changes) -> dict:
+    return load("valid_advocate.json") | changes
+
+
+def jdg(**changes) -> dict:
+    return load("valid_judge.json") | changes
+
+
+def test_closing_of_exactly_120_words_passes_and_121_fails():
+    AdvocateBody.model_validate(adv(closing=" ".join(["word"] * 120)))
+    with pytest.raises(ValidationError, match="121 words"):
+        AdvocateBody.model_validate(adv(closing=" ".join(["word"] * 121)))
+
+
+def test_closing_words_split_on_any_whitespace():
+    with pytest.raises(ValidationError, match="121 words"):
+        AdvocateBody.model_validate(adv(closing="\n".join(["word"] * 121)))
+
+
+@pytest.mark.parametrize("position", [
+    "The killing was justified.",
+    "The killing was justified",
+    "Was it justified?",
+    "He paid 3.5 times the price, which was unfair.",
+    'Jon said "no more," and left',
+])
+def test_one_sentence_position_passes(position):
+    AdvocateBody.model_validate(adv(position=position))
+
+
+@pytest.mark.parametrize("position", [
+    "It was justified. She kept attacking.",
+    "Was it justified? Yes.",
+    "Stop! It was justified.",
+    "It was justified.\nShe kept attacking",
+    'It was "justified." She kept attacking.',
+    "line one\nline two",
+])
+def test_multi_sentence_position_fails(position):
+    with pytest.raises(ValidationError, match="single sentence"):
+        AdvocateBody.model_validate(adv(position=position))
+
+
+@pytest.mark.parametrize("verdict", [
+    "PARTLY", "justified", "Justified", "Justified.", "JUSTIFIED.", " JUSTIFIED", "JUSTIFIED ",
+    "not justified", "NOT_JUSTIFIED", "NOT  JUSTIFIED", "Not Justified", "", 1, None, True,
+])
+def test_only_exact_verdict_strings_pass(verdict):
+    with pytest.raises(ValidationError):
+        JudgeBody.model_validate(jdg(verdict=verdict))
+
+
+@pytest.mark.parametrize("verdict", ["JUSTIFIED", "NOT JUSTIFIED"])
+def test_both_exact_verdicts_pass(verdict):
+    assert JudgeBody.model_validate(jdg(verdict=verdict)).verdict.value == verdict
+
+
+@pytest.mark.parametrize("tag", ["F9", "F0", "f1", "F01", "F 1", "series", "FACT", ""])
+def test_bad_evidence_tags_are_rejected(tag):
+    raw = adv()
+    raw["arguments"][0]["evidence"] = ["F1", tag]
+    with pytest.raises(ValidationError, match="evidence"):
+        AdvocateBody.model_validate(raw)
+
+
+@pytest.mark.parametrize("tag", ["F1", "F8", "SERIES", "PREDICTION", "WHAT_IF"])
+def test_good_evidence_tags_pass(tag):
+    raw = adv()
+    raw["arguments"][0]["evidence"] = ["F1", tag]
+    AdvocateBody.model_validate(raw)
+
+
+def test_empty_evidence_list_is_rejected():
+    raw = jdg()
+    raw["reasons"][0]["evidence"] = []
+    with pytest.raises(ValidationError, match="at least one agreed fact"):
+        JudgeBody.model_validate(raw)
+
+
+@pytest.mark.parametrize("blank", ["", " ", "\n\t "])
+def test_whitespace_only_fields_are_rejected_everywhere(blank):
+    for field in ("position", "doubt", "closing"):
+        with pytest.raises(ValidationError, match="must not be empty"):
+            AdvocateBody.model_validate(adv(**{field: blank}))
+    raw = adv()
+    raw["arguments"][0]["claim"] = blank
+    raw["strongest_counterpoint"]["response"] = blank
+    with pytest.raises(ValidationError) as info:
+        AdvocateBody.model_validate(raw)
+    assert len(info.value.errors()) == 2
+
+
+def test_text_is_trimmed_not_rewritten():
+    body = AdvocateBody.model_validate(adv(doubt="  An open question.  \n"))
+    assert body.doubt == "An open question."
+
+
+def test_non_string_text_is_rejected_not_converted():
+    with pytest.raises(ValidationError, match="string"):
+        AdvocateBody.model_validate(adv(doubt=5))
+
+
+def test_a_judge_with_three_reasons_passes():
+    raw = jdg()
+    raw["reasons"].append(raw["reasons"][0])
+    assert len(JudgeBody.model_validate(raw).reasons) == 3
+
+
+def test_judge_and_advocate_fields_do_not_cross():
+    with pytest.raises(ValidationError):
+        JudgeBody.model_validate(adv())
+    with pytest.raises(ValidationError):
+        AdvocateBody.model_validate(jdg())

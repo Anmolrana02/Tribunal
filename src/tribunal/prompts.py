@@ -72,18 +72,29 @@ def _profile_text(adv: Advocate) -> str:
     return "\n".join(lines)
 
 
-def _tags_text() -> str:
+TAGS_IN_FIELDS_ONLY = (
+    "Evidence tags and fact IDs go only in the evidence fields. In every other field, write in "
+    "plain words: never write a tag name (F1 to F8, SERIES, PREDICTION, WHAT_IF) and never a "
+    "bracketed list such as [evidence: F1, F7] inside your text. Say what a fact says instead "
+    "of citing its number."
+)
+
+
+def _tags_text(role: str = "advocate") -> str:
     facts = fact_ids()
     lines = [
         "EVIDENCE TAGS",
         f"{facts[0]} to {facts[-1]}: an agreed fact from the charge sheet. "
-        "Cite it by its ID.",
+        "Cite it by its ID, in the evidence field.",
     ]
     lines += [f"{tag}: {TAG_HELP[tag]}" for tag in SPECIAL_TAGS]
+    own = "Each of your 3 argument points" if role == "advocate" else "Each of your reasons"
     lines.append(
-        "Every prediction and every \"what if\" must be labelled as one, in your text and "
-        "with its tag. Each of your 3 argument points must cite at least one agreed fact."
+        "Every prediction and every \"what if\" must be labelled as one in plain words in your "
+        "text (for example \"this is a prediction\" or \"one alternative Jon could have tried "
+        f"was\") and with its tag in the evidence field. {own} must cite at least one agreed fact."
     )
+    lines.append(TAGS_IN_FIELDS_ONLY)
     return "\n".join(lines)
 
 
@@ -125,7 +136,7 @@ JUDGE_TASK_RULES = (
     "moment, judged by what he could know then (rule R1)? Nothing that happened after the "
     "killing is evidence. Weigh the four arguments below against the agreed facts; an "
     "advocate's claim is not a fact. Any prediction or \"what if\" you rely on must be "
-    "labelled as one, in your text and with its tag."
+    "labelled as one in plain words in your text, and with its tag in the evidence field."
 )
 
 JUDGE_OUTPUT_INSTRUCTIONS = (
@@ -210,7 +221,7 @@ def build_judge_prompt(
         JUDGE_TASK_RULES,
         "RULES FOR USING EVIDENCE\n" + "\n".join(f"{rid}. {t}" for rid, t in cs.rules.items())
         + f"\nNot allowed as evidence: {cs.not_allowed}",
-        _tags_text(),
+        _tags_text("judge"),
         "REQUIRED OUTPUT\n" + "\n".join(f"{i}. {t}" for i, t in enumerate(fmt.items, 1)),
         JUDGE_OUTPUT_INSTRUCTIONS,
     ])

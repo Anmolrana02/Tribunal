@@ -1,0 +1,233 @@
+"""The trial as a LangGraph StateGraph (FR2, FR5, FR6, FR8).
+
+    START -> 4 advocate nodes (parallel) -> join -> 3 judge nodes (parallel) -> join -> END
+
+Isolation (CLAUDE.md rules 1 and 2) is enforced here by construction:
+
+* Every agent has its own state key and exactly one node writes it. No reducers, no shared
+  lists, nothing a node could use to see a neighbour's work.
+* A node never reads the state directly. It reads through one explicit input function:
+  ``advocate_input`` reads nothing; ``judge_input`` reads only the four advocates' parsed
+  outputs, never another judge's key. Prompts come from ``build_advocate_prompt`` and
+  ``build_judge_prompt`` only.
+* Every node gets its own ``LLMClient`` from the factory, so no client is shared between threads.
+* A failing agent writes its failure into its own key instead of raising, so its siblings finish
+  and every record is saved. If an advocate failed, the judges do not run; if a judge failed,
+  the other rulings stay.
+
+Nothing here counts or combines rulings (rule 3). ``run_trial`` returns the saved run.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+from tribunal.agents import AdvocateFailed, JudgeFailed, run_advocate, run_judge
+from tribunal.assets import ADVOCATE_SLUGS, JUDGE_SLUGS, Assets, load_all
+from tribunal.llm import CallRecord, LLMClient
+from tribunal.prompts import build_advocate_prompt, build_judge_prompt
+from tribunal.schemas import AdvocateOutput, JudgeOutput
+from tribunal.storage import RUNS_DIR, RunStore, agent_entry, prompt_hash
+
+ClientFactory = Callable[[], LLMClient]
+MAX_CONCURRENCY = 4  # the four advocates run at once, then the three judges
+
+
+@dataclass
+class AgentResult:
+    """What one node writes into its own state key."""
+
+    status: str  # "ok" or "failed"
+    output: AdvocateOutput | JudgeOutput | None
+    records: list[CallRecord] = field(default_factory=list)
+    error: str | None = None
+    order: tuple[str, ...] = ()  # judges: the argument order shown
+    reused: bool = False  # True when taken from a saved run (resume), no call was made
+
+    @property
+    def ok(self) -> bool:
+        return self.status == "ok"
+
+
+class TrialState(TypedDict, total=False):
+    """One key per agent, each written by that agent's node only."""
+
+    jon_snow: AgentResult
+    tyrion: AgentResult
+    daenerys: AgentResult
+    grey_worm: AgentResult
+    judge_a_kant: AgentResult
+    judge_b_mill: AgentResult
+    judge_c_arendt: AgentResult
+
+
+# --- the explicit input functions: the ONLY way a node reads the state -------------------------
+
+def advocate_input(state: TrialState, slug: str) -> str:
+    """An advocate's input is the charge sheet and its own profile: nothing from the state."""
+    return slug
+
+
+def judge_input(state: TrialState, slug: str) -> dict[str, AdvocateOutput]:
+    """A judge's input from the state: the four advocates' parsed outputs. Never a judge's key."""
+    arguments: dict[str, AdvocateOutput] = {}
+    for advocate in ADVOCATE_SLUGS:
+        result = state[advocate]
+        assert isinstance(result.output, AdvocateOutput)
+        arguments[advocate] = result.output
+    return arguments
+
+
+def advocates_failed(state: TrialState) -> list[str]:
+    """Which advocates failed (the only thing the router reads: statuses of advocate keys)."""
+    return [a for a in ADVOCATE_SLUGS if not state[a].ok]
+
+
+# --- resume -------------------------------------------------------------------------------------
+
+def _reusable(store: RunStore | None, slug: str, system: str, user: str, model: type) -> AgentResult | None:
+    """A saved, valid result for this agent whose prompt is exactly the one we would send now."""
+    entry = store.agent(slug) if store else None
+    if not entry or entry.get("status") != "ok" or entry.get("input_hash") != prompt_hash(system, user):
+        return None
+    try:
+        output = model.model_validate(entry["output"])
+        records = [CallRecord.model_validate(r) for r in entry["records"]]
+    except Exception:  # noqa: BLE001 - a saved file the current schema cannot read is not reusable
+        return None
+    return AgentResult("ok", output, records, order=tuple(entry.get("argument_order") or ()), reused=True)
+
+
+# --- nodes --------------------------------------------------------------------------------------
+
+def make_advocate_node(slug: str, factory: ClientFactory, store: RunStore, assets: Assets, resumed: RunStore | None):
+    def node(state: TrialState) -> dict[str, AgentResult]:
+        who = advocate_input(state, slug)
+        prompt = build_advocate_prompt(who, assets)
+        saved = _reusable(resumed, who, prompt.system, prompt.user, AdvocateOutput)
+        if saved:
+            return {who: saved}
+        try:
+            r = run_advocate(who, factory(), assets)
+            result = AgentResult("ok", r.output, r.records)
+        except AdvocateFailed as exc:
+            result = AgentResult("failed", None, exc.records, error=str(exc))
+        store.save_agent(who, agent_entry(
+            role="advocate", system=prompt.system, user=prompt.user, records=result.records,
+            output=result.output.model_dump(mode="json") if result.output else None, error=result.error))
+        return {who: result}
+
+    node.__name__ = slug
+    return node
+
+
+def make_judge_node(slug: str, seed: int | str, factory: ClientFactory, store: RunStore, assets: Assets,
+                    resumed: RunStore | None):
+    def node(state: TrialState) -> dict[str, AgentResult]:
+        arguments = judge_input(state, slug)
+        prompt = build_judge_prompt(slug, arguments, seed, assets)
+        saved = _reusable(resumed, slug, prompt.system, prompt.user, JudgeOutput)
+        if saved:
+            saved.order = prompt.order
+            return {slug: saved}
+        try:
+            r = run_judge(slug, arguments, factory(), seed, assets)
+            result = AgentResult("ok", r.output, r.records, order=r.order)
+        except JudgeFailed as exc:
+            result = AgentResult("failed", None, exc.records, error=str(exc), order=exc.order)
+        store.save_agent(slug, agent_entry(
+            role="judge", system=prompt.system, user=prompt.user, records=result.records,
+            output=result.output.model_dump(mode="json") if result.output else None, error=result.error,
+            argument_order=list(prompt.order)))
+        return {slug: result}
+
+    node.__name__ = slug
+    return node
+
+
+def build_graph(seed: int | str, factory: ClientFactory, store: RunStore, assets: Assets,
+                resumed: RunStore | None = None):
+    g = StateGraph(TrialState)
+    for slug in ADVOCATE_SLUGS:
+        g.add_node(slug, make_advocate_node(slug, factory, store, assets, resumed))
+        g.add_edge(START, slug)
+    for slug in JUDGE_SLUGS:
+        g.add_node(slug, make_judge_node(slug, seed, factory, store, assets, resumed))
+    g.add_node("advocates_done", lambda state: {})  # the join: waits for all four advocates
+    g.add_node("judges_done", lambda state: {})  # the join: waits for all three judges
+    g.add_edge(list(ADVOCATE_SLUGS), "advocates_done")
+
+    def route(state: TrialState) -> list[str]:
+        return [] if advocates_failed(state) else list(JUDGE_SLUGS)  # an advocate failed: no judges
+
+    g.add_conditional_edges("advocates_done", lambda s: route(s) or [END], [*JUDGE_SLUGS, END])
+    g.add_edge(list(JUDGE_SLUGS), "judges_done")
+    g.add_edge("judges_done", END)
+    return g.compile()
+
+
+# --- the trial ----------------------------------------------------------------------------------
+
+def final_status(store: RunStore) -> tuple[str, str | None]:
+    """ok / partial / failed from what was saved. Statuses only: no rulings are read."""
+    agents = store.data["agents"]
+    bad_advocates = [a for a in ADVOCATE_SLUGS if agents.get(a, {}).get("status") != "ok"]
+    if bad_advocates:
+        why = "; ".join(f"{a}: {agents.get(a, {}).get('error') or 'did not run'}" for a in bad_advocates)
+        return "failed", f"advocate(s) failed, the judges did not run: {why}"
+    bad_judges = [j for j in JUDGE_SLUGS if agents.get(j, {}).get("status") != "ok"]
+    if len(bad_judges) == len(JUDGE_SLUGS):
+        return "failed", "; ".join(f"{j}: {agents.get(j, {}).get('error') or 'did not run'}" for j in bad_judges)
+    if bad_judges:
+        return "partial", "; ".join(f"{j}: {agents.get(j, {}).get('error') or 'did not run'}" for j in bad_judges)
+    return "ok", None
+
+
+def run_trial(
+    *,
+    seed: int | str | None = None,
+    factory: ClientFactory = LLMClient,
+    runs_dir: Path = RUNS_DIR,
+    assets: Assets | None = None,
+    resume: str | Path | None = None,
+) -> RunStore:
+    """Run (or resume) one trial and return its saved run. Raises only for bugs, after saving."""
+    assets = assets or load_all()
+    settings = factory().settings
+    resumed: RunStore | None = None
+    if resume is not None:
+        resumed = RunStore.load(resume, runs_dir)
+        saved = resumed.data
+        if seed is not None and seed != saved["seed"]:
+            raise ValueError(f"run {saved['run_id']} used seed {saved['seed']!r}; a resume keeps its seed "
+                             f"(got {seed!r}). Start a new run to use another seed.")
+        for key in ("provider", "model", "role_depth"):
+            if saved["settings"].get(key) != settings.get(key):
+                raise ValueError(f"cannot resume run {saved['run_id']}: {key} changed "
+                                 f"({saved['settings'].get(key)!r} -> {settings.get(key)!r}). Start a new run.")
+        seed = saved["seed"]
+        store = RunStore(resumed.path, saved)
+        reusable = [a for a, e in saved["agents"].items() if e.get("status") == "ok"]
+        store.note_resume(reusable)
+        # `resumed` is the snapshot of what was saved before this resume: it is only read
+        resumed = RunStore(resumed.path, {**saved, "agents": dict(saved["agents"])})
+        for slug in [a for a, e in list(store.data["agents"].items()) if e.get("status") != "ok"]:
+            del store.data["agents"][slug]  # failed before: they run again, and get saved afresh
+    else:
+        if seed is None:
+            raise ValueError("a seed is needed for a new run")
+        store = RunStore.create(settings=settings, seed=seed, case_id=assets.charge_sheet.case_id, runs_dir=runs_dir)
+    try:
+        build_graph(seed, factory, store, assets, resumed).invoke({}, config={"max_concurrency": MAX_CONCURRENCY})
+    except Exception as exc:  # noqa: BLE001 - a bug: keep what was saved, say so, and fail loudly
+        store.finish("failed", f"crashed: {type(exc).__name__}: {exc}")
+        raise
+    status, error = final_status(store)
+    if any(store.data["agents"].get(a, {}).get("status") != "ok" for a in ADVOCATE_SLUGS):
+        # the judges did not run this time: any ruling left from an earlier run saw other arguments
+        store.drop_agents(list(JUDGE_SLUGS))
+    store.finish(status, error)
+    return store

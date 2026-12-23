@@ -225,3 +225,71 @@ def advocate_outputs() -> dict:
         body = {**raw, "position": f"POSITION-MARKER-{slug.upper()} the act was decided on its facts."}
         out[slug] = AdvocateOutput.from_raw(body, slug)
     return out
+
+
+# --- a fake API for whole trials: replies by agent, with delays, scripted failures, counters ------
+
+class Router:
+    """Stands in for the API in graph tests. Thread-safe; works for either provider's ``kit``.
+
+    It reads the prompt to see which agent is asking, then replies with a valid, marked output
+    (``MARK-<SLUG>`` in an advocate's position or a judge's main principle). ``script`` maps an
+    agent slug to replies to give it first (a raw reply, a dict, or an Exception), in order.
+    """
+
+    def __init__(self, kit, *, delay: float = 0.0, script: dict | None = None, variant: str = ""):
+        import json as _json
+        from pathlib import Path
+
+        self.kit, self.delay, self.variant = kit, delay, variant
+        self.script = {k: list(v) for k, v in (script or {}).items()}
+        self.calls: dict[str, int] = {}
+        self.requests: list[tuple[str, dict]] = []
+        self.active = self.peak = 0
+        self._lock = __import__("threading").Lock()
+        fx = Path(__file__).parent / "fixtures"
+        self.advocate = _json.loads((fx / "valid_advocate.json").read_text(encoding="utf-8"))
+        self.judge = _json.loads((fx / "valid_judge.json").read_text(encoding="utf-8"))
+        from tribunal.assets import load_all
+
+        a = load_all()
+        self.names = {s: x.name for s, x in {**a.advocates, **a.judges}.items()}
+
+    def agent_of(self, request: dict) -> str:
+        system = self.kit.system_of(request)
+        for slug, name in self.names.items():
+            if f"YOUR PROFILE: {name}" in system:
+                return slug
+        raise AssertionError("a request that is from no known agent")
+
+    def __call__(self, **request):
+        import copy
+        import time
+
+        slug = self.agent_of(request)
+        with self._lock:
+            self.calls[slug] = self.calls.get(slug, 0) + 1
+            self.requests.append((slug, copy.deepcopy(request)))
+            self.active += 1
+            self.peak = max(self.peak, self.active)
+            scripted = self.script.get(slug, [])
+            item = scripted.pop(0) if scripted else None
+        try:
+            if self.delay:
+                time.sleep(self.delay)
+        finally:
+            with self._lock:
+                self.active -= 1
+        if isinstance(item, Exception):
+            raise item
+        if item is not None:
+            return self.kit.reply(item, thinking_tokens=7)
+        body = copy.deepcopy(self.advocate if slug in ("jon_snow", "tyrion", "daenerys", "grey_worm") else self.judge)
+        if slug in ("jon_snow", "tyrion", "daenerys", "grey_worm"):
+            body["position"] = f"MARK-{slug.upper()}{self.variant} the killing was decided on its facts."
+        else:
+            body["main_principle"] = f"MARK-{slug.upper()}{self.variant} a principle from my own profile."
+        return self.kit.reply(body, thinking_tokens=7)
+
+    def total_calls(self) -> int:
+        return sum(self.calls.values())

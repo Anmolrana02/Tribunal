@@ -17,6 +17,7 @@ import os
 import re
 import subprocess
 import threading
+import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -157,6 +158,13 @@ class RunStore:
             self.data["agents"][slug] = entry
             self._write()
 
+    def drop_agents(self, slugs: list[str]) -> None:
+        """Remove saved agents (a resume does this for rulings whose arguments are no longer valid)."""
+        with self._lock:
+            for slug in slugs:
+                self.data["agents"].pop(slug, None)
+            self._write()
+
     def finish(self, status: str, error: str | None = None) -> None:
         if status not in STATUSES:
             raise RunStorageError(f"unknown status {status!r}")
@@ -177,7 +185,15 @@ class RunStore:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(f".{uuid.uuid4().hex[:6]}.tmp")
         tmp.write_text(text, encoding="utf-8", newline="\n")
-        os.replace(tmp, self.path)  # atomic: a crash leaves the old file or the new one
+        for attempt in range(20):
+            try:
+                os.replace(tmp, self.path)  # atomic: a crash leaves the old file or the new one
+                return
+            except PermissionError:  # Windows: a reader (show, the app) has the file open for a moment
+                if attempt == 19:
+                    tmp.unlink(missing_ok=True)
+                    raise
+                time.sleep(0.05)
 
     # -- reading -------------------------------------------------------------------------
     @property

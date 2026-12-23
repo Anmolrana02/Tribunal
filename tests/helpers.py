@@ -51,3 +51,97 @@ class FakeCreate:
         if isinstance(reply, Exception):
             raise reply
         return reply
+
+
+# --- Gemini fakes -------------------------------------------------------------------------
+
+GEMINI_SETTINGS = {
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "thinking_level": "high",
+    "max_tokens": 16000,
+    "max_validation_retries": 2,
+}
+
+
+def make_gemini_response(
+    text: str | dict | None,
+    *,
+    finish_reason: str | None = "STOP",
+    prompt_tokens: int = 100,
+    candidate_tokens: int = 50,
+    thoughts_tokens: int | None = 20,
+    model_version: str = "gemini-3.8-flash",
+    response_id: str = "resp_test",
+    parts: list | None = None,
+    block_reason: str | None = None,
+    no_candidates: bool = False,
+):
+    from google.genai import types
+
+    if isinstance(text, dict):
+        text = json.dumps(text)
+    if parts is None:
+        parts = [types.Part(text=text)] if text is not None else []
+    candidates = None
+    if not no_candidates:
+        candidates = [types.Candidate(
+            content=types.Content(role="model", parts=parts) if parts else None,
+            finish_reason=finish_reason,
+        )]
+    return types.GenerateContentResponse(
+        candidates=candidates,
+        usage_metadata=types.GenerateContentResponseUsageMetadata(
+            prompt_token_count=prompt_tokens,
+            candidates_token_count=candidate_tokens,
+            thoughts_token_count=thoughts_tokens,
+            total_token_count=prompt_tokens + candidate_tokens + (thoughts_tokens or 0),
+        ),
+        prompt_feedback=types.GenerateContentResponsePromptFeedback(block_reason=block_reason) if block_reason else None,
+        model_version=model_version,
+        response_id=response_id,
+    )
+
+
+# --- one kit per provider, so the same tests run against both ----------------------------
+
+class Kit:
+    """Builds fake replies and reads sent requests for one provider."""
+
+    def __init__(self, name: str, settings: dict):
+        self.name = name
+        self.settings = settings
+
+    def reply(self, text=None, *, stop: str = "ok", input_tokens: int = 100, output_tokens: int = 50, model: str | None = None):
+        if self.name == "anthropic":
+            reason = {"ok": "end_turn", "refusal": "refusal", "max_tokens": "max_tokens", "other": "pause_turn"}[stop]
+            return make_message(text, stop_reason=reason, input_tokens=input_tokens, output_tokens=output_tokens,
+                                model=model or self.settings["model"])
+        reason = {"ok": "STOP", "refusal": "SAFETY", "max_tokens": "MAX_TOKENS", "other": "OTHER"}[stop]
+        return make_gemini_response(text, finish_reason=reason, prompt_tokens=input_tokens,
+                                    candidate_tokens=output_tokens, model_version=model or self.settings["model"])
+
+    def turns(self, request: dict) -> list[tuple[str, str]]:
+        """The conversation sent, as [(role, text)] with roles 'user' / 'assistant'."""
+        out = []
+        if self.name == "anthropic":
+            for m in request["messages"]:
+                c = m["content"]
+                text = c if isinstance(c, str) else "".join(b.get("text", "") for b in c)
+                out.append((m["role"], text))
+        else:
+            for c in request["contents"]:
+                role = "assistant" if c.role == "model" else c.role
+                out.append((role, "".join(p.text or "" for p in c.parts)))
+        return out
+
+    def system_of(self, request: dict) -> str:
+        return request["system"] if self.name == "anthropic" else request["config"].system_instruction
+
+    def settings_with(self, **overrides) -> dict:
+        return {**self.settings, **overrides}
+
+
+ANTHROPIC_KIT = Kit("anthropic", SETTINGS)
+GEMINI_KIT = Kit("gemini", GEMINI_SETTINGS)
+KITS = [ANTHROPIC_KIT, GEMINI_KIT]

@@ -139,3 +139,127 @@ def test_the_real_client_is_not_built_when_a_fake_is_given(monkeypatch):
     monkeypatch.setattr(anthropic, "Anthropic", lambda *a, **k: pytest.fail("real client built"))
     c, _ = client([make_message(VALID)])
     call(c)
+
+
+# --- the retry loop (FR4) -------------------------------------------------------------
+
+from pydantic import BaseModel, field_validator  # noqa: E402
+
+from tribunal.llm import StructuredOutputFailed  # noqa: E402
+
+
+class Box(BaseModel):
+    n: int
+
+    @field_validator("n")
+    @classmethod
+    def positive(cls, v):
+        if v <= 0:
+            raise ValueError("must be positive")
+        return v
+
+
+def generate(c):
+    return c.generate(agent="t", system="SYS", user="USER", schema=SCHEMA, validate=Box.model_validate)
+
+
+def test_valid_first_try_makes_one_call():
+    c, fake = client([make_message({"n": 3})])
+    parsed, records = generate(c)
+    assert parsed.n == 3
+    assert len(fake.requests) == 1 and len(records) == 1
+    assert records[0].outcome == "ok" and records[0].parsed == {"n": 3}
+
+
+def test_invalid_then_valid_retries_with_the_error_in_the_second_request():
+    c, fake = client([make_message({"n": -1}), make_message({"n": 2})])
+    parsed, records = generate(c)
+    assert parsed.n == 2 and [r.attempt for r in records] == [1, 2]
+    assert [r.outcome for r in records] == ["invalid", "ok"]
+    second = fake.requests[1]["messages"]
+    assert [m["role"] for m in second] == ["user", "assistant", "user"]
+    assert second[0]["content"] == "USER"
+    assert second[1]["content"][0]["text"] == json.dumps({"n": -1})
+    assert "Your output was invalid" in second[2]["content"]
+    assert "n: must be positive" in second[2]["content"]
+    assert records[0].validation_error == second[2]["content"]
+    assert records[1].request["messages"] == second  # what was sent is what was recorded
+    assert len(records[0].request["messages"]) == 1  # attempt 1 request was not changed afterwards
+
+
+def test_always_invalid_stops_after_the_limit_with_all_records():
+    c, fake = client([make_message({"n": 0})] * 5)
+    with pytest.raises(StructuredOutputFailed) as info:
+        generate(c)
+    assert len(fake.requests) == 3  # 1 try + 2 retries
+    assert [r.attempt for r in info.value.records] == [1, 2, 3]
+    assert all(r.outcome == "invalid" for r in info.value.records)
+    assert "no valid output after 3 attempts" in str(info.value)
+    assert "must be positive" in str(info.value)
+
+
+def test_the_retry_count_comes_from_config():
+    c, fake = client([make_message({"n": 0})] * 5, max_validation_retries=0)
+    with pytest.raises(StructuredOutputFailed):
+        generate(c)
+    assert len(fake.requests) == 1
+    c, fake = client([make_message({"n": 0})] * 6, max_validation_retries=4)
+    with pytest.raises(StructuredOutputFailed):
+        generate(c)
+    assert len(fake.requests) == 5
+
+
+def test_invalid_json_is_an_invalid_attempt_with_a_clear_message():
+    c, fake = client([make_message("not json {"), make_message({"n": 1})])
+    parsed, records = generate(c)
+    assert parsed.n == 1
+    assert "not valid JSON" in fake.requests[1]["messages"][-1]["content"]
+
+
+def test_a_json_array_is_invalid():
+    c, fake = client([make_message("[1, 2]"), make_message({"n": 1})])
+    generate(c)
+    assert "must be a JSON object" in fake.requests[1]["messages"][-1]["content"]
+
+
+@pytest.mark.parametrize("stop", ["refusal", "max_tokens", "schema_enforcement_failed"])
+def test_a_bad_stop_counts_as_a_failed_attempt_and_is_resent_unchanged(stop):
+    c, fake = client([make_message({"n": 1}, stop_reason=stop), make_message({"n": 1})])
+    parsed, records = generate(c)
+    assert [r.outcome for r in records] == [stop, "ok"]
+    assert fake.requests[1]["messages"] == fake.requests[0]["messages"]  # discarded, not replayed
+
+
+def test_only_bad_stops_use_up_all_attempts():
+    c, fake = client([make_message(None, stop_reason="refusal")] * 3)
+    with pytest.raises(StructuredOutputFailed) as info:
+        generate(c)
+    assert [r.outcome for r in info.value.records] == ["refusal"] * 3
+    assert "refusal" in str(info.value)
+
+
+def test_an_api_error_ends_the_run_without_validation_retries():
+    err = anthropic.APIConnectionError(request=httpx.Request("POST", "https://api.anthropic.com"))
+    c, fake = client([err, make_message({"n": 1})])
+    with pytest.raises(StructuredOutputFailed) as info:
+        generate(c)
+    assert len(fake.requests) == 1
+    assert info.value.records[0].outcome == "api_error"
+
+
+def test_records_cover_every_call_in_order():
+    c, _ = client([make_message({"n": 0}, input_tokens=10, output_tokens=1),
+                   make_message({"n": 5}, input_tokens=20, output_tokens=2)])
+    _, records = generate(c)
+    assert sum(r.input_tokens for r in records) == 30
+    assert sum(r.output_tokens for r in records) == 3
+
+
+def test_a_bug_in_validate_is_not_retried():
+    def broken(raw):
+        raise ValueError("unknown agent slug")
+
+    c, fake = client([make_message({"n": 1})] * 3)
+    with pytest.raises(ValueError, match="unknown agent slug"):
+        c.generate(agent="t", system="S", user="U", schema=SCHEMA, validate=broken)
+    assert len(fake.requests) == 1

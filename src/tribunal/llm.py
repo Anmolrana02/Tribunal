@@ -11,13 +11,15 @@
 from __future__ import annotations
 
 import copy
+import json
 import time
 from datetime import datetime, timezone
 from typing import Any, Callable, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from tribunal.config import REPO_ROOT, llm_settings
+from tribunal.validators import format_validation_error
 
 Outcome = Literal[
     "ok", "invalid", "refusal", "max_tokens", "schema_enforcement_failed", "other_stop", "api_error"
@@ -51,6 +53,10 @@ class CallRecord(BaseModel):
     model: str  # the model that answered (from the response; the requested one on API error)
     timestamp: str  # UTC, ISO 8601, when the request started
     request_id: str | None = None
+
+
+class _NotAnObject(Exception):
+    pass
 
 
 class StructuredOutputFailed(Exception):
@@ -182,3 +188,68 @@ class LLMClient:
         if record.outcome != "ok":
             record.validation_error = f"the model stopped with stop_reason {stop!r}"
         return response, record
+
+    def generate(
+        self,
+        *,
+        agent: str,
+        system: str,
+        user: str,
+        schema: dict[str, Any],
+        validate: Callable[[dict[str, Any]], BaseModel],
+    ) -> tuple[BaseModel, list[CallRecord]]:
+        """Call the model until its output validates (FR4).
+
+        ``validate`` turns the model's JSON object into a validated model and raises
+        ``pydantic.ValidationError`` if it is not valid. On invalid output the Session 2
+        error message is sent back as a new user turn, and the model tries again, up
+        to ``max_validation_retries`` more times (so at most 1 + retries calls).
+        A refusal, ``max_tokens`` or other abnormal stop fails the attempt: that reply
+        is discarded and the same messages are sent again. An API error (after the
+        SDK's own network retries) ends the run at once. When attempts run out,
+        ``StructuredOutputFailed`` is raised with every CallRecord.
+        """
+        retries = self.settings["max_validation_retries"]
+        messages: list[dict[str, Any]] = [{"role": "user", "content": user}]
+        records: list[CallRecord] = []
+        for attempt in range(1, retries + 2):
+            response, record = self.call(
+                system=system, messages=messages, schema=schema, agent=agent, attempt=attempt
+            )
+            records.append(record)
+            if record.outcome == "api_error":
+                raise StructuredOutputFailed(
+                    f"{agent}: the API call failed: {record.validation_error}", records
+                )
+            if record.outcome != "ok":
+                continue  # discard the reply, ask again with the same messages
+            error = None
+            try:
+                raw = json.loads(record.text or "")
+                if not isinstance(raw, dict):
+                    raise _NotAnObject
+                parsed = validate(raw)
+            except json.JSONDecodeError as exc:
+                error = (
+                    f"Your output was not valid JSON ({exc.msg}, position {exc.pos}). "
+                    "Reply with one JSON object that follows the schema."
+                )
+            except _NotAnObject:
+                error = "Your output must be a JSON object, not a list or a single value."
+            except ValidationError as exc:
+                error = format_validation_error(exc)
+            else:
+                record.parsed = parsed.model_dump(mode="json")
+                return parsed, records
+            record.outcome = "invalid"
+            record.validation_error = error
+            messages = messages + [
+                {"role": "assistant", "content": content_blocks_as_params(response.content)},
+                {"role": "user", "content": error},
+            ]
+        last = records[-1]
+        raise StructuredOutputFailed(
+            f"{agent}: no valid output after {len(records)} attempts; "
+            f"last problem: {last.validation_error}",
+            records,
+        )

@@ -29,3 +29,7 @@ retries:
 paths:
   assets: assets
   runs: runs
+app:                           # the web app's cost protection (SPEC section 7)
+  daily_trial_cap: 10          # new trials per UTC day, all visitors together
+  max_concurrent_trials: 2     # trials running at the same moment, all visitors together
+  max_wrong_codes: 5           # wrong access codes before a browser session is locked

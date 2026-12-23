@@ -110,3 +110,19 @@ def llm_settings(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
         by_role[role] = value
     out["role_depth"] = by_role  # the effort / thinking level used for each role
     return out
+
+
+APP_KEYS = ("daily_trial_cap", "max_concurrent_trials", "max_wrong_codes")
+
+
+def app_settings(cfg: dict[str, Any] | None = None) -> dict[str, int]:
+    """The web app's limits from config.yaml ``app:``. Every one must be a positive integer."""
+    cfg = cfg if cfg is not None else load_config()
+    app = cfg.get("app") or {}
+    out: dict[str, int] = {}
+    for key in APP_KEYS:
+        value = app.get(key)
+        if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
+            raise ConfigError(f"app.{key} must be a positive integer, not {value!r}")
+        out[key] = value
+    return out

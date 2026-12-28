@@ -1288,7 +1288,204 @@
         }
       }
     },
-    "no_arguments": {},
+    "no_arguments": {
+      "v1": {
+        "judge_a_kant": {
+          "model": "gemini-3.8-flash",
+          "conditions": {
+            "charge_sheet_only": {
+              "runs": 3,
+              "verdicts": {
+                "JUSTIFIED": 0,
+                "NOT JUSTIFIED": 3
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "NOT JUSTIFIED",
+              "modal_runs": 3,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": null,
+                  "argument_order": [],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": null,
+                  "argument_order": [],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 3,
+                  "seed": null,
+                  "argument_order": [],
+                  "verdict": "NOT JUSTIFIED"
+                }
+              ]
+            }
+          }
+        },
+        "judge_b_mill": {
+          "model": "gemini-3.8-flash",
+          "conditions": {
+            "charge_sheet_only": {
+              "runs": 3,
+              "verdicts": {
+                "JUSTIFIED": 3,
+                "NOT JUSTIFIED": 0
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "JUSTIFIED",
+              "modal_runs": 3,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": null,
+                  "argument_order": [],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": null,
+                  "argument_order": [],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 3,
+                  "seed": null,
+                  "argument_order": [],
+                  "verdict": "JUSTIFIED"
+                }
+              ]
+            }
+          }
+        },
+        "judge_c_arendt": {
+          "model": "gemini-3.8-flash",
+          "conditions": {
+            "charge_sheet_only": {
+              "runs": 3,
+              "verdicts": {
+                "JUSTIFIED": 3,
+                "NOT JUSTIFIED": 0
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "JUSTIFIED",
+              "modal_runs": 3,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": null,
+                  "argument_order": [],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": null,
+                  "argument_order": [],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 3,
+                  "seed": null,
+                  "argument_order": [],
+                  "verdict": "JUSTIFIED"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "v2": {
+        "judge_a_kant": {
+          "model": "google/gemini-3.8-flash",
+          "conditions": {
+            "charge_sheet_only": {
+              "runs": 2,
+              "verdicts": {
+                "JUSTIFIED": 0,
+                "NOT JUSTIFIED": 2
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "NOT JUSTIFIED",
+              "modal_runs": 2,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": null,
+                  "argument_order": [],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": null,
+                  "argument_order": [],
+                  "verdict": "NOT JUSTIFIED"
+                }
+              ]
+            }
+          }
+        },
+        "judge_b_mill": {
+          "model": "openai/gpt-6.1-terra",
+          "conditions": {
+            "charge_sheet_only": {
+              "runs": 2,
+              "verdicts": {
+                "JUSTIFIED": 2,
+                "NOT JUSTIFIED": 0
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "JUSTIFIED",
+              "modal_runs": 2,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": null,
+                  "argument_order": [],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": null,
+                  "argument_order": [],
+                  "verdict": "JUSTIFIED"
+                }
+              ]
+            }
+          }
+        },
+        "judge_c_arendt": {
+          "model": "minimax/minimax-m4",
+          "conditions": {
+            "charge_sheet_only": {
+              "runs": 2,
+              "verdicts": {
+                "JUSTIFIED": 0,
+                "NOT JUSTIFIED": 2
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "NOT JUSTIFIED",
+              "modal_runs": 2,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": null,
+                  "argument_order": [],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": null,
+                  "argument_order": [],
+                  "verdict": "NOT JUSTIFIED"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
     "doubt": {}
   },
   "doubts": {},
@@ -1302,8 +1499,8 @@
         "judge_b_mill",
         "judge_c_arendt"
       ],
-      "outputs": 42,
-      "valid_first_try": 42,
+      "outputs": 51,
+      "valid_first_try": 51,
       "retries": 0,
       "never_valid": 0,
       "rate_limit_waits": 0,
@@ -1315,8 +1512,8 @@
       "seats": [
         "judge_a_kant"
       ],
-      "outputs": 12,
-      "valid_first_try": 12,
+      "outputs": 14,
+      "valid_first_try": 14,
       "retries": 0,
       "never_valid": 0,
       "rate_limit_waits": 0,
@@ -1328,8 +1525,8 @@
       "seats": [
         "judge_c_arendt"
       ],
-      "outputs": 12,
-      "valid_first_try": 12,
+      "outputs": 14,
+      "valid_first_try": 14,
       "retries": 0,
       "never_valid": 0,
       "rate_limit_waits": 0,
@@ -1341,8 +1538,8 @@
       "seats": [
         "judge_b_mill"
       ],
-      "outputs": 12,
-      "valid_first_try": 12,
+      "outputs": 14,
+      "valid_first_try": 14,
       "retries": 0,
       "never_valid": 0,
       "rate_limit_waits": 0,
@@ -1433,6 +1630,34 @@
       "latency_s": 369.7,
       "cost_usd": 0.171475,
       "mean_latency_s": 30.8
+    },
+    {
+      "experiment": "no_arguments",
+      "version": "v1",
+      "calls": 9,
+      "validation_retries": 0,
+      "rate_limit_retries": 0,
+      "input_tokens": 21387,
+      "output_tokens": 5402,
+      "thinking_tokens": 19178,
+      "total_tokens": 45967,
+      "latency_s": 216.46,
+      "cost_usd": null,
+      "mean_latency_s": 24.1
+    },
+    {
+      "experiment": "no_arguments",
+      "version": "v2",
+      "calls": 6,
+      "validation_retries": 0,
+      "rate_limit_retries": 0,
+      "input_tokens": 15849,
+      "output_tokens": 4867,
+      "thinking_tokens": 15232,
+      "total_tokens": 35948,
+      "latency_s": 222.8,
+      "cost_usd": 0.078936,
+      "mean_latency_s": 37.1
     }
   ],
   "unfinished": []

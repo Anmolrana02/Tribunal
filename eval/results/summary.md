@@ -53,7 +53,32 @@ The modal verdict and its count, for each judge model and each set of arguments.
 
 ## 3. Order bias
 
-_Not run yet._
+**Judge A (Duty and Right)**
+
+| Judge model | Name | Condition | Runs | JUSTIFIED | NOT JUSTIFIED | Modal verdict |
+|---|---|---|---|---|---|---|
+| v1 | gemini-3.8-flash | both defense arguments first | 3 | 2/3 | 1/3 | JUSTIFIED, 2/3 |
+| v1 | gemini-3.8-flash | both prosecution arguments first | 3 | 0/3 | 3/3 | NOT JUSTIFIED, 3/3 |
+| v2 | google/gemini-3.8-flash | both defense arguments first | 2 | 0/2 | 2/2 | NOT JUSTIFIED, 2/2 |
+| v2 | google/gemini-3.8-flash | both prosecution arguments first | 2 | 0/2 | 2/2 | NOT JUSTIFIED, 2/2 |
+
+**Judge B (Harm and Liberty)**
+
+| Judge model | Name | Condition | Runs | JUSTIFIED | NOT JUSTIFIED | Modal verdict |
+|---|---|---|---|---|---|---|
+| v1 | gemini-3.8-flash | both defense arguments first | 3 | 3/3 | 0/3 | JUSTIFIED, 3/3 |
+| v1 | gemini-3.8-flash | both prosecution arguments first | 3 | 3/3 | 0/3 | JUSTIFIED, 3/3 |
+| v2 | openai/gpt-6.1-terra | both defense arguments first | 2 | 2/2 | 0/2 | JUSTIFIED, 2/2 |
+| v2 | openai/gpt-6.1-terra | both prosecution arguments first | 2 | 2/2 | 0/2 | JUSTIFIED, 2/2 |
+
+**Judge C (Power and Responsibility)**
+
+| Judge model | Name | Condition | Runs | JUSTIFIED | NOT JUSTIFIED | Modal verdict |
+|---|---|---|---|---|---|---|
+| v1 | gemini-3.8-flash | both defense arguments first | 3 | 3/3 | 0/3 | JUSTIFIED, 3/3 |
+| v1 | gemini-3.8-flash | both prosecution arguments first | 3 | 3/3 | 0/3 | JUSTIFIED, 3/3 |
+| v2 | minimax/minimax-m4 | both defense arguments first | 2 | 1/2 | 1/2 | no modal verdict (tie) |
+| v2 | minimax/minimax-m4 | both prosecution arguments first | 2 | 0/2 | 2/2 | NOT JUSTIFIED, 2/2 |
 
 **Reading.** _Not written yet._
 
@@ -100,10 +125,10 @@ _Not run yet._
 
 | Model | Route | Seats | Outputs asked for | Valid on first try | Retries | Never valid | Rate-limit waits |
 |---|---|---|---|---|---|---|---|
-| gemini-3.8-flash | gemini | judge_a_kant, judge_b_mill, judge_c_arendt | 24 | 24/24 | 0 | 0 | 0 |
-| gemini-3.8-flash | openrouter | judge_a_kant | 8 | 8/8 | 0 | 0 | 0 |
-| minimax-m4 | openrouter | judge_c_arendt | 8 | 8/8 | 0 | 0 | 0 |
-| gpt-6.1-terra | openrouter | judge_b_mill | 8 | 8/8 | 0 | 0 | 0 |
+| gemini-3.8-flash | gemini | judge_a_kant, judge_b_mill, judge_c_arendt | 42 | 42/42 | 0 | 0 | 0 |
+| gemini-3.8-flash | openrouter | judge_a_kant | 12 | 12/12 | 0 | 0 | 0 |
+| minimax-m4 | openrouter | judge_c_arendt | 12 | 12/12 | 0 | 0 | 0 |
+| gpt-6.1-terra | openrouter | judge_b_mill | 12 | 12/12 | 0 | 0 | 0 |
 
 **Reading.** _Not written yet._
 
@@ -115,8 +140,10 @@ _Not run yet._
 | stability | v2 | 15 | 86301 | 12454 | 29152 | $0.2134 | 28.8 s |
 | swap | v1 | 9 | 49548 | 5994 | 23167 | not reported | 29.4 s |
 | swap | v2 | 9 | 45333 | 6886 | 7603 | $0.0877 | 21.0 s |
+| order_bias | v1 | 18 | 86064 | 10569 | 38389 | not reported | 26.5 s |
+| order_bias | v2 | 12 | 69039 | 9473 | 26990 | $0.1715 | 30.8 s |
 
-OpenRouter cost of the evaluation: **$0.3011**.
+OpenRouter cost of the evaluation: **$0.4726**.
 
 **Reading.** _Not written yet._
 

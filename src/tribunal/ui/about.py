@@ -9,7 +9,7 @@ from tribunal.ui import common
 PIPELINE = """
 digraph tribunal {
   rankdir=LR; bgcolor="transparent";
-  node [shape=box, style="rounded", fontname="Helvetica"]; edge [color="#666666"];
+  node [shape=box, style="rounded", fontname="Helvetica", color="#808080", fontcolor="#808080"]; edge [color="#808080"];
   sheet [label="Charge sheet\\n(F1-F8, Q1-Q6, R1-R5)"];
   jon [label="Jon Snow\\n(defense)"]; tyrion [label="Tyrion Lannister\\n(defense)"];
   dany [label="Daenerys Targaryen\\n(prosecution)"]; gw [label="Grey Worm\\n(prosecution)"];

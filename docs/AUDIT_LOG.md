@@ -791,3 +791,84 @@ New: `test_versions`, `test_openrouter`, `test_budget`, `test_select_models`, `t
 
 Session 10: v1 demo runs at medium, v2 demo runs, and
 starting v2 from the web app.
+
+## Session 10: first live runs of v1 and v2, both versions in the web app
+
+- **Date and time:** 2026-12-28, first commit 14:42, this entry 17:35
+- **Goal:** one live trial of each version with the same seed, and web app support for both. Deadline Tue 29 Dec, 23:55.
+- **Plan:** `docs/plans/session-10.md` (approved before any code was written).
+
+### The OpenRouter key
+
+Issued by the professor; its cap is set on his side. Read from `GET /api/v1/key` before the v2 trial (14:39 local time):
+**limit $5.00, no reset, $0.1016 used, $4.8984 left.** After the v2 trial: $0.2151 used, $4.7849 left. Both times the
+usage equals the sum of our saved calls.
+
+**Budget guard:** the remaining credit OpenRouter reports is now the source of truth, with reservations for calls in
+flight on top. A call finished in the last minute is counted as well, because the report could lag. If the endpoint cannot
+be reached, the guard adds up our saved calls as before. `budget.openrouter_usd` (4.50) stays as our own lower ceiling.
+This also fixes a gap from Session 9: the hosted app forgets its runs on a restart, but OpenRouter does not.
+
+### The two live trials (seed 20261228, `medium`, clean commit)
+
+| | v2, run `f8a00ffd` | v1, run `2ca5d153` |
+|---|---|---|
+| Status | ok | ok |
+| Wall-clock time | 137.9 s | 66.0 s |
+| Cost | $0.1136 | not reported by Gemini |
+| Valid on the first try | 6 of the 7 agents | all 7 agents |
+| Calls | 9 | 7 |
+
+v2, per agent:
+
+| Seat | Model | Cost | Retries | First try valid | Time | Thinking tokens |
+|---|---|---|---|---|---|---|
+| Jon Snow | x-ai/grok-4.7 | $0.0554 | 0 | yes | 82.7 s | 7301 |
+| Tyrion | moonshotai/kimi-k3.2-flash | $0.0050 | 2 | no | 22.6 s | 79 |
+| Daenerys | stepfun/step-5 | $0.0042 | 0 | yes | 7.7 s | 0 |
+| Grey Worm | meta/muse-ember-1.1 | $0.0008 | 0 | yes | 9.2 s | 1240 |
+| Judge A | google/gemini-3.8-flash | $0.0134 | 0 | yes | 24.9 s | 1630 |
+| Judge B | openai/gpt-6.1-terra | $0.0123 | 0 | yes | 23.1 s | 183 |
+| Judge C | minimax/minimax-m4 | $0.0225 | 0 | yes | 54.7 s | 5026 |
+
+v1, per agent (gemini-3.8-flash in every seat, no retries): Jon 24.4 s, 1694 thinking tokens; Tyrion 26.4 s, 2137;
+Daenerys 21.1 s, 1443; Grey Worm 13.8 s, 622; Judge A 38.7 s, 3647; Judge B 13.7 s, 1026; Judge C 33.2 s, 3389.
+
+- **Tyrion passed on the last allowed attempt.** The closing had 126 words, then 123 (limit 120). One more miss would have
+  failed the trial. The model was not changed.
+- Checked on the saved files: identical advocate prompts, identical judge system prompts and identical argument order in
+  both runs; no key in either file.
+- This is one pair of runs. It cannot separate the effect of the models from ordinary variation between runs.
+
+### The web app
+
+- **Run page:** v1 or v2, with the roster shown before starting. Daily caps are separate (v1 10, v2 3); the limit of 2
+  trials at the same moment is shared. A v2 trial starts only if the worst case of a whole trial fits the budget, with
+  v2 trials still running counted in full; otherwise a message, and nothing is started or counted.
+- **Trials page:** version filter, without counts; demo order v1, v2, earlier runs; hosted runs last.
+- **About page:** the two versions, with the v2 roster read from `config.yaml`. The diagram was black on dark in dark
+  mode; it is now grey, readable on both themes.
+- Error messages escape the dollar sign: Streamlit would draw the text between two of them as a formula.
+
+### The FR10 scan
+
+Real runs set it off twice, both false alarms. "fundamentally" contains "tally", so that word now needs a word boundary.
+Daenerys's own argument says "without warning, trial, or consensus", so the test on the real runs removes the agents' own
+sentences first and scans what the app says around them. The list of banned words is otherwise unchanged.
+
+### Tests
+
+`uv run pytest`: **1077 passed, 2 skipped** (the live tests). New ones: the key report and guard, separate caps and keys, a v2
+trial from the page, the budget refusal, filter, labels and order, model names on every card, the About roster, and the
+repository's own runs. The app was also started locally: the server answered, and the Trials, Run, Case file and About
+pages rendered in a headless browser. No trial was started from the page with real keys.
+
+### Known issues and limits
+
+- The Run page's daily counts still reset when the hosted app restarts. The key's credit is the outer limit.
+- `docs/sessions/` does not exist yet, so the About page's link to the transcripts is broken until the exports are added.
+- **Sessions 7 (evaluation) and 8 (polish) are still not done.**
+
+### Next step
+
+The user adds `OPENROUTER_API_KEY` to the app's secrets, redeploys, and checks the hosted app.

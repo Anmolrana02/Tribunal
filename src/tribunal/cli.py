@@ -4,6 +4,7 @@
     uv run python -m tribunal.cli list
     uv run python -m tribunal.cli show RUN_ID
     uv run python -m tribunal.cli spend
+    uv run python -m tribunal.cli eval [--estimate | --report] [--only NAME,NAME] [--match TEXT]
 
 ``show`` prints each advocate's position, then each judge on its own: verdict, main
 principle, doubt. It prints nothing that counts or sums up the rulings (CLAUDE.md rule 3, FR10).
@@ -175,6 +176,45 @@ def cmd_spend(args: argparse.Namespace, dirs=None, credit=None) -> int:
     return 0
 
 
+def cmd_eval(args: argparse.Namespace, evaluation=None) -> int:
+    """Run what is missing of the evaluation, then rebuild its results. Finished hearings are skipped."""
+    from tribunal import eval as ev
+    from tribunal.eval_report import RESULTS_DIR, write_report
+
+    only = tuple(args.only.split(",")) if args.only else ev.EXPERIMENTS
+    unknown = sorted(set(only) - set(ev.EXPERIMENTS))
+    if unknown:
+        print(f"error: unknown experiment {', '.join(unknown)} (known: {', '.join(ev.EXPERIMENTS)})", file=sys.stderr)
+        return 1
+    rows = [r for r in ev.estimate() if r["experiment"] in only]
+    if not args.report:
+        print(f"{'experiment':<14}{'v1 hearings':>12}{'v2 hearings':>12}{'OpenRouter, estimated':>24}")
+        for r in rows:
+            print(f"{r['experiment']:<14}{r['v1']:>12}{r['v2']:>12}{'$' + format(r['usd'], '.3f'):>24}")
+        print(f"estimated in all: ${sum(r['usd'] for r in rows):.2f}; hard limit for the evaluation: "
+              f"${ev.SESSION_LIMIT_USD:.2f}. The row 'trials' counts whole trials.\n")
+    if args.estimate:
+        return 0
+    complete = True
+    if not args.report:
+        if evaluation is None:
+            missing = [k for k in ("GEMINI_API_KEY", "OPENROUTER_API_KEY") if not os.environ.get(k)]
+            if missing:
+                print(f"{', '.join(missing)} is not set (.env or environment). No call was made.", file=sys.stderr)
+                return 2
+            evaluation = ev.Evaluation()
+        try:
+            complete = evaluation.run(only, args.match)
+        except ev.EvalError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+    write_report(evaluation.out if evaluation else ev.EVAL_RUNS, args.results or RESULTS_DIR)
+    print(f"results: {args.results or RESULTS_DIR}")
+    if not complete:
+        print("not complete: run the same command again to continue where it stopped", file=sys.stderr)
+    return 0 if complete else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="tribunal", description="The Tribunal: Case TRB-JS-001")
     sub = p.add_subparsers(dest="command", required=True)
@@ -189,6 +229,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("run_id")
     s.set_defaults(func=cmd_show)
     sub.add_parser("spend", help="what the saved calls cost, per model").set_defaults(func=cmd_spend)
+    e = sub.add_parser("eval", help="run the evaluation (finished hearings are skipped) and rebuild its results")
+    e.add_argument("--estimate", action="store_true", help="only show what each experiment should cost")
+    e.add_argument("--report", action="store_true", help="only rebuild eval/results/ from the saved records")
+    e.add_argument("--only", metavar="NAMES", help="experiments to run, separated by commas")
+    e.add_argument("--match", default="", metavar="TEXT", help="only hearings whose id contains this text")
+    e.set_defaults(func=cmd_eval, results=None)
     return p
 
 

@@ -1,0 +1,47 @@
+# Experiment 5, the doubt test: one hypothetical per version and judge seat (approved 2026-12-28).
+#
+# Each text makes false the assumption that this judge, in its version's demo run, named as the one most
+# likely to flip its verdict. A variant states facts; the judge draws the conclusion.
+# A text is added at the end of the user message of its own judge only. It is never part of assets/.
+# The v1 and v2 texts of a seat differ, because the doubts differ: compare within a version only.
+label: >-
+  HYPOTHETICAL ADDITION (for this hearing only). This is not part of the agreed record. For this ruling, treat it as true and
+  as known to Jon at that moment. Where it differs from the agreed facts or from an advocate's argument, this addition applies.
+  It has no fact ID and no tag: refer to it in plain words.
+variants:
+  v1:
+    judge_a_kant:
+      assumption: Daenerys was not an attack that was still going on.
+      text: >-
+        When Jon met Daenerys in the throne room, the attack on the people of King's Landing had not ended. On her order, Drogon
+        and her soldiers were still killing people in the city who had surrendered, and she was directing that attack herself. It
+        would go on for as long as she lived and commanded it.
+    judge_b_mill:
+      assumption: Daenerys could not be persuaded or contained.
+      text: >-
+        After refusing Jon's first request, Daenerys calmed down and told him that she would stop all further conquest and
+        negotiate with the surviving lords. The surviving lords and their armies also had enough strength, and enough time, to
+        hold her to this without killing her.
+    judge_c_arendt:
+      assumption: Daenerys was committed to further campaigns.
+      text: >-
+        In the throne room, Daenerys told Jon that her speech and her refusal of mercy had been said in the triumph of the moment.
+        She had given no order for another campaign, and she did not intend to burn any realm that refused her rule. Jon had good
+        reason to believe her.
+  v2:
+    judge_a_kant:
+      assumption: No slaughter was already ordered and under way.
+      text: >-
+        Daenerys had already ordered a new slaughter, and it was being carried out while she and Jon spoke: Drogon and her
+        soldiers were killing people who had surrendered.
+    judge_b_mill:
+      assumption: Jon had no credible, timely way to restrain Daenerys.
+      text: >-
+        Jon had a credible way to restrain Daenerys in time. Soldiers loyal to him stood ready to arrest and hold her that day,
+        before any further attack could be ordered. Drogon was away from the city and could be kept from reaching her, and the
+        commanders of the Unsullied and the Dothraki had agreed not to free or avenge her.
+    judge_c_arendt:
+      assumption: There was still time, or there were allies, for collective restraint.
+      text: >-
+        Daenerys had ordered another massacre, to begin within the hour, and Jon knew of the order. Drogon and her soldiers were
+        ready to carry it out. Jon had no allies who could act in time.

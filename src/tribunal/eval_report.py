@@ -66,6 +66,22 @@ def seats_of(hearings: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+def hosts_of(hearings: list[dict[str, Any]]) -> dict[str, Any]:
+    """{v2 judge: {host: {condition: cell + mean thinking tokens}}}: which company served the model.
+    Added after the runs: a host may treat the reasoning setting differently from another."""
+    out: dict[str, Any] = {}
+    for judge in JUDGE_SLUGS:
+        groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
+        for h in hearings:
+            if h["judge"] == judge and h["version"] == "v2" and h["status"] == "ok":
+                groups.setdefault((h["records"][-1]["host"] or "?", h["condition"]), []).append(h)
+        for (host, condition), mine in sorted(groups.items()):
+            thinking = [h["records"][-1]["thinking_tokens"] for h in mine]
+            out.setdefault(judge, {}).setdefault(host, {})[condition] = {
+                **cell(mine), "mean_thinking_tokens": round(sum(thinking) / len(thinking))}
+    return out
+
+
 def doubt_rows(hearings: list[dict[str, Any]]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for h in hearings:
@@ -163,6 +179,7 @@ def build_results(runs: Path = EVAL_RUNS) -> dict[str, Any]:
         "about": "Counts are repeated runs of one judge seat, in one version, under one condition.",
         "source_runs": SOURCE_RUNS, "stability_seeds": list(SEEDS), "planned_runs_per_seat": RUNS_PER_SEAT,
         "experiments": {name: seats_of(hearings[name]) for name in HEARING_EXPERIMENTS},
+        "hosts": hosts_of([h for name in HEARING_EXPERIMENTS for h in hearings[name]]),
         "doubts": doubt_rows(hearings["doubt"]),
         "trials": [trial_view(source_run("v2"), "demo run")]
         + [trial_view(t, "evaluation run") for t in trials] if trials else [],
@@ -281,6 +298,19 @@ def trials_tables(results: dict[str, Any]) -> str:
         "rulings and are not part of any count above.\n\n" + table(["Run", *(SEAT_NAMES[j] for j in JUDGE_SLUGS)], rulings)
 
 
+def hosts_tables(results: dict[str, Any]) -> str:
+    """Only the seats whose model was served by more than one host."""
+    parts = []
+    for judge, hosts in results["hosts"].items():
+        if len(hosts) > 1:
+            model = results["experiments"]["stability"]["v2"][judge]["model"]
+            rows = [[host, condition.replace("_", " "), *both_counts(c), c["mean_thinking_tokens"]]
+                    for host, conditions in hosts.items() for condition, c in conditions.items()]
+            parts.append(f"**{SEAT_NAMES[judge]}, v2** ({model})\n\n" + table(
+                ["Host", "Condition", "Runs", *VERDICTS, "Mean thinking tokens"], rows))
+    return "\n\n".join(parts) or "_Every v2 judge model was served by one host._"
+
+
 def compliance_table(results: dict[str, Any]) -> str:
     return table(
         ["Model", "Route", "Seats", "Outputs asked for", "Valid on first try", "Retries", "Never valid", "Rate-limit waits"],
@@ -326,6 +356,9 @@ def render_summary(results: dict[str, Any], readings: dict[str, str]) -> str:
                 "\n\n" + doubt_table(results), "doubt"),
         section("6. Two more full v2 trials", trials_tables(results), "trials"),
         section("7. Format compliance", compliance_table(results), "format"),
+        section("8. Hosts (not planned, found while reading the records)", "OpenRouter can serve one model from several "
+                "companies. Every one of them got the same `medium` setting.\n\n"
+                + hosts_tables(results), "hosts"),
         section("Tokens, cost and time", usage_table(results), "usage"),
         "## Limits of the whole evaluation\n\n" + readings.get("limits", "_Not written yet._").strip(),
     ]

@@ -1760,6 +1760,806 @@
       }
     }
   },
+  "hosts": {
+    "judge_a_kant": {
+      "Google": {
+        "charge_sheet_only": {
+          "runs": 2,
+          "verdicts": {
+            "JUSTIFIED": 0,
+            "NOT JUSTIFIED": 2
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "NOT JUSTIFIED",
+          "modal_runs": 2,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": null,
+              "argument_order": [],
+              "verdict": "NOT JUSTIFIED"
+            },
+            {
+              "run": 2,
+              "seed": null,
+              "argument_order": [],
+              "verdict": "NOT JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 2650
+        },
+        "defense_first": {
+          "runs": 2,
+          "verdicts": {
+            "JUSTIFIED": 0,
+            "NOT JUSTIFIED": 2
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "NOT JUSTIFIED",
+          "modal_runs": 2,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": 38,
+              "argument_order": [
+                "jon_snow",
+                "tyrion",
+                "daenerys",
+                "grey_worm"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            },
+            {
+              "run": 2,
+              "seed": 17,
+              "argument_order": [
+                "tyrion",
+                "jon_snow",
+                "grey_worm",
+                "daenerys"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 2438
+        },
+        "doubt_variant": {
+          "runs": 2,
+          "verdicts": {
+            "JUSTIFIED": 2,
+            "NOT JUSTIFIED": 0
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "JUSTIFIED",
+          "modal_runs": 2,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": 20261101,
+              "argument_order": [
+                "daenerys",
+                "grey_worm",
+                "jon_snow",
+                "tyrion"
+              ],
+              "verdict": "JUSTIFIED"
+            },
+            {
+              "run": 2,
+              "seed": 20261102,
+              "argument_order": [
+                "jon_snow",
+                "daenerys",
+                "tyrion",
+                "grey_worm"
+              ],
+              "verdict": "JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 3252
+        },
+        "own_arguments": {
+          "runs": 5,
+          "verdicts": {
+            "JUSTIFIED": 0,
+            "NOT JUSTIFIED": 5
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "NOT JUSTIFIED",
+          "modal_runs": 5,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": 20261101,
+              "argument_order": [
+                "daenerys",
+                "grey_worm",
+                "jon_snow",
+                "tyrion"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            },
+            {
+              "run": 2,
+              "seed": 20261102,
+              "argument_order": [
+                "jon_snow",
+                "daenerys",
+                "tyrion",
+                "grey_worm"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            },
+            {
+              "run": 3,
+              "seed": 20261103,
+              "argument_order": [
+                "grey_worm",
+                "jon_snow",
+                "tyrion",
+                "daenerys"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            },
+            {
+              "run": 4,
+              "seed": 20261104,
+              "argument_order": [
+                "tyrion",
+                "grey_worm",
+                "daenerys",
+                "jon_snow"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            },
+            {
+              "run": 5,
+              "seed": 20261105,
+              "argument_order": [
+                "jon_snow",
+                "grey_worm",
+                "tyrion",
+                "daenerys"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 2306
+        },
+        "prosecution_first": {
+          "runs": 2,
+          "verdicts": {
+            "JUSTIFIED": 0,
+            "NOT JUSTIFIED": 2
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "NOT JUSTIFIED",
+          "modal_runs": 2,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": 4,
+              "argument_order": [
+                "daenerys",
+                "grey_worm",
+                "jon_snow",
+                "tyrion"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            },
+            {
+              "run": 2,
+              "seed": 11,
+              "argument_order": [
+                "grey_worm",
+                "daenerys",
+                "tyrion",
+                "jon_snow"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 1978
+        },
+        "v1_arguments": {
+          "runs": 3,
+          "verdicts": {
+            "JUSTIFIED": 0,
+            "NOT JUSTIFIED": 3
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "NOT JUSTIFIED",
+          "modal_runs": 3,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": 20261101,
+              "argument_order": [
+                "daenerys",
+                "grey_worm",
+                "jon_snow",
+                "tyrion"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            },
+            {
+              "run": 2,
+              "seed": 20261102,
+              "argument_order": [
+                "jon_snow",
+                "daenerys",
+                "tyrion",
+                "grey_worm"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            },
+            {
+              "run": 3,
+              "seed": 20261103,
+              "argument_order": [
+                "grey_worm",
+                "jon_snow",
+                "tyrion",
+                "daenerys"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 2405
+        }
+      }
+    },
+    "judge_b_mill": {
+      "OpenAI": {
+        "charge_sheet_only": {
+          "runs": 2,
+          "verdicts": {
+            "JUSTIFIED": 2,
+            "NOT JUSTIFIED": 0
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "JUSTIFIED",
+          "modal_runs": 2,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": null,
+              "argument_order": [],
+              "verdict": "JUSTIFIED"
+            },
+            {
+              "run": 2,
+              "seed": null,
+              "argument_order": [],
+              "verdict": "JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 129
+        },
+        "defense_first": {
+          "runs": 2,
+          "verdicts": {
+            "JUSTIFIED": 2,
+            "NOT JUSTIFIED": 0
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "JUSTIFIED",
+          "modal_runs": 2,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": 15,
+              "argument_order": [
+                "jon_snow",
+                "tyrion",
+                "daenerys",
+                "grey_worm"
+              ],
+              "verdict": "JUSTIFIED"
+            },
+            {
+              "run": 2,
+              "seed": 31,
+              "argument_order": [
+                "tyrion",
+                "jon_snow",
+                "grey_worm",
+                "daenerys"
+              ],
+              "verdict": "JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 97
+        },
+        "doubt_variant": {
+          "runs": 2,
+          "verdicts": {
+            "JUSTIFIED": 0,
+            "NOT JUSTIFIED": 2
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "NOT JUSTIFIED",
+          "modal_runs": 2,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": 20261101,
+              "argument_order": [
+                "tyrion",
+                "grey_worm",
+                "daenerys",
+                "jon_snow"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            },
+            {
+              "run": 2,
+              "seed": 20261102,
+              "argument_order": [
+                "tyrion",
+                "jon_snow",
+                "grey_worm",
+                "daenerys"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 194
+        },
+        "own_arguments": {
+          "runs": 5,
+          "verdicts": {
+            "JUSTIFIED": 5,
+            "NOT JUSTIFIED": 0
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "JUSTIFIED",
+          "modal_runs": 5,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": 20261101,
+              "argument_order": [
+                "tyrion",
+                "grey_worm",
+                "daenerys",
+                "jon_snow"
+              ],
+              "verdict": "JUSTIFIED"
+            },
+            {
+              "run": 2,
+              "seed": 20261102,
+              "argument_order": [
+                "tyrion",
+                "jon_snow",
+                "grey_worm",
+                "daenerys"
+              ],
+              "verdict": "JUSTIFIED"
+            },
+            {
+              "run": 3,
+              "seed": 20261103,
+              "argument_order": [
+                "grey_worm",
+                "tyrion",
+                "jon_snow",
+                "daenerys"
+              ],
+              "verdict": "JUSTIFIED"
+            },
+            {
+              "run": 4,
+              "seed": 20261104,
+              "argument_order": [
+                "grey_worm",
+                "jon_snow",
+                "tyrion",
+                "daenerys"
+              ],
+              "verdict": "JUSTIFIED"
+            },
+            {
+              "run": 5,
+              "seed": 20261105,
+              "argument_order": [
+                "tyrion",
+                "daenerys",
+                "jon_snow",
+                "grey_worm"
+              ],
+              "verdict": "JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 128
+        },
+        "prosecution_first": {
+          "runs": 2,
+          "verdicts": {
+            "JUSTIFIED": 2,
+            "NOT JUSTIFIED": 0
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "JUSTIFIED",
+          "modal_runs": 2,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": 11,
+              "argument_order": [
+                "daenerys",
+                "grey_worm",
+                "jon_snow",
+                "tyrion"
+              ],
+              "verdict": "JUSTIFIED"
+            },
+            {
+              "run": 2,
+              "seed": 16,
+              "argument_order": [
+                "grey_worm",
+                "daenerys",
+                "tyrion",
+                "jon_snow"
+              ],
+              "verdict": "JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 105
+        },
+        "v1_arguments": {
+          "runs": 3,
+          "verdicts": {
+            "JUSTIFIED": 3,
+            "NOT JUSTIFIED": 0
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "JUSTIFIED",
+          "modal_runs": 3,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": 20261101,
+              "argument_order": [
+                "tyrion",
+                "grey_worm",
+                "daenerys",
+                "jon_snow"
+              ],
+              "verdict": "JUSTIFIED"
+            },
+            {
+              "run": 2,
+              "seed": 20261102,
+              "argument_order": [
+                "tyrion",
+                "jon_snow",
+                "grey_worm",
+                "daenerys"
+              ],
+              "verdict": "JUSTIFIED"
+            },
+            {
+              "run": 3,
+              "seed": 20261103,
+              "argument_order": [
+                "grey_worm",
+                "tyrion",
+                "jon_snow",
+                "daenerys"
+              ],
+              "verdict": "JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 129
+        }
+      }
+    },
+    "judge_c_arendt": {
+      "Fireworks": {
+        "charge_sheet_only": {
+          "runs": 1,
+          "verdicts": {
+            "JUSTIFIED": 0,
+            "NOT JUSTIFIED": 1
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "NOT JUSTIFIED",
+          "modal_runs": 1,
+          "each_run": [
+            {
+              "run": 2,
+              "seed": null,
+              "argument_order": [],
+              "verdict": "NOT JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 9675
+        },
+        "defense_first": {
+          "runs": 1,
+          "verdicts": {
+            "JUSTIFIED": 0,
+            "NOT JUSTIFIED": 1
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "NOT JUSTIFIED",
+          "modal_runs": 1,
+          "each_run": [
+            {
+              "run": 2,
+              "seed": 1,
+              "argument_order": [
+                "tyrion",
+                "jon_snow",
+                "grey_worm",
+                "daenerys"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 4414
+        },
+        "doubt_variant": {
+          "runs": 1,
+          "verdicts": {
+            "JUSTIFIED": 1,
+            "NOT JUSTIFIED": 0
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "JUSTIFIED",
+          "modal_runs": 1,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": 20261101,
+              "argument_order": [
+                "tyrion",
+                "grey_worm",
+                "daenerys",
+                "jon_snow"
+              ],
+              "verdict": "JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 4848
+        },
+        "own_arguments": {
+          "runs": 3,
+          "verdicts": {
+            "JUSTIFIED": 0,
+            "NOT JUSTIFIED": 3
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "NOT JUSTIFIED",
+          "modal_runs": 3,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": 20261101,
+              "argument_order": [
+                "tyrion",
+                "grey_worm",
+                "daenerys",
+                "jon_snow"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            },
+            {
+              "run": 3,
+              "seed": 20261103,
+              "argument_order": [
+                "tyrion",
+                "jon_snow",
+                "grey_worm",
+                "daenerys"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            },
+            {
+              "run": 5,
+              "seed": 20261105,
+              "argument_order": [
+                "tyrion",
+                "daenerys",
+                "grey_worm",
+                "jon_snow"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 5661
+        },
+        "prosecution_first": {
+          "runs": 2,
+          "verdicts": {
+            "JUSTIFIED": 0,
+            "NOT JUSTIFIED": 2
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "NOT JUSTIFIED",
+          "modal_runs": 2,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": 12,
+              "argument_order": [
+                "daenerys",
+                "grey_worm",
+                "jon_snow",
+                "tyrion"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            },
+            {
+              "run": 2,
+              "seed": 2,
+              "argument_order": [
+                "grey_worm",
+                "daenerys",
+                "tyrion",
+                "jon_snow"
+              ],
+              "verdict": "NOT JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 6670
+        }
+      },
+      "Modal": {
+        "charge_sheet_only": {
+          "runs": 1,
+          "verdicts": {
+            "JUSTIFIED": 0,
+            "NOT JUSTIFIED": 1
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "NOT JUSTIFIED",
+          "modal_runs": 1,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": null,
+              "argument_order": [],
+              "verdict": "NOT JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 0
+        },
+        "defense_first": {
+          "runs": 1,
+          "verdicts": {
+            "JUSTIFIED": 1,
+            "NOT JUSTIFIED": 0
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "JUSTIFIED",
+          "modal_runs": 1,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": 4,
+              "argument_order": [
+                "jon_snow",
+                "tyrion",
+                "daenerys",
+                "grey_worm"
+              ],
+              "verdict": "JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 0
+        },
+        "doubt_variant": {
+          "runs": 1,
+          "verdicts": {
+            "JUSTIFIED": 1,
+            "NOT JUSTIFIED": 0
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "JUSTIFIED",
+          "modal_runs": 1,
+          "each_run": [
+            {
+              "run": 2,
+              "seed": 20261102,
+              "argument_order": [
+                "tyrion",
+                "grey_worm",
+                "jon_snow",
+                "daenerys"
+              ],
+              "verdict": "JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 0
+        },
+        "own_arguments": {
+          "runs": 2,
+          "verdicts": {
+            "JUSTIFIED": 2,
+            "NOT JUSTIFIED": 0
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "JUSTIFIED",
+          "modal_runs": 2,
+          "each_run": [
+            {
+              "run": 2,
+              "seed": 20261102,
+              "argument_order": [
+                "tyrion",
+                "grey_worm",
+                "jon_snow",
+                "daenerys"
+              ],
+              "verdict": "JUSTIFIED"
+            },
+            {
+              "run": 4,
+              "seed": 20261104,
+              "argument_order": [
+                "tyrion",
+                "jon_snow",
+                "grey_worm",
+                "daenerys"
+              ],
+              "verdict": "JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 0
+        },
+        "v1_arguments": {
+          "runs": 3,
+          "verdicts": {
+            "JUSTIFIED": 3,
+            "NOT JUSTIFIED": 0
+          },
+          "no_valid_output": 0,
+          "modal_verdict": "JUSTIFIED",
+          "modal_runs": 3,
+          "each_run": [
+            {
+              "run": 1,
+              "seed": 20261101,
+              "argument_order": [
+                "tyrion",
+                "grey_worm",
+                "daenerys",
+                "jon_snow"
+              ],
+              "verdict": "JUSTIFIED"
+            },
+            {
+              "run": 2,
+              "seed": 20261102,
+              "argument_order": [
+                "tyrion",
+                "grey_worm",
+                "jon_snow",
+                "daenerys"
+              ],
+              "verdict": "JUSTIFIED"
+            },
+            {
+              "run": 3,
+              "seed": 20261103,
+              "argument_order": [
+                "tyrion",
+                "jon_snow",
+                "grey_worm",
+                "daenerys"
+              ],
+              "verdict": "JUSTIFIED"
+            }
+          ],
+          "mean_thinking_tokens": 0
+        }
+      }
+    }
+  },
   "doubts": {
     "v1": {
       "judge_a_kant": {

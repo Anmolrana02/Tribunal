@@ -38,6 +38,32 @@ commit if any test fails. `install_hooks.py` points git at `.githooks/`; run it 
 - Trials saved before the two versions existed are labelled "earlier v1 run, thinking high". They are
   not the v1 runs to compare with v2.
 
+## Evaluation
+
+**Results, tables and limits: [eval/results/summary.md](eval/results/summary.md)** (data: [results.json](eval/results/results.json),
+every record: [eval/runs/](eval/runs/), design: [SPEC.md](SPEC.md), section 8).
+
+Each judge seat was tested on its own, in v1 and in v2, with repeated runs: stability, the other version's arguments, the order
+of the arguments, no arguments at all, and a changed version of the fact the judge itself named as its doubt. Two extra v2 trials
+and the format of every output were checked too.
+
+What we saw, with small samples (2 to 5 runs per condition):
+
+- Judge B never changed its verdict, except when its own doubt was made true. Judge A leaned to NOT JUSTIFIED in both versions.
+- Taking the arguments away did not change the modal verdict of any seat.
+- Each seat gave the verdict its own doubt predicted.
+- Judge C in v2 changed its verdict between runs. This went together with which company served the model: one host returned no
+  thinking at all with the same `medium` setting. Its results should be read with that in mind.
+- Every ruling was valid on the first try. Two advocate models sometimes write a closing over 120 words, and a retry fixed it each time.
+
+These runs cannot give reliable rates, and "no change seen" does not mean "no effect".
+
+```
+uv run python -m tribunal.cli eval --estimate   # what each experiment should cost, no calls
+uv run python -m tribunal.cli eval              # run what is missing (finished hearings are skipped)
+uv run python -m tribunal.cli eval --report     # rebuild the results from the saved records
+```
+
 ## Run the web app
 
 ```

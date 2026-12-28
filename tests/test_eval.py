@@ -14,7 +14,7 @@ from tribunal.assets import ADVOCATE_SLUGS, JUDGE_SLUGS, load_all
 from tribunal.budget import BudgetGuard, spend_by_model
 from tribunal.cli import cmd_eval
 from tribunal.config import roster
-from tribunal.eval_report import TIE, build_results, cell, render_summary, write_report
+from tribunal.eval_report import TIE, build_results, cell, hosts_of, render_summary, write_report
 from tribunal.llm import LLMClient
 from tribunal.prompts import build_judge_prompt
 
@@ -342,6 +342,15 @@ def test_a_cell_refuses_to_mix_judges_versions_or_conditions(other):
         cell([saved_hearing(), saved_hearing(run=2, **other)])
 
 
+def test_hosts_are_shown_per_judge_and_condition():
+    def heard(run, host, verdict, thinking):
+        return {**saved_hearing("v2", "judge_c_arendt", run, verdict), "records": [{"host": host, "thinking_tokens": thinking}]}
+
+    hosts = hosts_of([heard(1, "A", "JUSTIFIED", 0), heard(2, "B", "NOT JUSTIFIED", 4000), heard(3, "B", "NOT JUSTIFIED", 6000)])
+    a, b = (hosts["judge_c_arendt"][h]["own_arguments"] for h in "AB")
+    assert (a["runs"], a["mean_thinking_tokens"]) == (1, 0) and (b["runs"], b["mean_thinking_tokens"]) == (2, 5000)
+
+
 MERGED = re.compile(r"majority|tally|unanimous|consensus|overall|(?:combined|total) (?:verdict|ruling)|all (?:three )?judges", re.I)
 
 
@@ -356,7 +365,11 @@ def verdict_counts(node, path=()):
 def check_no_aggregate(results: dict, summary: str):
     found = list(verdict_counts(results))
     assert found
-    for path in found:  # experiments / name / version / judge / "conditions" / condition: always one seat
+    for path in found:
+        if path[0] == "hosts":  # hosts / judge / host / condition: v2 only, one seat
+            assert path[1] in JUDGE_SLUGS and len(path) == 4, path
+            continue
+        # experiments / name / version / judge / "conditions" / condition: always one seat
         assert path[0] == "experiments" and path[2] in ("v1", "v2") and path[3] in JUDGE_SLUGS and len(path) == 6, path
     assert not MERGED.search(re.sub(r"\n\*\*Reading\.\*\*.*", "", summary)), MERGED.search(summary)
 

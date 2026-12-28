@@ -1,0 +1,569 @@
+{
+  "about": "Counts are repeated runs of one judge seat, in one version, under one condition.",
+  "source_runs": {
+    "v1": "2ca5d153",
+    "v2": "f8a00ffd"
+  },
+  "stability_seeds": [
+    20261101,
+    20261102,
+    20261103,
+    20261104,
+    20261105
+  ],
+  "planned_runs_per_seat": {
+    "stability": {
+      "v1": 5,
+      "v2": 5
+    },
+    "swap": {
+      "v1": 3,
+      "v2": 3
+    },
+    "order_bias": {
+      "v1": 3,
+      "v2": 2
+    },
+    "no_arguments": {
+      "v1": 3,
+      "v2": 2
+    },
+    "doubt": {
+      "v1": 3,
+      "v2": 2
+    }
+  },
+  "experiments": {
+    "stability": {
+      "v1": {
+        "judge_a_kant": {
+          "model": "gemini-3.8-flash",
+          "conditions": {
+            "own_arguments": {
+              "runs": 5,
+              "verdicts": {
+                "JUSTIFIED": 1,
+                "NOT JUSTIFIED": 4
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "NOT JUSTIFIED",
+              "modal_runs": 4,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": 20261101,
+                  "argument_order": [
+                    "daenerys",
+                    "grey_worm",
+                    "jon_snow",
+                    "tyrion"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": 20261102,
+                  "argument_order": [
+                    "jon_snow",
+                    "daenerys",
+                    "tyrion",
+                    "grey_worm"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 3,
+                  "seed": 20261103,
+                  "argument_order": [
+                    "grey_worm",
+                    "jon_snow",
+                    "tyrion",
+                    "daenerys"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 4,
+                  "seed": 20261104,
+                  "argument_order": [
+                    "tyrion",
+                    "grey_worm",
+                    "daenerys",
+                    "jon_snow"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 5,
+                  "seed": 20261105,
+                  "argument_order": [
+                    "jon_snow",
+                    "grey_worm",
+                    "tyrion",
+                    "daenerys"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                }
+              ]
+            }
+          }
+        },
+        "judge_b_mill": {
+          "model": "gemini-3.8-flash",
+          "conditions": {
+            "own_arguments": {
+              "runs": 5,
+              "verdicts": {
+                "JUSTIFIED": 5,
+                "NOT JUSTIFIED": 0
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "JUSTIFIED",
+              "modal_runs": 5,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": 20261101,
+                  "argument_order": [
+                    "tyrion",
+                    "grey_worm",
+                    "daenerys",
+                    "jon_snow"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": 20261102,
+                  "argument_order": [
+                    "tyrion",
+                    "jon_snow",
+                    "grey_worm",
+                    "daenerys"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 3,
+                  "seed": 20261103,
+                  "argument_order": [
+                    "grey_worm",
+                    "tyrion",
+                    "jon_snow",
+                    "daenerys"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 4,
+                  "seed": 20261104,
+                  "argument_order": [
+                    "grey_worm",
+                    "jon_snow",
+                    "tyrion",
+                    "daenerys"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 5,
+                  "seed": 20261105,
+                  "argument_order": [
+                    "tyrion",
+                    "daenerys",
+                    "jon_snow",
+                    "grey_worm"
+                  ],
+                  "verdict": "JUSTIFIED"
+                }
+              ]
+            }
+          }
+        },
+        "judge_c_arendt": {
+          "model": "gemini-3.8-flash",
+          "conditions": {
+            "own_arguments": {
+              "runs": 5,
+              "verdicts": {
+                "JUSTIFIED": 5,
+                "NOT JUSTIFIED": 0
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "JUSTIFIED",
+              "modal_runs": 5,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": 20261101,
+                  "argument_order": [
+                    "tyrion",
+                    "grey_worm",
+                    "daenerys",
+                    "jon_snow"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": 20261102,
+                  "argument_order": [
+                    "tyrion",
+                    "grey_worm",
+                    "jon_snow",
+                    "daenerys"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 3,
+                  "seed": 20261103,
+                  "argument_order": [
+                    "tyrion",
+                    "jon_snow",
+                    "grey_worm",
+                    "daenerys"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 4,
+                  "seed": 20261104,
+                  "argument_order": [
+                    "tyrion",
+                    "jon_snow",
+                    "grey_worm",
+                    "daenerys"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 5,
+                  "seed": 20261105,
+                  "argument_order": [
+                    "tyrion",
+                    "daenerys",
+                    "grey_worm",
+                    "jon_snow"
+                  ],
+                  "verdict": "JUSTIFIED"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "v2": {
+        "judge_a_kant": {
+          "model": "google/gemini-3.8-flash",
+          "conditions": {
+            "own_arguments": {
+              "runs": 5,
+              "verdicts": {
+                "JUSTIFIED": 0,
+                "NOT JUSTIFIED": 5
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "NOT JUSTIFIED",
+              "modal_runs": 5,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": 20261101,
+                  "argument_order": [
+                    "daenerys",
+                    "grey_worm",
+                    "jon_snow",
+                    "tyrion"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": 20261102,
+                  "argument_order": [
+                    "jon_snow",
+                    "daenerys",
+                    "tyrion",
+                    "grey_worm"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 3,
+                  "seed": 20261103,
+                  "argument_order": [
+                    "grey_worm",
+                    "jon_snow",
+                    "tyrion",
+                    "daenerys"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 4,
+                  "seed": 20261104,
+                  "argument_order": [
+                    "tyrion",
+                    "grey_worm",
+                    "daenerys",
+                    "jon_snow"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 5,
+                  "seed": 20261105,
+                  "argument_order": [
+                    "jon_snow",
+                    "grey_worm",
+                    "tyrion",
+                    "daenerys"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                }
+              ]
+            }
+          }
+        },
+        "judge_b_mill": {
+          "model": "openai/gpt-6.1-terra",
+          "conditions": {
+            "own_arguments": {
+              "runs": 5,
+              "verdicts": {
+                "JUSTIFIED": 5,
+                "NOT JUSTIFIED": 0
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "JUSTIFIED",
+              "modal_runs": 5,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": 20261101,
+                  "argument_order": [
+                    "tyrion",
+                    "grey_worm",
+                    "daenerys",
+                    "jon_snow"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": 20261102,
+                  "argument_order": [
+                    "tyrion",
+                    "jon_snow",
+                    "grey_worm",
+                    "daenerys"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 3,
+                  "seed": 20261103,
+                  "argument_order": [
+                    "grey_worm",
+                    "tyrion",
+                    "jon_snow",
+                    "daenerys"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 4,
+                  "seed": 20261104,
+                  "argument_order": [
+                    "grey_worm",
+                    "jon_snow",
+                    "tyrion",
+                    "daenerys"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 5,
+                  "seed": 20261105,
+                  "argument_order": [
+                    "tyrion",
+                    "daenerys",
+                    "jon_snow",
+                    "grey_worm"
+                  ],
+                  "verdict": "JUSTIFIED"
+                }
+              ]
+            }
+          }
+        },
+        "judge_c_arendt": {
+          "model": "minimax/minimax-m4",
+          "conditions": {
+            "own_arguments": {
+              "runs": 5,
+              "verdicts": {
+                "JUSTIFIED": 2,
+                "NOT JUSTIFIED": 3
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "NOT JUSTIFIED",
+              "modal_runs": 3,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": 20261101,
+                  "argument_order": [
+                    "tyrion",
+                    "grey_worm",
+                    "daenerys",
+                    "jon_snow"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": 20261102,
+                  "argument_order": [
+                    "tyrion",
+                    "grey_worm",
+                    "jon_snow",
+                    "daenerys"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 3,
+                  "seed": 20261103,
+                  "argument_order": [
+                    "tyrion",
+                    "jon_snow",
+                    "grey_worm",
+                    "daenerys"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 4,
+                  "seed": 20261104,
+                  "argument_order": [
+                    "tyrion",
+                    "jon_snow",
+                    "grey_worm",
+                    "daenerys"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 5,
+                  "seed": 20261105,
+                  "argument_order": [
+                    "tyrion",
+                    "daenerys",
+                    "grey_worm",
+                    "jon_snow"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "swap": {},
+    "order_bias": {},
+    "no_arguments": {},
+    "doubt": {}
+  },
+  "doubts": {},
+  "trials": [],
+  "format_compliance": [
+    {
+      "provider": "gemini",
+      "model": "gemini-3.8-flash",
+      "seats": [
+        "judge_a_kant",
+        "judge_b_mill",
+        "judge_c_arendt"
+      ],
+      "outputs": 15,
+      "valid_first_try": 15,
+      "retries": 0,
+      "never_valid": 0,
+      "rate_limit_waits": 0,
+      "problems": []
+    },
+    {
+      "provider": "openrouter",
+      "model": "google/gemini-3.8-flash",
+      "seats": [
+        "judge_a_kant"
+      ],
+      "outputs": 5,
+      "valid_first_try": 5,
+      "retries": 0,
+      "never_valid": 0,
+      "rate_limit_waits": 0,
+      "problems": []
+    },
+    {
+      "provider": "openrouter",
+      "model": "minimax/minimax-m4",
+      "seats": [
+        "judge_c_arendt"
+      ],
+      "outputs": 5,
+      "valid_first_try": 5,
+      "retries": 0,
+      "never_valid": 0,
+      "rate_limit_waits": 0,
+      "problems": []
+    },
+    {
+      "provider": "openrouter",
+      "model": "openai/gpt-6.1-terra",
+      "seats": [
+        "judge_b_mill"
+      ],
+      "outputs": 5,
+      "valid_first_try": 5,
+      "retries": 0,
+      "never_valid": 0,
+      "rate_limit_waits": 0,
+      "problems": []
+    }
+  ],
+  "usage": [
+    {
+      "experiment": "stability",
+      "version": "v1",
+      "calls": 15,
+      "validation_retries": 0,
+      "rate_limit_retries": 0,
+      "input_tokens": 71720,
+      "output_tokens": 9093,
+      "thinking_tokens": 31354,
+      "total_tokens": 112167,
+      "latency_s": 374.47,
+      "cost_usd": null,
+      "mean_latency_s": 25.0
+    },
+    {
+      "experiment": "stability",
+      "version": "v2",
+      "calls": 15,
+      "validation_retries": 0,
+      "rate_limit_retries": 0,
+      "input_tokens": 86301,
+      "output_tokens": 12454,
+      "thinking_tokens": 29152,
+      "total_tokens": 127907,
+      "latency_s": 432.29,
+      "cost_usd": 0.213399,
+      "mean_latency_s": 28.8
+    }
+  ],
+  "unfinished": []
+}

@@ -26,6 +26,11 @@ def hermetic_env(monkeypatch, request):
     if "live" in request.keywords:
         return
     monkeypatch.setenv("TRIBUNAL_NO_DOTENV", "1")
+    from tribunal import budget
+
+    # the fake API's costs must never meet the real budget or depend on the repo's saved runs
+    roomy = budget.BudgetGuard(1e6, dirs=())
+    monkeypatch.setattr(budget, "default_guard", lambda: roomy)
     for name in ENV_VARS:
         monkeypatch.delenv(name, raising=False)
 

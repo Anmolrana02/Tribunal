@@ -176,6 +176,15 @@ def seat_of(settings: dict[str, Any], slug: str) -> dict[str, Any]:
     return {"provider": settings["provider"], "model": settings["model"], "reasoning": reasoning}
 
 
+def budget_limit(cfg: dict[str, Any] | None = None) -> float:
+    """``budget.openrouter_usd``: the most this project may spend on OpenRouter, in US dollars."""
+    cfg = cfg if cfg is not None else load_config()
+    value = (cfg.get("budget") or {}).get("openrouter_usd")
+    if not isinstance(value, (int, float)) or isinstance(value, bool) or value <= 0:
+        raise ConfigError(f"budget.openrouter_usd must be a positive number of dollars, not {value!r}")
+    return float(value)
+
+
 APP_KEYS = ("daily_trial_cap", "max_concurrent_trials", "max_wrong_codes")
 
 

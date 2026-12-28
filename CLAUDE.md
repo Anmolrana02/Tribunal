@@ -111,6 +111,9 @@ model. After that, fail loudly and save the failure to the run record.
   setting, `versions.reasoning: medium`, for both versions (sent as `thinking_level` to
   Gemini, `reasoning.effort` to OpenRouter). It is a setting name and may not mean
   identical thinking across models. See the SPEC.md changelog.
+- OpenRouter spending is capped by `budget.openrouter_usd`, checked before every call
+  (`src/tribunal/budget.py`). Never bypass the guard. Anything that calls OpenRouter saves
+  its CallRecords under `runs/` or `eval/`, or the spend is not counted.
 - Structured output (JSON Schema) for every agent call, in each provider's own format
 - pytest for tests; LLM calls are mocked in unit tests
 - Streamlit for the web app, deployed on Streamlit Community Cloud
@@ -182,6 +185,7 @@ uv sync                                  # install
 uv run pytest                            # tests
 uv run python -m tribunal.cli run        # one full trial, saved to runs/ (v1)
 uv run python -m tribunal.cli run --version v2   # the same with 7 different models
+uv run python -m tribunal.cli spend      # cost per model, and what is left of the budget
 uv run python -m tribunal.cli eval       # evaluation experiments
 uv run streamlit run app.py              # web app
 ```

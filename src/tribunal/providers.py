@@ -7,14 +7,17 @@ same fields whatever the provider, and (4) replay a model turn in a retry.
 from __future__ import annotations
 
 import copy
+import json
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any, Callable, Literal
 
+from tribunal.budget import estimate_usd
 from tribunal.config import load_env
 
 Outcome = Literal[
-    "ok", "invalid", "refusal", "max_tokens", "schema_enforcement_failed", "other_stop", "api_error"
+    "ok", "invalid", "refusal", "max_tokens", "schema_enforcement_failed", "other_stop", "api_error",
+    "budget_refused",  # the budget guard stopped the call: nothing was sent
 ]
 
 
@@ -108,6 +111,15 @@ class Provider(ABC):
         None means no: a bad request or a bad key will fail the same way again. The SDKs'
         own retries are switched off, so every wait is ours and is recorded.
         """
+
+    # -- cost (only a provider that is paid from the budget overrides these) --
+    def estimate_cost(self, request: dict[str, Any]) -> float | None:
+        """The most this request could cost, in US dollars. None: not paid from the budget."""
+        return None
+
+    def cost_of_error(self, exc: Exception) -> float | None:
+        """What a failed call cost. None: not known (it may have been charged)."""
+        return None
 
 
 # --- Anthropic ----------------------------------------------------------------------------
@@ -507,6 +519,22 @@ class OpenRouterProvider(Provider):
                 "max_price": {"prompt": s["price_in"], "completion": s["price_out"]},
             },
         }
+
+    def estimate_cost(self, request: dict[str, Any]) -> float:
+        size = len(json.dumps(request, ensure_ascii=False).encode("utf-8"))
+        return estimate_usd(size, request["max_tokens"], self.settings["price_in"], self.settings["price_out"])
+
+    def cost_of_error(self, exc: Exception) -> float | None:
+        import httpx
+
+        if isinstance(exc, (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)):
+            return 0.0  # the request never left
+        if isinstance(exc, OpenRouterError):
+            if exc.cost_usd is not None:
+                return exc.cost_usd
+            # Turned away before a model ran. After a timeout or a broken answer it may have run.
+            return None if exc.status in (408, 502, 504, 524) else 0.0
+        return None
 
     def interpret(self, response: dict[str, Any]) -> Reply:
         choices = response.get("choices") or []

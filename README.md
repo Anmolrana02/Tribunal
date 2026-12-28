@@ -50,6 +50,7 @@ also works for the key. The command line does the same job without the page:
 ```
 uv run python -m tribunal.cli run --seed 20261223     # one full trial, saved to runs/
 uv run python -m tribunal.cli run --version v2        # the same trial with 7 different models
+uv run python -m tribunal.cli spend                   # what the saved calls cost, per model
 uv run python -m tribunal.cli list                    # saved runs
 uv run python -m tribunal.cli show RUN_ID             # each advocate, then each judge on its own
 ```

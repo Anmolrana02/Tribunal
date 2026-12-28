@@ -3,6 +3,7 @@
     uv run python -m tribunal.cli run [--version v1|v2] [--seed N] [--resume RUN_ID]
     uv run python -m tribunal.cli list
     uv run python -m tribunal.cli show RUN_ID
+    uv run python -m tribunal.cli spend
 
 ``show`` prints each advocate's position, then each judge on its own: verdict, main
 principle, doubt. It prints nothing that counts or sums up the rulings (CLAUDE.md rule 3, FR10).
@@ -149,6 +150,23 @@ def cmd_show(args: argparse.Namespace, runs_dir: Path = RUNS_DIR) -> int:
     return 0
 
 
+def cmd_spend(args: argparse.Namespace, dirs=None) -> int:
+    """What every saved call cost, per model, and what is left of the OpenRouter budget."""
+    from tribunal.budget import METERED, SPEND_DIRS, spend_by_model
+    from tribunal.config import budget_limit
+
+    rows = spend_by_model(dirs or SPEND_DIRS)
+    print(f"{'provider / model':<46}{'calls':>6}{'tokens in':>11}{'tokens out':>12}{'cost':>14}")
+    for r in rows:
+        cost = "not reported" if r["cost_usd"] is None else f"${r['cost_usd']:.4f}"
+        note = f"  ({r['estimated_calls']} estimated)" if r["estimated_calls"] else ""
+        print(f"{r['provider'] + ' / ' + r['model']:<46}{r['calls']:>6}{r['tokens_in']:>11}{r['tokens_out']:>12}{cost:>14}{note}")
+    spent, limit = sum(r["cost_usd"] or 0.0 for r in rows if r["provider"] == METERED), budget_limit()
+    print(f"\nOpenRouter: ${spent:.4f} spent of ${limit:.2f}, ${limit - spent:.4f} left")
+    print("Tokens out include thinking. Gemini does not report a cost per call.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="tribunal", description="The Tribunal: Case TRB-JS-001")
     sub = p.add_subparsers(dest="command", required=True)
@@ -162,6 +180,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("show", help="print a saved run: each advocate, then each judge on its own")
     s.add_argument("run_id")
     s.set_defaults(func=cmd_show)
+    sub.add_parser("spend", help="what the saved calls cost, per model").set_defaults(func=cmd_spend)
     return p
 
 

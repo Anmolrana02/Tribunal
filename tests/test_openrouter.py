@@ -77,10 +77,12 @@ def test_tokens_cost_and_host_are_recorded():
     assert usage([rec, rec])["cost_usd"] == 0.0246
 
 
-def test_a_missing_cost_is_none_not_zero():
-    c, _ = client([make_openrouter_body(VALID, cost=None)])
+def test_a_missing_cost_counts_as_the_full_estimate_and_says_so():
+    c, fake = client([make_openrouter_body(VALID, cost=None), make_openrouter_body(VALID, cost=0.0)])
     rec = call(c)
-    assert rec.cost_usd is None and usage([rec])["cost_usd"] is None
+    assert rec.cost_source == "estimated" and rec.cost_usd == round(c.provider.estimate_cost(fake.requests[0]), 8) > 0.05
+    rec = call(c)
+    assert rec.cost_source == "reported" and rec.cost_usd == 0.0
 
 
 @pytest.mark.parametrize("finish,outcome", [

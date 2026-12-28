@@ -106,15 +106,22 @@ fact ID that does not exist fails validation.
 
 ## 8. Evaluation
 
-| Experiment | Method | Metric |
-|---|---|---|
-| Stability | Same 4 arguments, each judge × N runs (N = 5–10) | % of runs with the majority verdict, per judge |
-| Order bias | Defense first vs prosecution first | Change in verdict rate |
-| Doubt test | Change the assumption each judge names as its doubt, then rerun | Does the verdict flip as predicted? |
-| Advocate impact | Judges with arguments vs charge sheet only | Change in verdict rate |
-| Format compliance | All runs | % valid on first try, average retries |
+The system is tested as it is, with the prompts, rosters and settings of a trial (`src/tribunal/eval.py`, `cli eval`).
+Fixed inputs: v1 arguments from demo run `2ca5d153`, v2 arguments from demo run `f8a00ffd`. Every count belongs to
+one judge seat, one version and one condition.
 
-All results are written to `eval/results/`, with a short write-up in the README.
+| # | Experiment | Method | Runs per judge seat | Metric |
+|---|---|---|---|---|
+| 1 | Stability | Own version's arguments, a different seed each run | v1 5, v2 5 | Modal verdict and its count |
+| 2 | Argument swap | The other version's arguments; with 1, a 2x2 per seat (judge model x arguments) | v1 3, v2 3 | Verdict counts per cell |
+| 3 | Order bias | Both defense arguments first vs both prosecution first | v1 3 + 3, v2 2 + 2 | Verdict counts per order |
+| 4 | No arguments | Charge sheet only | v1 3, v2 2 | Verdict counts next to experiment 1 |
+| 5 | Doubt test | The doubt the judge named in its demo run is made false, in a labelled hypothetical only that judge gets | v1 3, v2 2 | Runs with the predicted verdict |
+| 6 | Advocate variation | Two more full v2 trials (seeds 20261229, 20261230) | | Attempts, closing length, facts cited, per advocate |
+| 7 | Format compliance | Every evaluation call | | First-try valid, retries, failures, per model |
+
+Tokens, OpenRouter cost and latency are recorded per experiment. Records are in `eval/runs/`, results in
+`eval/results/results.json` and `eval/results/summary.md`, linked from the README.
 
 ## 9. Deliverables
 
@@ -144,6 +151,7 @@ repo with the first build commits (project setup and assets split out).
 | 8 | Thu 24, by 20:00 | Polish, README, final deploy | Fresh clone runs from the README |
 | 9 | Mon 28 | Two versions: roster, OpenRouter, budget guard, v2 candidates | v1 and v2 differ only in models (tested); the user picks the v2 roster |
 | 10 | Mon 28 | First live runs of v1 and v2, both versions in the web app | A demo run of each version is saved; the app starts and shows both |
+| 11 | Mon 28 | Evaluation of both versions | `eval/results/summary.md` is linked from the README |
 
 ## 11. Known risks and decisions
 
@@ -156,6 +164,12 @@ repo with the first build commits (project setup and assets split out).
 
 ## Changelog
 
+- **2026-12-28 (Session 11): section 8 redesigned for two versions.** Each judge seat is measured separately in v1 and in v2, and
+  verdicts are never added up across seats or versions. New: the argument swap, which separates the effect of the judge's model from
+  the effect of the arguments, and two extra v2 trials. The metric is now the **modal verdict** of one judge's repeated runs, with
+  counts instead of percentages because the samples are small (2 to 5 runs per condition). The doubt test adds a labelled hypothetical to one judge's
+  prompt; `assets/` is not changed. The v1 and v2 variants of a seat differ, so that test is within-version only. Evaluation
+  records replace thought signatures and encrypted reasoning by their SHA-256 hash.
 - **2026-12-28 (Session 10): the budget guard asks OpenRouter.** Before a call it uses the key's
   usage and remaining credit from `GET /api/v1/key` as the source of truth, with reservations for
   calls in flight. If the endpoint cannot be reached it adds up our saved calls, as before.

@@ -137,7 +137,8 @@ assets/
   formats/{advocate_output,judge_output}.md
 src/tribunal/
   config.py  assets.py  schemas.py  validators.py  llm.py  providers.py
-  prompts.py  agents.py  graph.py  storage.py  cli.py
+  budget.py  prompts.py  agents.py  graph.py  storage.py  cli.py  app_secrets.py  ui/
+app_pages/               Streamlit pages
 app.py                   Streamlit entry point
 runs/                    saved trial records (JSON); demo runs are committed
 eval/                    experiment scripts and results

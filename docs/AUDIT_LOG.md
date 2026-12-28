@@ -671,3 +671,87 @@ on the lazy client (Session 5).
 Deploy (user): follow the README "Deploy" section, then run one real trial from the **Run a
 trial** page and put the app URL in the README. Then Session 7: the evaluation (stability, order
 bias, advocate impact), including a measured comparison of the judges' thinking level.
+
+---
+
+## Session 9: two versions, OpenRouter, budget guard, v2 candidates
+
+- **Date and time:** 2026-12-28, first commit 12:43, this entry 13:02
+- **Goal:** the professor's new requirement: v1 (one LLM plays all 7 roles) and v2 (7 different LLMs),
+  same repository and same deployed app, deadline Tue 29 Dec 2026, 23:55.
+- **Plan:** `docs/plans/session-9.md` (approved before any code was written).
+
+### Status: done, except the v2 roster, which waits for the user's choice
+
+`versions.v2.agents` is empty, so `run --version v2` stops with "v2 is not configured yet".
+**Sessions 7 (evaluation) and 8 (polish) have no entry here and no `eval/results/`: they were not done.**
+
+### Task 1: the updated asset pack
+
+- SHA-256 old: `ff1af5391fb35dd5c4d53f330e1485a8aa0fc34d9c0fbc2f9863e8835c5c6ab4`
+- SHA-256 new: `d3e4d486cb9e06a751cda38d5153975ec6bbb15522809c1d8783901e3bb3d916`
+- Compared the extracted text of both files (every paragraph and table row, in order): 192 and 193
+  blocks, one added, none changed or removed. The added one is "Two versions" in "How to use this pack".
+- Copied over `docs/asset_pack.docx`; `assets/` did not change; the wording tests pass. The paragraph is
+  quoted word for word in SPEC.md and CLAUDE.md, and a test checks that it is in no prompt.
+
+### What was built
+
+- **Roster** (`config.py`, `config.yaml`): `versions.v1`, `versions.v2`, and one `versions.reasoning`. Every
+  graph node builds its client from its own entry. `run --version v1|v2`; a resume keeps its version and
+  refuses a changed roster. The run record has `version`, `roster`, and each agent's provider and model;
+  `list`, `show` and the Trials page show them.
+- **OpenRouter provider** (`providers.py`, over `httpx`): strict JSON schema with `require_parameters`,
+  `reasoning.effort`, `reasoning_details` replayed unchanged on retries, errors inside a 200 body, Retry-After.
+  One model per request, so no other model can answer; the serving host is recorded.
+- **Budget guard** (`budget.py`): limit $4.50, checked before every OpenRouter call and every resend.
+  `cli spend`.
+- **Candidate test** (`eval/select_models.py`), results in `eval/model_selection/`.
+
+### Decisions and why
+
+- **Both versions use `medium`** (user's decision), set once, so a version or role cannot have its own.
+  **"medium" is a setting name and may not mean identical thinking across models.** The candidate test shows
+  how much this matters: with the same prompt and setting, thinking tokens ran from 0 (reported by step-5 and
+  claude-haiku-5.5) to 4316 (gemini-3.8-flash). A difference between v1 and v2 can partly come from this.
+- **Old demo runs are not edited.** No `version` field means v1; they are labelled "earlier v1 run,
+  thinking high" and are not the v1 runs to compare with v2. New ones at medium: Session 10.
+- **No model, provider or thinking overrides from the environment or app secrets** (user's decision). A
+  `GEMINI_MODEL` left in `.env` or in the app's secrets is now ignored.
+- **The guard reserves money for calls in flight.** The four advocates run at once and an agent is saved
+  only when it is done, so adding up the files alone would let parallel calls pass the limit together. A cost
+  that is not known (timeout, 502, 504) counts as the full estimate and is marked "estimated".
+- **Failed agents stay in the record after a resume** (`superseded`). Before, a resume deleted their calls,
+  which would have hidden money already spent.
+- **`max_price` is sent with every request**, so a host dearer than the price in config is never used.
+- **`show` lists v2's models in the header, not next to the rulings:** a test caught that a model name such as
+  "sonnet-5-5" beside a verdict reads like a count.
+
+### The candidate test (10 calls, $0.1016)
+
+One call each with Tyrion's real prompt, no retry, 10,000 output tokens. 8 of 10 were valid on the first try.
+claude-haiku-5.5 and qwen3.8-max-0902 failed only on the closing's word limit (142 and 131 words, limit 120).
+Full table: `eval/model_selection/*/table.md`. This is one sample per model and only an advocate prompt; no
+candidate has been tested in a judge seat. The newest DeepSeek, GLM and Mistral models were left out because
+they do not offer `medium`.
+
+### Tests
+
+`uv run pytest`: **1037 passed, 2 skipped** (the live tests). The provider tests now run on three providers.
+New: `test_versions`, `test_openrouter`, `test_budget`, `test_select_models`, `test_two_versions_requirement`;
+`test_config` rewritten for the roster. The commits ran the hook's full suite on 8 to 10 parallel workers
+(`pytest-xdist`, installed in the local environment only, not a project dependency).
+
+### Known issues and limits
+
+- **No full v2 trial has been run yet,** and v1 at `medium` has not been run live either.
+- **The web app starts v1 trials only.** It shows v2 runs, but cannot start one yet.
+- **The guard sees this machine only.** Another machine or the hosted app does not know about spend here, and
+  calls made just before a hard kill are not in a file. The $4.50 credit limit on the key, which the user is
+  setting, is the outer limit.
+- The guard refuses while up to about $0.40 is still left, because it reserves the worst case.
+
+### Next step
+
+The user picks the v2 roster; write it into `config.yaml`. Session 10: v1 demo runs at medium, v2 demo runs, and
+starting v2 from the web app.

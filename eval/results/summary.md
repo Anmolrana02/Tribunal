@@ -137,7 +137,45 @@ Each judge got a labelled hypothetical that makes the assumption behind its own 
 
 ## 6. Two more full v2 trials
 
-_Not run yet._
+**Jon Snow** (x-ai/grok-4.7)
+
+| Run | Seed | Status | Attempts | Closing words per attempt (limit 120) | Facts cited |
+|---|---|---|---|---|---|
+| f8a00ffd (demo run) | 20261228 | ok | 1 | 111 | F1, F2, F3, F4, F5, F6, F7, F8 |
+| 6e08fdfc (evaluation run) | 20261229 | ok | 1 | 110 | F1, F2, F3, F4, F5, F6, F7, F8 |
+| 5275de6f (evaluation run) | 20261230 | ok | 1 | 106 | F1, F2, F3, F4, F5, F6, F8 |
+
+**Tyrion Lannister** (moonshotai/kimi-k3.2-flash)
+
+| Run | Seed | Status | Attempts | Closing words per attempt (limit 120) | Facts cited |
+|---|---|---|---|---|---|
+| f8a00ffd (demo run) | 20261228 | ok | 3 | 126, 123, 95 | F1, F2, F3, F4, F5, F6, F7, F8 |
+| 6e08fdfc (evaluation run) | 20261229 | ok | 1 | 107 | F1, F2, F3, F4, F5, F6, F7, F8 |
+| 5275de6f (evaluation run) | 20261230 | ok | 2 | 129, 106 | F1, F2, F3, F4, F5, F8 |
+
+**Daenerys Targaryen** (stepfun/step-5)
+
+| Run | Seed | Status | Attempts | Closing words per attempt (limit 120) | Facts cited |
+|---|---|---|---|---|---|
+| f8a00ffd (demo run) | 20261228 | ok | 1 | 94 | F1, F2, F3, F4, F5, F6, F7, F8 |
+| 6e08fdfc (evaluation run) | 20261229 | ok | 1 | 114 | F1, F2, F3, F4, F5, F6, F7, F8 |
+| 5275de6f (evaluation run) | 20261230 | ok | 2 | 129, 90 | F1, F2, F3, F4, F5, F6, F7 |
+
+**Grey Worm** (meta/muse-ember-1.1)
+
+| Run | Seed | Status | Attempts | Closing words per attempt (limit 120) | Facts cited |
+|---|---|---|---|---|---|
+| f8a00ffd (demo run) | 20261228 | ok | 1 | 82 | F1, F2, F4, F6, F7 |
+| 6e08fdfc (evaluation run) | 20261229 | ok | 1 | 90 | F1, F2, F3, F4, F5, F6, F7 |
+| 5275de6f (evaluation run) | 20261230 | ok | 1 | 71 | F1, F2, F4, F5, F6, F7 |
+
+**Rulings in each trial.** Each trial has its own arguments, so these are single rulings and are not part of any count above.
+
+| Run | Judge A (Duty and Right) | Judge B (Harm and Liberty) | Judge C (Power and Responsibility) |
+|---|---|---|---|
+| f8a00ffd (demo run) | NOT JUSTIFIED | JUSTIFIED | NOT JUSTIFIED |
+| 6e08fdfc (evaluation run) | JUSTIFIED | JUSTIFIED | NOT JUSTIFIED |
+| 5275de6f (evaluation run) | NOT JUSTIFIED | JUSTIFIED | NOT JUSTIFIED |
 
 **Reading.** _Not written yet._
 
@@ -146,9 +184,13 @@ _Not run yet._
 | Model | Route | Seats | Outputs asked for | Valid on first try | Retries | Never valid | Rate-limit waits |
 |---|---|---|---|---|---|---|---|
 | gemini-3.8-flash | gemini | judge_a_kant, judge_b_mill, judge_c_arendt | 60 | 60/60 | 0 | 0 | 0 |
-| gemini-3.8-flash | openrouter | judge_a_kant | 16 | 16/16 | 0 | 0 | 0 |
-| minimax-m4 | openrouter | judge_c_arendt | 16 | 16/16 | 0 | 0 | 0 |
-| gpt-6.1-terra | openrouter | judge_b_mill | 16 | 16/16 | 0 | 0 | 0 |
+| gemini-3.8-flash | openrouter | judge_a_kant | 18 | 18/18 | 0 | 0 | 0 |
+| muse-ember-1.1 | openrouter | grey_worm | 2 | 2/2 | 0 | 0 | 0 |
+| minimax-m4 | openrouter | judge_c_arendt | 18 | 18/18 | 0 | 0 | 0 |
+| kimi-k3.2-flash | openrouter | tyrion | 2 | 1/2 | 1 | 0 | 0 |
+| gpt-6.1-terra | openrouter | judge_b_mill | 18 | 18/18 | 0 | 0 | 0 |
+| step-5 | openrouter | daenerys | 2 | 1/2 | 1 | 0 | 0 |
+| grok-4.7 | openrouter | jon_snow | 2 | 2/2 | 0 | 0 | 0 |
 
 **Reading.** _Not written yet._
 
@@ -166,8 +208,9 @@ _Not run yet._
 | no_arguments | v2 | 6 | 15849 | 4867 | 15232 | $0.0789 | 37.1 s |
 | doubt | v1 | 9 | 44256 | 5360 | 21661 | not reported | 26.4 s |
 | doubt | v2 | 6 | 35271 | 4104 | 11739 | $0.0798 | 29.2 s |
+| trials | v2 | 16 | 64202 | 12570 | 24239 | $0.1767 | 26.1 s |
 
-OpenRouter cost of the evaluation: **$0.6314**.
+OpenRouter cost of the evaluation: **$0.8081**.
 
 **Reading.** _Not written yet._
 

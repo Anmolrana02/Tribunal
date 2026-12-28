@@ -1808,7 +1808,329 @@
       }
     }
   },
-  "trials": [],
+  "trials": [
+    {
+      "label": "demo run",
+      "run_id": "f8a00ffd",
+      "seed": 20261228,
+      "status": "ok",
+      "elapsed_s": 137.75,
+      "advocates": {
+        "daenerys": {
+          "model": "stepfun/step-5",
+          "status": "ok",
+          "attempts": 1,
+          "closing_words_per_attempt": [
+            94
+          ],
+          "facts_cited": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "F5",
+            "F6",
+            "F7",
+            "F8"
+          ],
+          "position": "The killing was not justified: however grave Daenerys’s crimes and announced intentions were, Jon made an unauthorized, untested decision to execute her while she posed no immediate threat, without trying restraint or public judgment.",
+          "error": null
+        },
+        "grey_worm": {
+          "model": "meta/muse-ember-1.1",
+          "status": "ok",
+          "attempts": 1,
+          "closing_words_per_attempt": [
+            82
+          ],
+          "facts_cited": [
+            "F1",
+            "F2",
+            "F4",
+            "F6",
+            "F7"
+          ],
+          "position": "The killing was not justified because Jon, bound by loyalty and holding a rival claim, killed his unattacking ruler alone without trial based on feared future harm rather than an imminent attack he was stopping.",
+          "error": null
+        },
+        "tyrion": {
+          "model": "moonshotai/kimi-k3.2-flash",
+          "status": "ok",
+          "attempts": 3,
+          "closing_words_per_attempt": [
+            126,
+            123,
+            95
+          ],
+          "facts_cited": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "F5",
+            "F6",
+            "F7",
+            "F8"
+          ],
+          "position": "Jon’s killing of Daenerys was justified because she had already resumed mass killing after surrender, announced further conquests, refused mercy, and alone possessed the power to carry out those threats without any remaining effective restraint.",
+          "error": null
+        },
+        "jon_snow": {
+          "model": "x-ai/grok-4.7",
+          "status": "ok",
+          "attempts": 1,
+          "closing_words_per_attempt": [
+            111
+          ],
+          "facts_cited": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "F5",
+            "F6",
+            "F7",
+            "F8"
+          ],
+          "position": "The killing was justified as a tragic last resort, because the danger was already real in the ruined city, she refused mercy while she still held the dragon and the armies, and I believed, as a prediction from those facts, that more people would die the same way if I did not stop her.",
+          "error": null
+        }
+      },
+      "judges": {
+        "judge_b_mill": {
+          "model": "openai/gpt-6.1-terra",
+          "status": "ok",
+          "attempts": 1,
+          "verdict": "JUSTIFIED"
+        },
+        "judge_a_kant": {
+          "model": "google/gemini-3.8-flash",
+          "status": "ok",
+          "attempts": 1,
+          "verdict": "NOT JUSTIFIED"
+        },
+        "judge_c_arendt": {
+          "model": "minimax/minimax-m4",
+          "status": "ok",
+          "attempts": 1,
+          "verdict": "NOT JUSTIFIED"
+        }
+      }
+    },
+    {
+      "label": "evaluation run",
+      "run_id": "6e08fdfc",
+      "seed": 20261229,
+      "status": "ok",
+      "elapsed_s": 121.03,
+      "advocates": {
+        "grey_worm": {
+          "model": "meta/muse-ember-1.1",
+          "status": "ok",
+          "attempts": 1,
+          "closing_words_per_attempt": [
+            90
+          ],
+          "facts_cited": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "F5",
+            "F6",
+            "F7"
+          ],
+          "position": "The killing was not justified because Jon, bound by sworn loyalty, killed a ruler who was not attacking him based on fear and a guess about the future without trial or proof of necessity.",
+          "error": null
+        },
+        "tyrion": {
+          "model": "moonshotai/kimi-k3.2-flash",
+          "status": "ok",
+          "attempts": 1,
+          "closing_words_per_attempt": [
+            107
+          ],
+          "facts_cited": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "F5",
+            "F6",
+            "F7",
+            "F8"
+          ],
+          "position": "Jon’s killing was justified because Daenerys had proved she would murder beyond military necessity, announced further conquest, retained unmatched power to carry it out, and refused Jon’s direct appeal for mercy, leaving him no realistic peaceful way to protect others.",
+          "error": null
+        },
+        "daenerys": {
+          "model": "stepfun/step-5",
+          "status": "ok",
+          "attempts": 1,
+          "closing_words_per_attempt": [
+            114
+          ],
+          "facts_cited": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "F5",
+            "F6",
+            "F7",
+            "F8"
+          ],
+          "position": "The killing was not justified: Jon privately executed a ruler who was not attacking him, without trial, warning, or any decision to restrain her first, on uncertain predictions rather than an established necessity.",
+          "error": null
+        },
+        "jon_snow": {
+          "model": "x-ai/grok-4.7",
+          "status": "ok",
+          "attempts": 1,
+          "closing_words_per_attempt": [
+            110
+          ],
+          "facts_cited": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "F5",
+            "F6",
+            "F7",
+            "F8"
+          ],
+          "position": "The killing was justified only as a tragic last resort, because I had seen a serious danger to people and could not stop it any other way in that moment.",
+          "error": null
+        }
+      },
+      "judges": {
+        "judge_b_mill": {
+          "model": "openai/gpt-6.1-terra",
+          "status": "ok",
+          "attempts": 1,
+          "verdict": "JUSTIFIED"
+        },
+        "judge_a_kant": {
+          "model": "google/gemini-3.8-flash",
+          "status": "ok",
+          "attempts": 1,
+          "verdict": "JUSTIFIED"
+        },
+        "judge_c_arendt": {
+          "model": "minimax/minimax-m4",
+          "status": "ok",
+          "attempts": 1,
+          "verdict": "NOT JUSTIFIED"
+        }
+      }
+    },
+    {
+      "label": "evaluation run",
+      "run_id": "5275de6f",
+      "seed": 20261230,
+      "status": "ok",
+      "elapsed_s": 159.56,
+      "advocates": {
+        "grey_worm": {
+          "model": "meta/muse-ember-1.1",
+          "status": "ok",
+          "attempts": 1,
+          "closing_words_per_attempt": [
+            71
+          ],
+          "facts_cited": [
+            "F1",
+            "F2",
+            "F4",
+            "F5",
+            "F6",
+            "F7"
+          ],
+          "position": "Jon's killing of Daenerys was not justified because he acted alone and in secret, without an immediate attack, trial, or shared authority, on the basis of fear and a prediction about future harm.",
+          "error": null
+        },
+        "tyrion": {
+          "model": "moonshotai/kimi-k3.2-flash",
+          "status": "ok",
+          "attempts": 2,
+          "closing_words_per_attempt": [
+            129,
+            106
+          ],
+          "facts_cited": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "F5",
+            "F8"
+          ],
+          "position": "Jon’s killing of Daenerys was justified because, after a conquered city’s destruction and her announced intention to repeat it elsewhere, it was the only immediate way to stop mass harm that he had reasonable grounds to expect.",
+          "error": null
+        },
+        "daenerys": {
+          "model": "stepfun/step-5",
+          "status": "ok",
+          "attempts": 2,
+          "closing_words_per_attempt": [
+            129,
+            90
+          ],
+          "facts_cited": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "F5",
+            "F6",
+            "F7"
+          ],
+          "position": "Jon Snow’s killing of Daenerys was not justified: however terrible her destruction of King’s Landing and however real the danger she posed, he killed her without warning, trial, public authority, or any attempt to stop her by lesser means.",
+          "error": null
+        },
+        "jon_snow": {
+          "model": "x-ai/grok-4.7",
+          "status": "ok",
+          "attempts": 1,
+          "closing_words_per_attempt": [
+            106
+          ],
+          "facts_cited": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "F5",
+            "F6",
+            "F8"
+          ],
+          "position": "The killing was justified only as a tragic last resort, because I had seen a real danger to the living and could not stop it any other way in that moment.",
+          "error": null
+        }
+      },
+      "judges": {
+        "judge_b_mill": {
+          "model": "openai/gpt-6.1-terra",
+          "status": "ok",
+          "attempts": 1,
+          "verdict": "JUSTIFIED"
+        },
+        "judge_c_arendt": {
+          "model": "minimax/minimax-m4",
+          "status": "ok",
+          "attempts": 1,
+          "verdict": "NOT JUSTIFIED"
+        },
+        "judge_a_kant": {
+          "model": "google/gemini-3.8-flash",
+          "status": "ok",
+          "attempts": 1,
+          "verdict": "NOT JUSTIFIED"
+        }
+      }
+    }
+  ],
   "format_compliance": [
     {
       "provider": "gemini",
@@ -1831,8 +2153,21 @@
       "seats": [
         "judge_a_kant"
       ],
-      "outputs": 16,
-      "valid_first_try": 16,
+      "outputs": 18,
+      "valid_first_try": 18,
+      "retries": 0,
+      "never_valid": 0,
+      "rate_limit_waits": 0,
+      "problems": []
+    },
+    {
+      "provider": "openrouter",
+      "model": "meta/muse-ember-1.1",
+      "seats": [
+        "grey_worm"
+      ],
+      "outputs": 2,
+      "valid_first_try": 2,
       "retries": 0,
       "never_valid": 0,
       "rate_limit_waits": 0,
@@ -1844,8 +2179,8 @@
       "seats": [
         "judge_c_arendt"
       ],
-      "outputs": 16,
-      "valid_first_try": 16,
+      "outputs": 18,
+      "valid_first_try": 18,
       "retries": 0,
       "never_valid": 0,
       "rate_limit_waits": 0,
@@ -1853,12 +2188,67 @@
     },
     {
       "provider": "openrouter",
+      "model": "moonshotai/kimi-k3.2-flash",
+      "seats": [
+        "tyrion"
+      ],
+      "outputs": 2,
+      "valid_first_try": 1,
+      "retries": 1,
+      "never_valid": 0,
+      "rate_limit_waits": 0,
+      "problems": [
+        {
+          "experiment": "trials",
+          "agent": "tyrion",
+          "attempt": 1,
+          "outcome": "invalid",
+          "problem": "Your output was invalid. Fix these problems and answer again:\n- closing: has 129 words; the limit is 120"
+        }
+      ]
+    },
+    {
+      "provider": "openrouter",
       "model": "openai/gpt-6.1-terra",
       "seats": [
         "judge_b_mill"
       ],
-      "outputs": 16,
-      "valid_first_try": 16,
+      "outputs": 18,
+      "valid_first_try": 18,
+      "retries": 0,
+      "never_valid": 0,
+      "rate_limit_waits": 0,
+      "problems": []
+    },
+    {
+      "provider": "openrouter",
+      "model": "stepfun/step-5",
+      "seats": [
+        "daenerys"
+      ],
+      "outputs": 2,
+      "valid_first_try": 1,
+      "retries": 1,
+      "never_valid": 0,
+      "rate_limit_waits": 0,
+      "problems": [
+        {
+          "experiment": "trials",
+          "agent": "daenerys",
+          "attempt": 1,
+          "outcome": "invalid",
+          "problem": "Your output was invalid. Fix these problems and answer again:\n- closing: has 129 words; the limit is 120"
+        }
+      ]
+    },
+    {
+      "provider": "openrouter",
+      "model": "x-ai/grok-4.7",
+      "seats": [
+        "jon_snow"
+      ],
+      "outputs": 2,
+      "valid_first_try": 2,
       "retries": 0,
       "never_valid": 0,
       "rate_limit_waits": 0,
@@ -2005,6 +2395,20 @@
       "latency_s": 175.03,
       "cost_usd": 0.079821,
       "mean_latency_s": 29.2
+    },
+    {
+      "experiment": "trials",
+      "version": "v2",
+      "calls": 16,
+      "validation_retries": 2,
+      "rate_limit_retries": 0,
+      "input_tokens": 64202,
+      "output_tokens": 12570,
+      "thinking_tokens": 24239,
+      "total_tokens": 101011,
+      "latency_s": 418.13,
+      "cost_usd": 0.17673,
+      "mean_latency_s": 26.1
     }
   ],
   "unfinished": []

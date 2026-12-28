@@ -1,6 +1,6 @@
 # SPEC.md — The Tribunal (Case TRB-JS-001)
 
-Version 1.0 · 22 Dec 2026 · Author: Anmol Rana
+Version 1.1 · 28 Dec 2026 (1.0: 22 Dec 2026) · Author: Anmol Rana
 
 ## 1. Goal
 
@@ -10,7 +10,23 @@ Four advocates argue the case. Three judges, each applying principles drawn from
 one philosopher's books, rule independently. The system shows separate,
 reasoned judgments. It never merges them into one answer.
 
-Source of truth: `docs/asset_pack.docx` (Jon Snow Case Asset Pack, v1.0).
+Source of truth: `docs/asset_pack.docx` (Jon Snow Case Asset Pack).
+
+### Two versions (added 28 Dec 2026)
+
+The professor's updated asset pack, "How to use this pack", says:
+
+> **Two versions** Build the Tribunal in 2 versions. In version 1, the same LLM plays all 7 participants: the 4 advocates and the 3 judges. In version 2, each of the 7 participants is played by a different LLM, so you use 7 LLMs. Everything else is the same in both versions: the charge sheet, the profiles, the sequence and the output formats.
+
+| | Version 1 (`v1`) | Version 2 (`v2`) |
+|---|---|---|
+| Models | one LLM plays all 7 participants | 7 different LLMs, one per participant |
+| Charge sheet, profiles, sequence, output formats | the same | the same |
+| Reasoning setting | the same (`medium`) | the same (`medium`) |
+
+Both versions live in this repository and in the same deployed app. The paragraph above is an
+instruction to the builders: it is never put into an agent prompt.
+Deadline for both versions: **Tue 29 Dec 2026, 23:55**.
 
 ## 2. Scope
 
@@ -76,6 +92,8 @@ fact ID that does not exist fails validation.
 | FR8 | One CLI command runs a full trial, and a failed trial can be resumed from saved state |
 | FR9 | The web app shows saved trials and can start a new trial |
 | FR10 | No code path computes or displays a majority or combined verdict |
+| FR11 | A trial runs as v1 (one model for all 7 roles) or v2 (7 different models). Both get identical prompts and the same reasoning setting, and the run record stores the version and every agent's provider and model |
+| FR12 | OpenRouter spending is limited by a budget checked before every call, and every call's cost is recorded |
 
 ## 7. Non-functional requirements
 
@@ -103,6 +121,8 @@ All results are written to `eval/results/`, with a short write-up in the README.
 **Checkpoint (Tue 22 Dec, 12:00):** this SPEC.md, CLAUDE.md, and a public GitHub
 repo with the first build commits (project setup and assets split out).
 
+**Two versions (Tue 29 Dec, 23:55):** v1 and v2 in the same repository and the same deployed app.
+
 **Final (Thu 24 Dec, 23:59):**
 - Public GitHub repo with an audit trail: commit history, `docs/AUDIT_LOG.md`,
   session transcripts in `docs/sessions/`, saved trial records in `runs/`
@@ -122,6 +142,7 @@ repo with the first build commits (project setup and assets split out).
 | 6 | Wed 23 | Streamlit app plus first deploy | Live URL works |
 | 7 | Thu 24 | Evaluation | Results table is in the README |
 | 8 | Thu 24, by 20:00 | Polish, README, final deploy | Fresh clone runs from the README |
+| 9 | Mon 28 | Two versions: roster, OpenRouter, budget guard, v2 candidates | v1 and v2 differ only in models (tested); the user picks the v2 roster |
 
 ## 11. Known risks and decisions
 
@@ -133,6 +154,12 @@ repo with the first build commits (project setup and assets split out).
 - **API cost on a public app:** access code, rate limit and cached demo trials.
 
 ## Changelog
+
+- **2026-12-28 (Session 9): two versions required.** The professor published an updated asset
+  pack (SHA-256 `d3e4d486cb9e06a751cda38d5153975ec6bbb15522809c1d8783901e3bb3d916`, replacing
+  `ff1af5391fb35dd5c4d53f330e1485a8aa0fc34d9c0fbc2f9863e8835c5c6ab4`). The only change is the "Two
+  versions" paragraph quoted in section 1; the charge sheet, profiles and formats are unchanged.
+  New: section 1 "Two versions", FR11, FR12. Deadline Tue 29 Dec 2026, 23:55.
 
 - **2026-12-23 (Session 3): temperature removed from config.** The Claude API
   returns HTTP 400 for any request that sends `temperature`, `top_p` or `top_k`

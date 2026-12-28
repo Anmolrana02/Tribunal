@@ -18,6 +18,13 @@ killing Daenerys Targaryen (Game of Thrones, S8E6)?
 - Output: 4 arguments and 3 separate rulings, shown side by side, with a full
   audit record of every run.
 
+**Two versions are required** (same repo, same deployed app). The professor's asset pack says:
+
+> **Two versions** Build the Tribunal in 2 versions. In version 1, the same LLM plays all 7 participants: the 4 advocates and the 3 judges. In version 2, each of the 7 participants is played by a different LLM, so you use 7 LLMs. Everything else is the same in both versions: the charge sheet, the profiles, the sequence and the output formats.
+
+- `v1`: one model for all 7 roles. `v2`: 7 different models. Same prompts, same reasoning setting.
+- This paragraph is an instruction to us. Never put it into an agent prompt.
+
 Pipeline for one trial (7 LLM calls, plus retries):
 
 ```
@@ -180,4 +187,5 @@ uv run streamlit run app.py              # web app
 ## Deadlines
 
 - Checkpoint: Tue 22 Dec 2026, 12:00. SPEC.md, CLAUDE.md, repo with first build turns.
+- **Two versions (v1 and v2): Tue 29 Dec 2026, 23:55.**
 - Final: Thu 24 Dec 2026, 23:59. Public GitHub repo with audit trail, and deployed web app.

@@ -12,7 +12,7 @@ from tribunal.storage import RunStore
 
 
 def factory_for(kit, router):
-    return lambda: LLMClient({**kit.settings, **RATE, "role_depth": {"advocates": "high", "judges": "high"}},
+    return lambda slug: LLMClient({**kit.settings, **RATE, "role_depth": {"advocates": "high", "judges": "high"}},
                              create=router, sleep=lambda s: None)
 
 
@@ -59,14 +59,17 @@ def test_resume_through_the_cli(kit, tmp_path, capsys):
 
 
 def test_run_without_a_key_stops_before_any_call(kit, tmp_path, monkeypatch, capsys):
-    if kit.name == "openrouter":
-        pytest.skip("OpenRouter is chosen by the roster, not by llm.provider")
-    monkeypatch.setenv("TRIBUNAL_PROVIDER", kit.name)
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    from tribunal import config
+
+    one = {**config.load_config(), "versions": {"reasoning": "high", "v1": {
+        "provider": kit.name, "model": "m", "usd_per_1m": [1, 1]}}}
+    monkeypatch.setattr(config, "load_config", lambda path=None: one)
+    for name in ("GEMINI_API_KEY", "ANTHROPIC_API_KEY", "OPENROUTER_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
     args = cli.build_parser().parse_args(["run", "--seed", "1"])
     assert cli.cmd_run(args, tmp_path) == 2
-    assert "No call was made" in capsys.readouterr().err and not list(tmp_path.glob("*.json"))
+    err = capsys.readouterr().err
+    assert f"{kit.name.upper()}_API_KEY is not set" in err and "No call was made" in err and not list(tmp_path.glob("*.json"))
 
 
 def test_list_shows_runs_with_status_and_date(kit, tmp_path, capsys):

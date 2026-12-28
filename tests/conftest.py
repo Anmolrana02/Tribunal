@@ -5,10 +5,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-ENV_VARS = (
-    "GEMINI_MODEL", "ANTHROPIC_MODEL", "TRIBUNAL_MODEL", "TRIBUNAL_PROVIDER",
-    "TRIBUNAL_EFFORT", "TRIBUNAL_THINKING_LEVEL",
-)
+ENV_VARS = ("GEMINI_API_KEY", "ANTHROPIC_API_KEY", "OPENROUTER_API_KEY")
 
 
 @pytest.fixture(params=["anthropic", "gemini", "openrouter"])

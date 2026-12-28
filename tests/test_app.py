@@ -47,7 +47,7 @@ def test_the_trials_page_renders_a_demo_run_with_all_4_advocates_and_3_judges(tm
 def test_the_run_info_shows_date_model_seed_thinking_levels_status_and_time(tmp_path):
     make_run(tmp_path, seed=777)
     text = all_text(app(tmp_path).run())
-    for label in ("**Date**", "**Model**", "**Seed**", "**Thinking level**", "**Status**", "**Total time**"):
+    for label in ("**Date**", "**Model**", "**Seed**", "**Thinking level**", "**Status**", "**Total time**", "**Version**"):
         assert label in text
     assert "advocates: high" in text and "judges: low" in text and "**Status**  \nok" in text
     assert "777" in text and ("**Total time**  \n0 s" in text or " s" in text)

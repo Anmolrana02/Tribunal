@@ -61,7 +61,7 @@ def test_the_saved_file_never_contains_an_api_key(kit, tmp_path, monkeypatch):
     assert marker not in text
 
 
-@pytest.mark.parametrize("provider,key_env", [("gemini", "GEMINI_API_KEY"), ("anthropic", "ANTHROPIC_API_KEY")])
+@pytest.mark.parametrize("provider,key_env", [("gemini", "GEMINI_API_KEY"), ("anthropic", "GEMINI_API_KEY")])  # TRIBUNAL_PROVIDER no longer switches
 def test_without_a_key_it_stops_before_any_call(provider, key_env):
     env = {k: v for k, v in os.environ.items() if k not in ("GEMINI_API_KEY", "ANTHROPIC_API_KEY")}
     env.update(TRIBUNAL_NO_DOTENV="1", TRIBUNAL_PROVIDER=provider)

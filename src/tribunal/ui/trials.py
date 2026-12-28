@@ -11,7 +11,7 @@ from typing import Any
 import streamlit as st
 
 from tribunal.assets import ADVOCATE_SLUGS, JUDGE_SLUGS
-from tribunal.storage import RunStorageError, RunStore, list_runs
+from tribunal.storage import RunStorageError, RunStore, list_runs, model_text, run_roster, version_label
 from tribunal.ui import common
 
 SELECTED = "selected_run"  # session_state key: the run id shown on this page
@@ -29,7 +29,8 @@ def ordered_runs(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def run_label(row: dict[str, Any]) -> str:
     kind = "Demo" if is_demo(row) else "Hosted app"
-    return f"{kind} · {common.friendly_time(row.get('created'))} · {row['run_id']} · {row['status']}"
+    return " · ".join([kind, row.get("label") or "unknown version", common.friendly_time(row.get("created")),
+                       row["run_id"], row["status"]])
 
 
 def tags(evidence: list[str]) -> str:
@@ -39,13 +40,14 @@ def tags(evidence: list[str]) -> str:
 def _info_row(data: dict[str, Any]) -> None:
     s = data.get("settings", {})
     depth = s.get("role_depth") or {}
-    cols = st.columns(6)
+    cols = st.columns(7)
     cols[0].markdown(f"**Date**  \n{common.friendly_time(data.get('created'))}")
-    cols[1].markdown(f"**Model**  \n{data.get('provider', '?')} / {s.get('model', '?')}")
+    cols[1].markdown(f"**Model**  \n{model_text(data)}")
     cols[2].markdown(f"**Seed**  \n{data.get('seed', '?')}")
     cols[3].markdown(f"**Thinking level**  \nadvocates: {depth.get('advocates', '?')}  \njudges: {depth.get('judges', '?')}")
     cols[4].markdown(f"**Status**  \n{data.get('status', '?')}")
     cols[5].markdown(f"**Total time**  \n{common.total_time(data)}")
+    cols[6].markdown(f"**Version**  \n{version_label(data)}")
 
 
 def _status_banner(data: dict[str, Any]) -> None:
@@ -59,10 +61,15 @@ def _status_banner(data: dict[str, Any]) -> None:
                 "An interrupted run can be continued with `python -m tribunal.cli run --resume " + str(data.get("run_id")) + "`.")
 
 
-def _advocate_card(slug: str, entry: dict[str, Any] | None) -> None:
+def _played_by(seat: dict[str, Any]) -> None:
+    st.caption(f"Played by {seat['provider']} / {seat['model']}")
+
+
+def _advocate_card(slug: str, entry: dict[str, Any] | None, seat: dict[str, Any]) -> None:
     name = common.names()[slug]
     with st.container(border=True):
         st.markdown(f"#### {name}")
+        _played_by(seat)
         if entry is None:
             st.caption("This advocate did not run.")
             return
@@ -81,11 +88,12 @@ def _advocate_card(slug: str, entry: dict[str, Any] | None) -> None:
         st.markdown(f"**Closing.** {o['closing']}")
 
 
-def _judge_card(slug: str, entry: dict[str, Any] | None) -> None:
+def _judge_card(slug: str, entry: dict[str, Any] | None, seat: dict[str, Any]) -> None:
     a = common.assets().judges[slug]
     with st.container(border=True):
         st.markdown(f"#### {a.name}")
         st.caption(a.subtitle)
+        _played_by(seat)
         if entry is None:
             st.caption("This judge did not run.")
             return
@@ -111,7 +119,7 @@ def _judge_card(slug: str, entry: dict[str, Any] | None) -> None:
 
 
 def render_run(data: dict[str, Any]) -> None:
-    agents = data.get("agents", {})
+    agents, seats = data.get("agents", {}), run_roster(data)
     _info_row(data)
     _status_banner(data)
     st.subheader("The advocates")
@@ -124,13 +132,13 @@ def render_run(data: dict[str, Any]) -> None:
         cols = st.columns(len(slugs))
         for col, slug in zip(cols, slugs):
             with col:
-                _advocate_card(slug, agents.get(slug))
+                _advocate_card(slug, agents.get(slug), seats[slug])
     st.subheader("The judges")
     st.info(common.APART_NOTE)
     cols = st.columns(len(JUDGE_SLUGS))
     for col, slug in zip(cols, JUDGE_SLUGS):  # always A, B, C: never ordered by what they ruled
         with col:
-            _judge_card(slug, agents.get(slug))
+            _judge_card(slug, agents.get(slug), seats[slug])
     with st.expander("Tokens and time per agent"):
         rows = [{"Agent": common.names()[s], "Tokens in": e["usage"]["input_tokens"], "Tokens out": e["usage"]["output_tokens"],
                  "Thinking tokens": e["usage"]["thinking_tokens"], "Retries": e["usage"]["validation_retries"],

@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from tribunal.config import REPO_ROOT
+from tribunal.config import DEFAULT_VERSION, REPO_ROOT, agent_slugs, seat_of
 from tribunal.llm import CallRecord
 
 RUNS_DIR = REPO_ROOT / "runs"
@@ -47,6 +47,36 @@ class KeyInRunFile(RunStorageError):
 
 def prompt_hash(system: str, user: str) -> str:
     return hashlib.sha256(f"{system}\n\x00\n{user}".encode("utf-8")).hexdigest()
+
+
+# --- which version, and who played whom ----------------------------------------------------------
+# Runs saved before the two-versions requirement (Session 9) have no "version" field. They were
+# made with one model for every role, so they are read as v1. The files are never edited.
+
+def run_version(data: dict[str, Any]) -> str:
+    return data.get("version") or DEFAULT_VERSION
+
+
+def run_roster(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """{agent slug: {provider, model, reasoning}} of a saved run."""
+    if data.get("roster"):
+        return data["roster"]
+    settings = {"provider": data.get("provider"), **data["settings"]}
+    return {slug: seat_of(settings, slug) for slug in agent_slugs()}
+
+
+def version_label(data: dict[str, Any]) -> str:
+    """"v1", "v2", or for a run from before the two versions: "earlier v1 run, thinking high"."""
+    if data.get("version"):
+        return data["version"]
+    levels = sorted({str(seat["reasoning"]) for seat in run_roster(data).values()})
+    return f"earlier v1 run, thinking {' / '.join(levels)}"
+
+
+def model_text(data: dict[str, Any]) -> str:
+    """The model of a one-model run, or how many models a v2 run used."""
+    seats = {f"{s['provider']} / {s['model']}" for s in run_roster(data).values()}
+    return seats.pop() if len(seats) == 1 else f"{len(seats)} different models"
 
 
 def usage(records: list[CallRecord | dict]) -> dict[str, Any]:
@@ -75,6 +105,7 @@ def agent_entry(
     output: dict[str, Any] | None,
     error: str | None = None,
     argument_order: list[str] | None = None,
+    settings: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """One agent's saved result: ``status`` is "ok" (valid output) or "failed" (with ``error``)."""
     recs = [r.model_dump(mode="json") for r in records]
@@ -90,6 +121,8 @@ def agent_entry(
         "usage": usage(recs),
         "records": recs,
     }
+    if settings is not None:  # who played this role
+        entry["provider"], entry["model"] = settings["provider"], settings["model"]
     if argument_order is not None:
         entry["argument_order"] = argument_order  # the order this judge was shown (FR6)
     return entry
@@ -138,7 +171,9 @@ class RunStore:
     # -- creating and loading ------------------------------------------------------------
     @classmethod
     def create(cls, *, settings: dict[str, Any], seed: int | str, case_id: str,
-               runs_dir: Path = RUNS_DIR, run_id: str | None = None, source: str = "cli") -> RunStore:
+               runs_dir: Path = RUNS_DIR, run_id: str | None = None, source: str = "cli",
+               version: str = DEFAULT_VERSION, roster: dict[str, dict[str, Any]] | None = None) -> RunStore:
+        """``settings``: what every role shares (v1: everything; v2: no model, it is in ``roster``)."""
         now = datetime.now(timezone.utc)
         run_id = run_id or uuid.uuid4().hex[:8]
         data = {
@@ -147,7 +182,9 @@ class RunStore:
             "updated": now.isoformat(),
             "case_id": case_id,
             **git_info(),
-            "provider": settings["provider"],
+            "version": version,  # v1: one model for all 7 roles; v2: 7 different models
+            "roster": roster or {slug: seat_of(settings, slug) for slug in agent_slugs()},
+            "provider": settings.get("provider"),
             "settings": settings,
             "seed": seed,
             "source": source,  # "cli" or "app": who started this run (the hosted app's runs are temporary)
@@ -175,10 +212,13 @@ class RunStore:
             self._write()
 
     def drop_agents(self, slugs: list[str]) -> None:
-        """Remove saved agents (a resume does this for rulings whose arguments are no longer valid)."""
+        """Take agents out of the run (a resume does this for failed agents, and for rulings whose
+        arguments are no longer valid). Their calls stay in ``superseded``: they were made and paid for."""
         with self._lock:
             for slug in slugs:
-                self.data["agents"].pop(slug, None)
+                entry = self.data["agents"].pop(slug, None)
+                if entry is not None:
+                    self.data.setdefault("superseded", []).append({"agent": slug, **entry})
             self._write()
 
     def finish(self, status: str, error: str | None = None, elapsed_s: float = 0.0) -> None:
@@ -236,7 +276,7 @@ def find_run(run_id_or_path: str | Path, runs_dir: Path = RUNS_DIR) -> Path:
 
 
 def list_runs(runs_dir: Path = RUNS_DIR) -> list[dict[str, Any]]:
-    """Saved runs, oldest first: id, date, status, provider, model. Top-level files only."""
+    """Saved runs, oldest first: id, date, status, version, models. Top-level files only."""
     out = []
     for path in sorted(runs_dir.glob("*_*.json")):
         try:
@@ -245,6 +285,6 @@ def list_runs(runs_dir: Path = RUNS_DIR) -> list[dict[str, Any]]:
             out.append({"run_id": path.stem.split("_")[-1], "created": None, "status": "unreadable", "path": path})
             continue
         out.append({"run_id": d["run_id"], "created": d["created"], "status": d["status"],
-                    "provider": d.get("provider"), "model": d.get("settings", {}).get("model"),
+                    "version": run_version(d), "label": version_label(d), "model": model_text(d),
                     "source": d.get("source", "cli"), "path": path})  # older files have no source: made by the CLI
     return out

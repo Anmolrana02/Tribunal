@@ -10,7 +10,8 @@ Isolation (CLAUDE.md rules 1 and 2) is enforced here by construction:
   ``advocate_input`` reads nothing; ``judge_input`` reads only the four advocates' parsed
   outputs, never another judge's key. Prompts come from ``build_advocate_prompt`` and
   ``build_judge_prompt`` only.
-* Every node gets its own ``LLMClient`` from the factory, so no client is shared between threads.
+* Every node gets its own ``LLMClient`` from the factory, built for the model that plays that role
+  in this version (v1: the same model everywhere, v2: a different one each). No client is shared.
 * A failing agent writes its failure into its own key instead of raising, so its siblings finish
   and every record is saved. If an advocate failed, the judges do not run; if a judge failed,
   the other rulings stay.
@@ -28,12 +29,15 @@ from langgraph.graph import END, START, StateGraph
 
 from tribunal.agents import AdvocateFailed, JudgeFailed, run_advocate, run_judge
 from tribunal.assets import ADVOCATE_SLUGS, JUDGE_SLUGS, Assets, load_all
-from tribunal.llm import CallRecord, LLMClient
+from tribunal.config import DEFAULT_VERSION, check_roster, seat_of
+from tribunal.llm import CallRecord, LLMClient, roster_factory
 from tribunal.prompts import build_advocate_prompt, build_judge_prompt
 from tribunal.schemas import AdvocateOutput, JudgeOutput
-from tribunal.storage import RUNS_DIR, RunStore, agent_entry, prompt_hash, redact_keys
+from tribunal.storage import (
+    RUNS_DIR, RunStore, agent_entry, prompt_hash, redact_keys, run_roster, run_version,
+)
 
-ClientFactory = Callable[[], LLMClient]
+ClientFactory = Callable[[str], LLMClient]  # agent slug -> a new client for the model playing that role
 Progress = Callable[[str, str], None]  # (agent slug, "running" | "done" | "failed" | "reused")
 MAX_CONCURRENCY = 4  # the four advocates run at once, then the three judges
 
@@ -112,14 +116,16 @@ def make_advocate_node(slug: str, factory: ClientFactory, store: RunStore, asset
         saved = _reusable(resumed, who, prompt.system, prompt.user, AdvocateOutput)
         if saved:
             return {who: saved}
+        client = factory(who)
         try:
-            r = run_advocate(who, factory(), assets)
+            r = run_advocate(who, client, assets)
             result = AgentResult("ok", r.output, r.records)
         except AdvocateFailed as exc:
             result = AgentResult("failed", None, exc.records, error=str(exc))
         store.save_agent(who, agent_entry(
             role="advocate", system=prompt.system, user=prompt.user, records=result.records,
-            output=result.output.model_dump(mode="json") if result.output else None, error=result.error))
+            output=result.output.model_dump(mode="json") if result.output else None, error=result.error,
+            settings=client.settings))
         return {who: result}
 
     node.__name__ = slug
@@ -135,15 +141,16 @@ def make_judge_node(slug: str, seed: int | str, factory: ClientFactory, store: R
         if saved:
             saved.order = prompt.order
             return {slug: saved}
+        client = factory(slug)
         try:
-            r = run_judge(slug, arguments, factory(), seed, assets)
+            r = run_judge(slug, arguments, client, seed, assets)
             result = AgentResult("ok", r.output, r.records, order=r.order)
         except JudgeFailed as exc:
             result = AgentResult("failed", None, exc.records, error=str(exc), order=exc.order)
         store.save_agent(slug, agent_entry(
             role="judge", system=prompt.system, user=prompt.user, records=result.records,
             output=result.output.model_dump(mode="json") if result.output else None, error=result.error,
-            argument_order=list(prompt.order)))
+            argument_order=list(prompt.order), settings=client.settings))
         return {slug: result}
 
     node.__name__ = slug
@@ -202,10 +209,23 @@ def final_status(store: RunStore) -> tuple[str, str | None]:
     return "ok", None
 
 
+def _check_resume(saved: dict[str, Any], version: str, seats: dict[str, dict[str, Any]]) -> None:
+    """A resumed run keeps its version and its roster, or it is not the same trial."""
+    if run_version(saved) != version:
+        raise ValueError(f"cannot resume run {saved['run_id']}: version changed "
+                         f"({run_version(saved)} -> {version}). Start a new run.")
+    for slug, before in run_roster(saved).items():
+        for key in ("provider", "model", "reasoning"):
+            if before[key] != seats[slug][key]:
+                raise ValueError(f"cannot resume run {saved['run_id']}: {key} changed for {slug} "
+                                 f"({before[key]!r} -> {seats[slug][key]!r}). Start a new run.")
+
+
 def run_trial(
     *,
     seed: int | str | None = None,
-    factory: ClientFactory = LLMClient,
+    version: str | None = None,
+    factory: ClientFactory | None = None,
     runs_dir: Path = RUNS_DIR,
     assets: Assets | None = None,
     resume: str | Path | None = None,
@@ -214,34 +234,38 @@ def run_trial(
 ) -> RunStore:
     """Run (or resume) one trial and return its saved run. Raises only for bugs, after saving.
 
+    ``version`` is "v1" (the default for a new run) or "v2"; a resume keeps the saved version.
+
     ``progress(slug, state)`` is called as each agent starts and finishes, from the calling
     thread (so a web page can update itself safely).
     """
     assets = assets or load_all()
-    settings = factory().settings
-    resumed: RunStore | None = None
-    if resume is not None:
-        resumed = RunStore.load(resume, runs_dir)
+    resumed = RunStore.load(resume, runs_dir) if resume is not None else None
+    version = version or (run_version(resumed.data) if resumed else DEFAULT_VERSION)
+    factory = factory or roster_factory(version)
+    settings = {slug: factory(slug).settings for slug in (*ADVOCATE_SLUGS, *JUDGE_SLUGS)}
+    seats = {slug: seat_of(s, slug) for slug, s in settings.items()}
+    check_roster(version, seats)
+    if resumed is not None:
         saved = resumed.data
         if seed is not None and seed != saved["seed"]:
             raise ValueError(f"run {saved['run_id']} used seed {saved['seed']!r}; a resume keeps its seed "
                              f"(got {seed!r}). Start a new run to use another seed.")
-        for key in ("provider", "model", "role_depth"):
-            if saved["settings"].get(key) != settings.get(key):
-                raise ValueError(f"cannot resume run {saved['run_id']}: {key} changed "
-                                 f"({saved['settings'].get(key)!r} -> {settings.get(key)!r}). Start a new run.")
+        _check_resume(saved, version, seats)
         seed = saved["seed"]
         store = RunStore(resumed.path, saved)
         reusable = [a for a, e in saved["agents"].items() if e.get("status") == "ok"]
         store.note_resume(reusable)
         # `resumed` is the snapshot of what was saved before this resume: it is only read
         resumed = RunStore(resumed.path, {**saved, "agents": dict(saved["agents"])})
-        for slug in [a for a, e in list(store.data["agents"].items()) if e.get("status") != "ok"]:
-            del store.data["agents"][slug]  # failed before: they run again, and get saved afresh
+        # failed before: they run again, and get saved afresh
+        store.drop_agents([a for a, e in store.data["agents"].items() if e.get("status") != "ok"])
     else:
         if seed is None:
             raise ValueError("a seed is needed for a new run")
-        store = RunStore.create(settings=settings, seed=seed, case_id=assets.charge_sheet.case_id,
+        first = settings[ADVOCATE_SLUGS[0]]
+        shared = {k: v for k, v in first.items() if all(s.get(k) == v for s in settings.values())}
+        store = RunStore.create(settings=shared, version=version, roster=seats, seed=seed, case_id=assets.charge_sheet.case_id,
                                 runs_dir=runs_dir, source=source)
     started = time.perf_counter()
     try:

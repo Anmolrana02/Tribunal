@@ -1,13 +1,13 @@
-"""Load config.yaml, with environment-variable overrides.
+"""Load config.yaml: the roster (who plays each role), the app limits and the retry settings.
 
-Provider: ``llm.provider`` (override: TRIBUNAL_PROVIDER). Model: GEMINI_MODEL /
-ANTHROPIC_MODEL (from .env or the environment), else TRIBUNAL_MODEL, else the
-provider's ``model`` in config.yaml. Effort / thinking level: TRIBUNAL_EFFORT /
-TRIBUNAL_THINKING_LEVEL. Per role (advocates, judges): ``roles`` under the provider in
-config.yaml; a role that is not set uses the provider default. Precedence for a role:
-TRIBUNAL_EFFORT_<ROLE> / TRIBUNAL_THINKING_LEVEL_<ROLE>, then the global env override, then
-``roles`` in config.yaml, then the provider default. API keys are never in config: GEMINI_API_KEY or
-ANTHROPIC_API_KEY come from .env locally and Streamlit secrets when deployed.
+The roster is the only place that says which model plays which role. ``versions.v1`` names one
+provider and model for all 7 roles. ``versions.v2`` names a different model for each role.
+``versions.reasoning`` is one setting for both versions; every provider gets the same word in its
+own field (Gemini ``thinking_level``, OpenRouter ``reasoning.effort``, Anthropic ``effort``).
+
+Nothing here can be overridden from the environment, so a leftover variable or app secret can
+never change who plays a role. API keys are never in config: they come from .env locally and
+Streamlit secrets when deployed.
 """
 from __future__ import annotations
 
@@ -18,12 +18,18 @@ from typing import Any
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SUPPORTED_PROVIDERS = ("gemini", "anthropic")
-EFFORTS = ("low", "medium", "high", "xhigh", "max")  # anthropic
-THINKING_LEVELS = ("minimal", "low", "medium", "high", "xhigh")  # gemini
-MODEL_ENV = {"gemini": "GEMINI_MODEL", "anthropic": "ANTHROPIC_MODEL"}
+VERSIONS = ("v1", "v2")
+DEFAULT_VERSION = "v1"
+# provider -> (the name of its reasoning setting, the values it accepts)
+DEPTHS = {
+    "gemini": ("thinking_level", ("minimal", "low", "medium", "high", "xhigh")),
+    "openrouter": ("reasoning_effort", ("minimal", "low", "medium", "high", "xhigh", "max")),
+    "anthropic": ("effort", ("low", "medium", "high", "xhigh", "max")),
+}
+SUPPORTED_PROVIDERS = tuple(DEPTHS)
 SAMPLING_KEYS = ("temperature", "top_p", "top_k")
 ROLES = ("advocates", "judges")
+SEAT_KEYS = {"provider", "model", "usd_per_1m"}  # all that may differ between two seats
 
 
 class ConfigError(Exception):
@@ -45,71 +51,129 @@ def load_config(path: Path | None = None) -> dict[str, Any]:
         return yaml.safe_load(f)
 
 
-def llm_settings(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Settings for the chosen provider, flat and checked.
+def agent_slugs() -> tuple[str, ...]:
+    from tribunal.assets import ADVOCATE_SLUGS, JUDGE_SLUGS  # assets imports this module
 
-    Raises ConfigError (ask the user) if the provider or model is missing or unsupported.
-    """
-    load_env()
-    cfg = cfg if cfg is not None else load_config()
-    llm = cfg.get("llm") or {}
-    provider = os.environ.get("TRIBUNAL_PROVIDER") or llm.get("provider")
-    if not provider:
-        raise ConfigError("config.yaml has no llm.provider: ask the user which provider to use")
-    if provider not in SUPPORTED_PROVIDERS:
-        raise ConfigError(f"llm.provider {provider!r} is not supported (supported: {SUPPORTED_PROVIDERS})")
-    section = llm.get(provider) or {}
-    for place in (llm, section):
+    return (*ADVOCATE_SLUGS, *JUDGE_SLUGS)
+
+
+# --- the roster -----------------------------------------------------------------------------------
+
+def model_key(model: str) -> str:
+    """The model itself, whatever route it is reached by: "google/gemini-x:free" is "gemini-x"."""
+    return model.split("/")[-1].split(":")[0].strip().lower()
+
+
+def check_roster(version: str, seats: dict[str, dict[str, Any]]) -> None:
+    """v1 must have one provider and model for every role, v2 a different model for every role."""
+    if version not in VERSIONS:
+        raise ConfigError(f"unknown version {version!r} (known: {', '.join(VERSIONS)})")
+    if version == "v1":
+        used = sorted({f"{s['provider']}/{s['model']}" for s in seats.values()})
+        if len(used) != 1:
+            raise ConfigError(f"v1 must use one model for all 7 roles, but the roster has {len(used)}: {', '.join(used)}")
+        return
+    first: dict[str, str] = {}
+    for slug, seat in seats.items():
+        key = model_key(seat["model"])
+        if key in first:
+            raise ConfigError(f"v2 must use 7 different models, but {first[key]} and {slug} share {key!r}")
+        first[key] = slug
+
+
+def _no_sampling(*places: Any) -> None:
+    for place in places:
         for key in SAMPLING_KEYS:
-            if key in place:
+            if key in (place or {}):
                 raise ConfigError(f"{key} is not allowed in config: it is rejected or ignored by the API")
-    model = os.environ.get(MODEL_ENV[provider]) or os.environ.get("TRIBUNAL_MODEL") or section.get("model")
-    if not model:
-        raise ConfigError(f"no model for provider {provider!r}: set llm.{provider}.model or "
-                          f"{MODEL_ENV[provider]}; ask the user which model to use")
-    if not isinstance(llm.get("max_tokens"), int) or llm["max_tokens"] <= 0:
+
+
+def _common_settings(cfg: dict[str, Any]) -> dict[str, Any]:
+    """Max tokens and retry settings: the same for every role in both versions."""
+    max_tokens = (cfg.get("llm") or {}).get("max_tokens")
+    if not isinstance(max_tokens, int) or max_tokens <= 0:
         raise ConfigError("llm.max_tokens must be a positive integer")
-    retries = (cfg.get("retries") or {}).get("max_validation_retries")
-    if not isinstance(retries, int) or retries < 0:
-        raise ConfigError("retries.max_validation_retries must be an integer of 0 or more")
     wait = cfg.get("retries") or {}
-    rate_retries = wait.get("max_rate_limit_retries")
-    if not isinstance(rate_retries, int) or rate_retries < 0:
-        raise ConfigError("retries.max_rate_limit_retries must be an integer of 0 or more")
+    for key in ("max_validation_retries", "max_rate_limit_retries"):
+        if not isinstance(wait.get(key), int) or wait[key] < 0:
+            raise ConfigError(f"retries.{key} must be an integer of 0 or more")
     for key in ("backoff_base_s", "backoff_max_s"):
         if not isinstance(wait.get(key), (int, float)) or wait[key] <= 0:
             raise ConfigError(f"retries.{key} must be a positive number of seconds")
     if wait["backoff_max_s"] < wait["backoff_base_s"]:
         raise ConfigError("retries.backoff_max_s must be at least retries.backoff_base_s")
-    out: dict[str, Any] = {
-        "provider": provider,
-        "model": model,
-        "max_tokens": llm["max_tokens"],
-        "max_validation_retries": retries,
-        "max_rate_limit_retries": rate_retries,  # 429 / 5xx waits, separate from validation retries
+    return {
+        "max_tokens": max_tokens,
+        "max_validation_retries": wait["max_validation_retries"],
+        "max_rate_limit_retries": wait["max_rate_limit_retries"],  # 429 / 5xx waits, apart from validation
         "backoff_base_s": wait["backoff_base_s"],
         "backoff_max_s": wait["backoff_max_s"],
     }
-    key, allowed, env = (
-        ("effort", EFFORTS, "TRIBUNAL_EFFORT") if provider == "anthropic"
-        else ("thinking_level", THINKING_LEVELS, "TRIBUNAL_THINKING_LEVEL")
-    )
-    default = os.environ.get(env) or section.get(key)
-    if default not in allowed:
-        raise ConfigError(f"llm.{provider}.{key} must be one of {allowed}, not {default!r}")
-    out[key] = default
-    configured = section.get("roles") or {}
-    for role in configured:
-        if role not in ROLES:
-            raise ConfigError(f"llm.{provider}.roles has unknown role {role!r} (known: {ROLES})")
-    by_role = {}
-    for role in ROLES:
-        value = os.environ.get(f"{env}_{role.upper()}") or os.environ.get(env) or configured.get(role) or default
-        if value not in allowed:
-            raise ConfigError(f"llm.{provider}.roles.{role} must be one of {allowed}, not {value!r}")
-        by_role[role] = value
-    out["role_depth"] = by_role  # the effort / thinking level used for each role
+
+
+def seat_settings(seat: dict[str, Any], reasoning: Any, common: dict[str, Any], where: str) -> dict[str, Any]:
+    """Everything one role's ``LLMClient`` needs, flat and checked."""
+    provider, model = seat.get("provider"), seat.get("model")
+    if provider not in SUPPORTED_PROVIDERS:
+        raise ConfigError(f"{where}: provider {provider!r} is not supported (supported: {', '.join(SUPPORTED_PROVIDERS)})")
+    if not model or not isinstance(model, str):
+        raise ConfigError(f"{where} has no model: ask the user which model to use")
+    key, allowed = DEPTHS[provider]
+    if reasoning not in allowed:
+        raise ConfigError(f"versions.reasoning must be one of {allowed} for {provider}, not {reasoning!r}")
+    out = {"provider": provider, "model": model, **common, key: reasoning,
+           "role_depth": {role: reasoning for role in ROLES}}
+    if provider == "openrouter":
+        price = seat.get("usd_per_1m")
+        if not (isinstance(price, list) and len(price) == 2
+                and all(isinstance(p, (int, float)) and not isinstance(p, bool) and p > 0 for p in price)):
+            raise ConfigError(f"{where} needs usd_per_1m: [input price, output price] (US dollars per million tokens)")
+        out["price_in"], out["price_out"] = float(price[0]), float(price[1])
     return out
+
+
+def roster(version: str = DEFAULT_VERSION, cfg: dict[str, Any] | None = None) -> dict[str, dict[str, Any]]:
+    """{agent slug: settings} for one version, checked. Raises ConfigError if it is not usable."""
+    load_env()
+    cfg = cfg if cfg is not None else load_config()
+    if version not in VERSIONS:
+        raise ConfigError(f"unknown version {version!r} (known: {', '.join(VERSIONS)})")
+    versions = cfg.get("versions") or {}
+    section = versions.get(version) or {}
+    agents = section.get("agents") or {}
+    if not section.get("model") and not agents:
+        raise ConfigError(f"{version} is not configured yet: config.yaml has no models under versions.{version}")
+    _no_sampling(cfg.get("llm"), versions, section, *agents.values())
+    slugs = agent_slugs()
+    unknown = sorted(set(agents) - set(slugs))
+    if unknown:
+        raise ConfigError(f"versions.{version}.agents has unknown roles: {', '.join(unknown)}")
+    default = {k: v for k, v in section.items() if k != "agents"}
+    common = _common_settings(cfg)
+    out = {}
+    for slug in slugs:
+        seat = {**default, **(agents.get(slug) or {})}
+        extra = sorted(set(seat) - SEAT_KEYS)
+        if extra:
+            raise ConfigError(f"versions.{version}: {', '.join(extra)} cannot be set per version or role; "
+                              "both versions share every other setting")
+        out[slug] = seat_settings(seat, versions.get("reasoning"), common, f"versions.{version} ({slug})")
+    check_roster(version, out)
+    return out
+
+
+def llm_settings(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
+    """The settings of v1's one model (scripts and single calls)."""
+    return next(iter(roster("v1", cfg).values()))
+
+
+def seat_of(settings: dict[str, Any], slug: str) -> dict[str, Any]:
+    """What the run record says about who plays a role: provider, model, reasoning setting."""
+    from tribunal.assets import JUDGE_SLUGS
+
+    role = "judges" if slug in JUDGE_SLUGS else "advocates"
+    reasoning = (settings.get("role_depth") or {}).get(role) or settings.get(DEPTHS[settings["provider"]][0])
+    return {"provider": settings["provider"], "model": settings["model"], "reasoning": reasoning}
 
 
 APP_KEYS = ("daily_trial_cap", "max_concurrent_trials", "max_wrong_codes")

@@ -101,19 +101,20 @@ model. After that, fail loudly and save the failure to the run record.
 - Pydantic v2 for schemas and validation
 - LangGraph for orchestration (parallel advocates, then parallel judges)
 - LLM provider behind one thin wrapper (`src/tribunal/llm.py`, providers in
-  `src/tribunal/providers.py`). **The provider is Gemini** (official `google-genai`
-  SDK); Anthropic is also supported. Switching is a config change only:
-  `llm.provider` in `config.yaml` (or `TRIBUNAL_PROVIDER`). Provider, model, thinking
-  setting, max tokens and retry count come from `config.yaml` / env vars, never
-  hard-coded; the Gemini model is read from `GEMINI_MODEL` in `.env`, with
-  `config.yaml` as the fallback. No temperature, `top_p` or `top_k` anywhere: they are
+  `src/tribunal/providers.py`): Gemini (official `google-genai` SDK), OpenRouter (plain
+  HTTP, `httpx`) and Anthropic. **Who plays each role is the roster in `config.yaml`**
+  (`versions.v1`, `versions.v2`) and nowhere else: no environment variable or app secret
+  can change a provider, model or reasoning setting. Each graph node builds its client
+  from its own roster entry. v1 is Gemini, v2 is OpenRouter. No temperature, `top_p` or `top_k` anywhere: they are
   left at the model default (Anthropic rejects them with HTTP 400, current Gemini
-  models ignore them), so experiments measure default sampling. Depth is set with
-  `thinking_level` (Gemini) or `effort` (Anthropic). See the SPEC.md changelog.
+  models ignore them), so experiments measure default sampling. Depth is one shared
+  setting, `versions.reasoning: medium`, for both versions (sent as `thinking_level` to
+  Gemini, `reasoning.effort` to OpenRouter). It is a setting name and may not mean
+  identical thinking across models. See the SPEC.md changelog.
 - Structured output (JSON Schema) for every agent call, in each provider's own format
 - pytest for tests; LLM calls are mocked in unit tests
 - Streamlit for the web app, deployed on Streamlit Community Cloud
-- API keys (`GEMINI_API_KEY`, or `ANTHROPIC_API_KEY`) only in `.env` locally and
+- API keys (`GEMINI_API_KEY`, `OPENROUTER_API_KEY`, or `ANTHROPIC_API_KEY`) only in `.env` locally and
   Streamlit secrets in deployment.
   Never commit keys. `.env` is in `.gitignore`.
 
@@ -179,7 +180,8 @@ each judge.
 ```
 uv sync                                  # install
 uv run pytest                            # tests
-uv run python -m tribunal.cli run        # one full trial, saved to runs/
+uv run python -m tribunal.cli run        # one full trial, saved to runs/ (v1)
+uv run python -m tribunal.cli run --version v2   # the same with 7 different models
 uv run python -m tribunal.cli eval       # evaluation experiments
 uv run streamlit run app.py              # web app
 ```

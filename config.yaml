@@ -1,26 +1,22 @@
-# Provider, model and settings live here, never in code. Switching provider is a
-# one-line change (llm.provider), or TRIBUNAL_PROVIDER in the environment.
+# Who plays each role, and every other setting. This file is the only place that chooses a model:
+# nothing in .env or the app's secrets can change it (they hold keys only).
 #
 # No temperature, top_p or top_k anywhere: Anthropic rejects them (HTTP 400) and
 # current Gemini models ignore them, so experiments measure default sampling.
-#
-# The model can be overridden from .env: GEMINI_MODEL (gemini), ANTHROPIC_MODEL
-# (anthropic), or TRIBUNAL_MODEL (either). The value here is the fallback.
-llm:
-  provider: gemini
-  max_tokens: 16000        # output cap; thinking tokens count against it on both providers
-  gemini:
+versions:
+  # One reasoning setting for both versions. Gemini gets it as thinking_level, OpenRouter as
+  # reasoning.effort. It is the name of a setting: "medium" may not mean the same amount of
+  # thinking in two different models.
+  reasoning: medium
+  v1:                          # one model plays all 7 roles
+    provider: gemini
     model: gemini-3.8-flash
-    thinking_level: high   # default; minimal | low | medium | high | xhigh (model dependent)
-    roles:                 # per-role override of the default above
-      advocates: high
-      judges: high
-  anthropic:
-    model: claude-sonnet-5-5
-    effort: high           # default; low | medium | high | xhigh | max
-    roles:
-      advocates: high
-      judges: high
+  v2:                          # 7 different models, one per role
+    provider: openrouter
+    agents: {}                 # not chosen yet: `cli run --version v2` refuses until it is
+    # jon_snow: {model: vendor/model, usd_per_1m: [input, output]}
+llm:
+  max_tokens: 16000            # output cap; thinking tokens count against it on every provider
 retries:
   max_validation_retries: 2   # invalid output: ask the model again, with the error
   max_rate_limit_retries: 4    # 429 / 408 / 5xx / connection errors: wait and send the same request

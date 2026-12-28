@@ -15,9 +15,10 @@ import streamlit as st
 
 from tribunal import app_secrets
 from tribunal.assets import ADVOCATE_SLUGS, JUDGE_SLUGS
-from tribunal.config import app_settings
+from tribunal.config import DEFAULT_VERSION, app_settings, roster
 from tribunal.graph import ClientFactory
-from tribunal.llm import LLMClient
+from tribunal.llm import roster_factory
+from tribunal.providers import PROVIDERS
 from tribunal.ui import common
 from tribunal.ui.jobs import TrialJob
 from tribunal.ui.limits import TrialLimits
@@ -28,16 +29,16 @@ STATE_TEXT = {"waiting": "⏳ waiting", "running": "🔄 running", "done": "✅ 
 
 
 def _missing_key() -> str | None:
-    """Name of the API-key variable the chosen provider needs, if it is not set."""
-    name = LLMClient().provider.api_key_env
-    return None if os.environ.get(name) else name
+    """Name of an API-key variable this page's trials (v1) need, if it is not set."""
+    needed = {PROVIDERS[s["provider"]].api_key_env for s in roster(DEFAULT_VERSION).values()}
+    return next((name for name in sorted(needed) if not os.environ.get(name)), None)
 
 
 @dataclass
 class Deps:
     """What the page uses to reach the outside world. Tests replace this with fakes."""
 
-    factory: ClientFactory = LLMClient
+    factory: ClientFactory = roster_factory(DEFAULT_VERSION)
     missing_key: Callable[[], str | None] = _missing_key
 
 

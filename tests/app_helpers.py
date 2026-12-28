@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def fake_factory(router):
-    return lambda: LLMClient({**GEMINI_KIT.settings, **RATE, "role_depth": {"advocates": "high", "judges": "low"}},
+    return lambda slug: LLMClient({**GEMINI_KIT.settings, **RATE, "role_depth": {"advocates": "high", "judges": "low"}},
                              create=router, sleep=lambda s: None)
 
 

@@ -160,6 +160,17 @@ repo with the first build commits (project setup and assets split out).
   `ff1af5391fb35dd5c4d53f330e1485a8aa0fc34d9c0fbc2f9863e8835c5c6ab4`). The only change is the "Two
   versions" paragraph quoted in section 1; the charge sheet, profiles and formats are unchanged.
   New: section 1 "Two versions", FR11, FR12. Deadline Tue 29 Dec 2026, 23:55.
+- **2026-12-28 (Session 9): a roster replaces the single model setting.** `config.yaml` has
+  `versions.v1` (one provider and model for all 7 roles: Gemini, `gemini-3.8-flash`) and
+  `versions.v2` (one model per role through OpenRouter, all different). It is the only place that
+  chooses a model: `GEMINI_MODEL`, `TRIBUNAL_PROVIDER` and the other environment overrides from
+  Session 3 are removed, so a leftover variable or app secret cannot change a version.
+- **2026-12-28 (Session 9): both versions use the `medium` reasoning setting.** It is set once
+  (`versions.reasoning`) and sent as `thinking_level` to Gemini and `reasoning.effort` to
+  OpenRouter, so the versions differ only in their models. **"medium" is the name of a setting: it
+  may not mean identical thinking across models**, and a difference between v1 and v2 can partly
+  come from that. The runs of 23 Dec used `high`; they stay unchanged, are read as v1 and are
+  labelled "earlier v1 run, thinking high". They are not the v1 runs to compare with v2.
 
 - **2026-12-23 (Session 3): temperature removed from config.** The Claude API
   returns HTTP 400 for any request that sends `temperature`, `top_p` or `top_k`

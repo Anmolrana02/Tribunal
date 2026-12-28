@@ -27,12 +27,12 @@ def test_bad_app_settings_are_refused(bad):
 
 
 def test_secrets_win_over_the_environment(monkeypatch):
-    monkeypatch.setenv("GEMINI_MODEL", "from-env")
-    assert app_secrets.secret("GEMINI_MODEL", {"GEMINI_MODEL": "from-secrets"}) == "from-secrets"
-    assert app_secrets.secret("GEMINI_MODEL", {}) == "from-env"
-    assert app_secrets.secret("GEMINI_MODEL", {"GEMINI_MODEL": "  "}) == "from-env"  # blank counts as missing
-    monkeypatch.delenv("GEMINI_MODEL")
-    assert app_secrets.secret("GEMINI_MODEL", {}) is None
+    monkeypatch.setenv("OPENROUTER_API_KEY", "from-env")
+    assert app_secrets.secret("OPENROUTER_API_KEY", {"OPENROUTER_API_KEY": "from-secrets"}) == "from-secrets"
+    assert app_secrets.secret("OPENROUTER_API_KEY", {}) == "from-env"
+    assert app_secrets.secret("OPENROUTER_API_KEY", {"OPENROUTER_API_KEY": "  "}) == "from-env"  # blank counts as missing
+    monkeypatch.delenv("OPENROUTER_API_KEY")
+    assert app_secrets.secret("OPENROUTER_API_KEY", {}) is None
 
 
 def test_apply_puts_only_the_known_names_into_the_environment(monkeypatch):
@@ -40,12 +40,14 @@ def test_apply_puts_only_the_known_names_into_the_environment(monkeypatch):
         monkeypatch.delenv(n, raising=False)
     monkeypatch.delenv("ACCESS_CODE", raising=False)
     applied = app_secrets.apply_to_environment(
-        {"GEMINI_API_KEY": "k" * 12, "GEMINI_MODEL": "m", "ACCESS_CODE": "code", "SOMETHING_ELSE": "x"})
+        {"GEMINI_API_KEY": "k" * 12, "OPENROUTER_API_KEY": "o" * 12, "ACCESS_CODE": "code", "GEMINI_MODEL": "other-model",
+         "TRIBUNAL_PROVIDER": "anthropic", "SOMETHING_ELSE": "x"})
     import os
 
-    assert applied == ["GEMINI_API_KEY", "GEMINI_MODEL"]  # names, never values
-    assert os.environ["GEMINI_API_KEY"] == "k" * 12 and os.environ["GEMINI_MODEL"] == "m"
+    assert applied == ["GEMINI_API_KEY", "OPENROUTER_API_KEY"]  # names, never values
+    assert os.environ["GEMINI_API_KEY"] == "k" * 12 and os.environ["OPENROUTER_API_KEY"] == "o" * 12
     assert "ACCESS_CODE" not in os.environ and "SOMETHING_ELSE" not in os.environ
+    assert "GEMINI_MODEL" not in os.environ and "TRIBUNAL_PROVIDER" not in os.environ  # keys only: the roster is in config
 
 
 def test_a_missing_secrets_file_is_not_an_error(monkeypatch, tmp_path):
@@ -74,7 +76,7 @@ def test_the_secrets_file_is_git_ignored_and_the_example_has_placeholders_only()
                              capture_output=True, text=True).stdout
     assert ".streamlit/secrets.toml" in ignored
     example = (ROOT / ".streamlit" / "secrets.toml.example").read_text(encoding="utf-8")
-    for name in ("GEMINI_API_KEY", "GEMINI_MODEL", "ACCESS_CODE"):
+    for name in ("GEMINI_API_KEY", "OPENROUTER_API_KEY", "ACCESS_CODE"):
         assert name in example
     assert "your-key-here" in example
     import re

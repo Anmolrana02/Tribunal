@@ -1,7 +1,7 @@
 """Secrets for the web app: st.secrets first, then .env / the environment (local runs).
 
 Nothing here prints, logs or returns a secret to a page. The values go into ``os.environ``
-(where ``config.llm_settings`` and the provider already look), and ``ACCESS_CODE`` is only
+(where the providers already look), and ``ACCESS_CODE`` is only
 compared, never shown.
 """
 from __future__ import annotations
@@ -14,7 +14,8 @@ from typing import Any
 from tribunal.config import load_env
 
 # What the app may take from st.secrets. Anything else in the file is ignored.
-ENV_NAMES = ("GEMINI_API_KEY", "GEMINI_MODEL", "ANTHROPIC_API_KEY", "ANTHROPIC_MODEL", "TRIBUNAL_PROVIDER")
+# Keys only: who plays each role is chosen in config.yaml and nowhere else.
+ENV_NAMES = ("GEMINI_API_KEY", "OPENROUTER_API_KEY", "ANTHROPIC_API_KEY")
 ACCESS_CODE_NAME = "ACCESS_CODE"
 
 

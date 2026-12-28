@@ -25,7 +25,7 @@ ALL = list(ADVOCATE_SLUGS) + list(JUDGE_SLUGS)
 def trial(kit, router, tmp_path, **kw):
     clients = []
 
-    def factory():
+    def factory(slug):
         c = LLMClient({**kit.settings, **RATE, "role_depth": {"advocates": "high", "judges": "high"}},
                       create=router, sleep=lambda s: None)
         clients.append(c)
@@ -68,8 +68,8 @@ def test_the_judges_got_the_advocates_parsed_arguments(kit, tmp_path):
 
 def test_per_node_clients_are_all_different_objects(kit, tmp_path):
     store, clients = trial(kit, Router(kit), tmp_path)
-    assert len(clients) == 1 + 7  # one for the settings, then one per agent
-    assert len({id(c) for c in clients}) == 8 and len({id(c._create_lock) for c in clients}) == 8
+    assert len(clients) == 7 + 7  # one per agent to read its settings, then one per agent for its calls
+    assert len({id(c) for c in clients}) == 14 and len({id(c._create_lock) for c in clients}) == 14
 
 
 # --- 2. parallelism (FR5) ---------------------------------------------------------------------------
@@ -175,7 +175,7 @@ def test_a_judge_node_runs_without_ever_touching_a_judge_key(kit, tmp_path):
 
     for j in JUDGE_SLUGS:
         spy = SpyState({a: state[a] for a in ADVOCATE_SLUGS})  # the judges' keys are not even there
-        node = make_judge_node(j, 1, lambda: LLMClient(kit.settings, create=router), store, load_all(), None)
+        node = make_judge_node(j, 1, lambda slug: LLMClient(kit.settings, create=router), store, load_all(), None)
         out = node(spy)
         assert list(out) == [j]  # it writes its own key and nothing else
         assert set(spy.reads) <= set(ADVOCATE_SLUGS)
@@ -197,7 +197,7 @@ def test_an_advocate_node_reads_nothing_from_the_state(kit, tmp_path):
     store = RunStore.create(settings={**kit.settings, "role_depth": {}}, seed=1, case_id="X", runs_dir=tmp_path)
     from tribunal.assets import load_all
 
-    node = make_advocate_node("tyrion", lambda: LLMClient(kit.settings, create=router), store, load_all(), None)
+    node = make_advocate_node("tyrion", lambda slug: LLMClient(kit.settings, create=router), store, load_all(), None)
     assert list(node(Forbidden())) == ["tyrion"]
 
 
@@ -334,7 +334,7 @@ def test_resume_keeps_the_seed_and_refuses_another_seed_or_model(kit, tmp_path):
     assert ok.data["seed"] == 99
     other = {**kit.settings, "model": "another-model", "role_depth": {"advocates": "high", "judges": "high"}}
     with pytest.raises(ValueError, match="model changed"):
-        run_trial(factory=lambda: LLMClient(other, create=Router(kit)), runs_dir=tmp_path, resume=store.run_id)
+        run_trial(factory=lambda slug: LLMClient(other, create=Router(kit)), runs_dir=tmp_path, resume=store.run_id)
     with pytest.raises(RunStorageError):
         trial(kit, Router(kit), tmp_path, resume="nosuchid")
     with pytest.raises(ValueError, match="seed is needed"):

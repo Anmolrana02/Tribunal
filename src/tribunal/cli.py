@@ -1,12 +1,12 @@
 """Command line: run a trial, list saved runs, show one (FR8).
 
-    uv run python -m tribunal.cli run [--seed N] [--resume RUN_ID]
+    uv run python -m tribunal.cli run [--version v1|v2] [--seed N] [--resume RUN_ID]
     uv run python -m tribunal.cli list
     uv run python -m tribunal.cli show RUN_ID
 
 ``show`` prints each advocate's position, then each judge on its own: verdict, main
 principle, doubt. It prints nothing that counts or sums up the rulings (CLAUDE.md rule 3, FR10).
-Exit codes of ``run``: 0 ok, 1 partial or failed, 2 no API key.
+Exit codes of ``run``: 0 ok, 1 partial, failed or not configured, 2 no API key.
 """
 from __future__ import annotations
 
@@ -20,8 +20,10 @@ from pathlib import Path
 from typing import Any
 
 from tribunal.assets import ADVOCATE_SLUGS, JUDGE_SLUGS
-from tribunal.config import REPO_ROOT
-from tribunal.storage import RUNS_DIR, RunStorageError, RunStore, list_runs
+from tribunal.config import DEFAULT_VERSION, REPO_ROOT, VERSIONS, ConfigError
+from tribunal.storage import (
+    RUNS_DIR, RunStorageError, RunStore, list_runs, model_text, run_roster, run_version, version_label,
+)
 
 
 def _when(iso: str | None) -> str:
@@ -30,11 +32,13 @@ def _when(iso: str | None) -> str:
 
 def render_show(data: dict[str, Any]) -> str:
     """One saved run as text: header, each advocate, then each judge separately."""
-    s = data["settings"]
     lines = [
         f"Run {data['run_id']}  ({data['status']})  {_when(data['created'])}",
-        f"{data['provider']} / {s['model']}  seed {data['seed']}  thinking per role: {s.get('role_depth')}",
+        f"{version_label(data)}  {model_text(data)}  seed {data['seed']}  "
+        f"thinking per role: {data['settings'].get('role_depth')}",
     ]
+    if run_version(data) == "v2":  # who played whom, kept away from the rulings below
+        lines += [f"  {slug}: {seat['provider']} / {seat['model']}" for slug, seat in run_roster(data).items()]
     if data.get("error"):
         lines.append(f"Problem: {data['error']}")
     agents = data["agents"]
@@ -81,15 +85,22 @@ def render_usage(data: dict[str, Any]) -> str:
 
 
 def cmd_run(args: argparse.Namespace, runs_dir: Path = RUNS_DIR, factory=None) -> int:
+    from tribunal.config import roster
     from tribunal.graph import run_trial
-    from tribunal.llm import LLMClient
+    from tribunal.providers import PROVIDERS
 
-    if factory is None:
-        factory = LLMClient
-        key_env = factory().provider.api_key_env
-        if not os.environ.get(key_env):
-            print(f"{key_env} is not set (.env or environment). No call was made.", file=sys.stderr)
-            return 2
+    try:
+        version = args.version or (
+            run_version(RunStore.load(args.resume, runs_dir).data) if args.resume else DEFAULT_VERSION)
+        if factory is None:
+            needed = sorted({PROVIDERS[s["provider"]].api_key_env for s in roster(version).values()})
+            missing = [name for name in needed if not os.environ.get(name)]
+            if missing:
+                print(f"{', '.join(missing)} is not set (.env or environment). No call was made.", file=sys.stderr)
+                return 2
+    except (ConfigError, RunStorageError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     seed = args.seed
     if seed is None and not args.resume:
         seed = random.SystemRandom().randrange(1, 2**31)
@@ -97,12 +108,13 @@ def cmd_run(args: argparse.Namespace, runs_dir: Path = RUNS_DIR, factory=None) -
         print(f"resuming run {args.resume}")
     started = time.perf_counter()
     try:
-        store = run_trial(seed=seed, factory=factory, runs_dir=runs_dir, resume=args.resume)
-    except (ValueError, RunStorageError) as exc:
+        store = run_trial(seed=seed, version=version, factory=factory, runs_dir=runs_dir, resume=args.resume)
+    except (ValueError, ConfigError, RunStorageError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     wall = time.perf_counter() - started
     print(f"run id: {store.run_id}")
+    print(f"version: {version_label(store.data)}")
     print(f"status: {store.status}")
     print(f"seed: {store.data['seed']}")
     print(f"wall-clock time: {wall:.1f}s")
@@ -120,9 +132,10 @@ def cmd_list(args: argparse.Namespace, runs_dir: Path = RUNS_DIR) -> int:
     if not rows:
         print("no saved runs")
         return 0
-    print(f"{'run id':<10}{'date':<21}{'status':<11}provider / model")
+    print(f"{'run id':<10}{'date':<21}{'status':<11}{'version':<32}model")
     for r in rows:
-        print(f"{r['run_id']:<10}{_when(r['created']):<21}{r['status']:<11}{r.get('provider') or '?'} / {r.get('model') or '?'}")
+        print(f"{r['run_id']:<10}{_when(r['created']):<21}{r['status']:<11}"
+              f"{r.get('label') or '?':<32}{r.get('model') or '?'}")
     return 0
 
 
@@ -140,6 +153,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="tribunal", description="The Tribunal: Case TRB-JS-001")
     sub = p.add_subparsers(dest="command", required=True)
     r = sub.add_parser("run", help="run one full trial (or resume one)")
+    r.add_argument("--version", choices=VERSIONS,
+                   help="v1: one model plays all 7 roles (default); v2: 7 different models. A resume keeps its version")
     r.add_argument("--seed", type=int, help="seed for the argument order (default: random, and saved)")
     r.add_argument("--resume", metavar="RUN_ID", help="continue a saved run: only missing or failed agents run")
     r.set_defaults(func=cmd_run)

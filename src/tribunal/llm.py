@@ -1,7 +1,7 @@
 """One thin wrapper around the LLM provider (Gemini, OpenRouter or Anthropic, chosen in config).
 
-* Provider, model, thinking setting, max tokens and retry count come from config.yaml /
-  env vars (``config.llm_settings``). There is no temperature: it is left at the model default.
+* Provider, model, thinking setting, max tokens and retry count come from the roster in
+  config.yaml (``config.roster``), one entry per agent. There is no temperature: it is left at the model default.
 * The API key is read from GEMINI_API_KEY, OPENROUTER_API_KEY or ANTHROPIC_API_KEY (.env
   locally, Streamlit secrets when deployed). Everything provider-specific lives in ``providers.py``.
 * Structured output: the Session 2 JSON Schema is sent in the provider's own format.
@@ -23,7 +23,7 @@ from typing import Any, Callable
 
 from pydantic import BaseModel, ValidationError
 
-from tribunal.config import llm_settings
+from tribunal.config import DEFAULT_VERSION, llm_settings, roster
 from tribunal.providers import (  # noqa: F401  (re-exported for callers and tests)
     ANTHROPIC_UNSUPPORTED as UNSUPPORTED_SCHEMA_KEYS,
     Outcome,
@@ -243,3 +243,8 @@ class LLMClient:
             f"last problem: {last.validation_error}",
             records,
         )
+
+
+def roster_factory(version: str = DEFAULT_VERSION) -> Callable[[str], LLMClient]:
+    """slug -> a new client for the model that plays that role in this version."""
+    return lambda slug: LLMClient(roster(version)[slug])

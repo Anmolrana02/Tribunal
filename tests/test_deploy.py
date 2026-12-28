@@ -59,7 +59,7 @@ def test_demo_runs_are_committed_for_the_hosted_app_to_show():
 def test_the_readme_deploy_section_has_the_exact_steps_and_secrets():
     deploy = README[README.index("## Deploy (Streamlit Community Cloud)"):]
     for needle in ("share.streamlit.io", "Create app", "Anmolrana02/Tribunal", "`main`", "`app.py`",
-                   "Advanced settings", "Python version", "`3.12`", "GEMINI_API_KEY", "GEMINI_MODEL", "ACCESS_CODE",
+                   "Advanced settings", "Python version", "`3.12`", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "ACCESS_CODE",
                    "uv.lock", "requirements.txt", "temporary", "Download this run"):
         assert needle in deploy, needle
 
@@ -68,7 +68,7 @@ def test_every_secret_the_readme_names_is_one_the_app_reads_and_the_example_list
     from tribunal import app_secrets
 
     example = (ROOT / ".streamlit" / "secrets.toml.example").read_text(encoding="utf-8")
-    for name in ("GEMINI_API_KEY", "GEMINI_MODEL", "ACCESS_CODE"):
+    for name in ("GEMINI_API_KEY", "OPENROUTER_API_KEY", "ACCESS_CODE"):
         assert name in README and name in example
         assert name in app_secrets.ENV_NAMES or name == app_secrets.ACCESS_CODE_NAME
 

@@ -19,12 +19,22 @@ Source document: `The Tribunal_ the Jon Snow case asset pack.docx`
 ```
 uv sync                              # install dependencies
 python scripts/install_hooks.py      # once per clone: install the pre-commit hook
-cp .env.example .env                 # then put GEMINI_API_KEY (or ANTHROPIC_API_KEY) in .env
+cp .env.example .env                 # then put GEMINI_API_KEY (v1) and OPENROUTER_API_KEY (v2) in .env
 uv run pytest                        # the mocked test suite (no network)
 ```
 
 The pre-commit hook (`.githooks/pre-commit`) runs the full mocked test suite and blocks the
 commit if any test fails. `install_hooks.py` points git at `.githooks/`; run it once after cloning.
+
+## Two versions
+
+- **v1:** one model plays all 7 roles. **v2:** 7 different models, one per role.
+- Everything else is the same: the prompts, the order of steps, the output formats and the reasoning
+  setting (`medium`). `medium` is the name of a setting and may not mean the same amount of thinking
+  in two different models.
+- The models are chosen in `config.yaml` under `versions`, and nowhere else.
+- Trials saved before the two versions existed are labelled "earlier v1 run, thinking high". They are
+  not the v1 runs to compare with v2.
 
 ## Run the web app
 
@@ -39,6 +49,7 @@ also works for the key. The command line does the same job without the page:
 
 ```
 uv run python -m tribunal.cli run --seed 20261223     # one full trial, saved to runs/
+uv run python -m tribunal.cli run --version v2        # the same trial with 7 different models
 uv run python -m tribunal.cli list                    # saved runs
 uv run python -m tribunal.cli show RUN_ID             # each advocate, then each judge on its own
 ```
@@ -59,7 +70,7 @@ dependency file it finds (`uv.lock` comes before `requirements.txt`), and this r
 
      ```toml
      GEMINI_API_KEY = "your-key-here"
-     GEMINI_MODEL = "gemini-3.8-flash"
+     OPENROUTER_API_KEY = "your-key-here"
      ACCESS_CODE = "a-code-you-choose-and-share-only-with-people-who-may-use-your-quota"
      ```
 

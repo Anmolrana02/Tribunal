@@ -33,6 +33,8 @@ commit if any test fails. `install_hooks.py` points git at `.githooks/`; run it 
   setting (`medium`). `medium` is the name of a setting and may not mean the same amount of thinking
   in two different models.
 - The models are chosen in `config.yaml` under `versions`, and nowhere else.
+- One demo trial of each version is in `runs/`, both with seed 20261228, so each judge saw the arguments in the same
+  order. It is one pair of runs: it shows how the versions can differ, not how they always do.
 - Trials saved before the two versions existed are labelled "earlier v1 run, thinking high". They are
   not the v1 runs to compare with v2.
 
@@ -44,8 +46,8 @@ uv run streamlit run app.py
 
 Open the address it prints (usually http://localhost:8501). Browsing the saved demo trials needs no key.
 To start a new trial from the page, create `.streamlit/secrets.toml` from `.streamlit/secrets.toml.example`
-(it is git-ignored) with your `GEMINI_API_KEY` and an `ACCESS_CODE`. A `.env` file with `GEMINI_API_KEY`
-also works for the key. The command line does the same job without the page:
+(it is git-ignored) with your `GEMINI_API_KEY` (v1), `OPENROUTER_API_KEY` (v2) and an `ACCESS_CODE`. A `.env` file
+also works for the keys. The **Run a trial** page lets you choose v1 or v2 and shows who plays each seat. The command line does the same job without the page:
 
 ```
 uv run python -m tribunal.cli run --seed 20261223     # one full trial, saved to runs/
@@ -77,14 +79,15 @@ dependency file it finds (`uv.lock` comes before `requirements.txt`), and this r
 
    Click **Save**.
 5. Click **Deploy**. The first build takes a few minutes.
-6. Open the app. Check that the **Trials** page shows the two demo trials, and that **Run a trial** asks for
+6. Open the app. Check that the **Trials** page shows the four demo trials (v1, v2, two earlier v1), and that **Run a trial** asks for
    the access code. Put the app's URL here in this README.
 
 What to know about the hosted app:
 
 - **Cost protection.** Reading saved trials is free. A new trial needs the access code (with no `ACCESS_CODE` set, the
   page is closed), runs one at a time per browser session, and is capped for the whole app by `app:` in
-  `config.yaml` (10 new trials a day and 2 at once, by default). These counters live in memory, so they reset
+  `config.yaml` (10 new v1 trials and 3 new v2 trials a day, and 2 at once, by default). A v2 trial also starts only if
+  its worst case fits the OpenRouter budget: our own ceiling and the credit left on the key. These counters live in memory, so they reset
   when the app restarts or wakes up. Keep the access code private, and set a spending limit on the API key.
 - **Runs are temporary.** The server's disk is wiped when the app restarts, so trials made on the hosted app
   disappear. Each trial has a **Download this run (JSON)** button. The demo trials come from the repository

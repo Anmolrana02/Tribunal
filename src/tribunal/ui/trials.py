@@ -15,6 +15,9 @@ from tribunal.storage import RunStorageError, RunStore, list_runs, model_text, r
 from tribunal.ui import common
 
 SELECTED = "selected_run"  # session_state key: the run id shown on this page
+FILTER = "version_filter"
+KINDS = {"all": "All", "v1": "v1 (one model)", "v2": "v2 (7 models)", "earlier": "Earlier v1 (thinking high)"}
+DEMO_ORDER = ("v1", "v2", "earlier")
 
 
 def is_demo(row: dict[str, Any]) -> bool:
@@ -22,14 +25,22 @@ def is_demo(row: dict[str, Any]) -> bool:
     return row.get("source", "cli") != "app"
 
 
+def kind(row: dict[str, Any]) -> str | None:
+    """"v1", "v2", or "earlier" for a run from before the two versions (None: unreadable file)."""
+    return row.get("version") if row.get("label") == row.get("version") else "earlier"
+
+
 def ordered_runs(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Demo runs first, newest first within each group."""
-    return sorted(rows, key=lambda r: (not is_demo(r), -(datetime.fromisoformat(r["created"]).timestamp() if r.get("created") else 0)))
+    """Demo runs first (v1, v2, then the earlier runs), then hosted runs. Newest first in each group."""
+    def group(r: dict[str, Any]) -> int:
+        return DEMO_ORDER.index(kind(r)) if is_demo(r) and kind(r) in DEMO_ORDER else len(DEMO_ORDER)
+
+    return sorted(rows, key=lambda r: (group(r), -(datetime.fromisoformat(r["created"]).timestamp() if r.get("created") else 0)))
 
 
 def run_label(row: dict[str, Any]) -> str:
-    kind = "Demo" if is_demo(row) else "Hosted app"
-    return " · ".join([kind, row.get("label") or "unknown version", common.friendly_time(row.get("created")),
+    origin = "Demo" if is_demo(row) else "Hosted app"
+    return " · ".join([origin, row.get("label") or "unknown version", common.friendly_time(row.get("created")),
                        row["run_id"], row["status"]])
 
 
@@ -53,9 +64,9 @@ def _info_row(data: dict[str, Any]) -> None:
 def _status_banner(data: dict[str, Any]) -> None:
     status, error = data.get("status"), data.get("error")
     if status == "failed":
-        st.error(f"This trial failed. {error or 'No reason was saved.'}")
+        st.error(f"This trial failed. {common.plain(error) if error else 'No reason was saved.'}")
     elif status == "partial":
-        st.warning(f"This trial is partial: some agents failed, and the rest are shown below. {error or ''}")
+        st.warning(f"This trial is partial: some agents failed, and the rest are shown below. {common.plain(error or '')}")
     elif status == "running":
         st.info("This trial is not finished: it is still running, or it was interrupted. "
                 "An interrupted run can be continued with `python -m tribunal.cli run --resume " + str(data.get("run_id")) + "`.")
@@ -74,7 +85,7 @@ def _advocate_card(slug: str, entry: dict[str, Any] | None, seat: dict[str, Any]
             st.caption("This advocate did not run.")
             return
         if entry.get("status") != "ok" or not entry.get("output"):
-            st.error(f"This advocate failed. {entry.get('error') or ''}")
+            st.error(f"This advocate failed. {common.plain(entry.get('error') or '')}")
             return
         o = entry["output"]
         st.markdown(f"**Position.** {o['position']}")
@@ -98,7 +109,7 @@ def _judge_card(slug: str, entry: dict[str, Any] | None, seat: dict[str, Any]) -
             st.caption("This judge did not run.")
             return
         if entry.get("status") != "ok" or not entry.get("output"):
-            st.error(f"This judge failed. {entry.get('error') or ''}")
+            st.error(f"This judge failed. {common.plain(entry.get('error') or '')}")
         else:
             o = entry["output"]
             st.markdown(f"**Verdict: {o['verdict']}**")
@@ -158,14 +169,18 @@ def render() -> None:
     if not rows:
         st.info("There are no saved trials yet. Start one on the **Run a trial** page.")
         return
-    by_id = {r["run_id"]: r for r in rows}
     focus = st.session_state.pop("focus_run", None)  # set by the Run page when a trial has just finished
-    if focus in by_id:
-        st.session_state[SELECTED] = focus
+    if focus in {r["run_id"] for r in rows}:
+        st.session_state[SELECTED], st.session_state[FILTER] = focus, "all"
+    wanted = st.radio("Version", list(KINDS), format_func=KINDS.get, key=FILTER, horizontal=True)
+    by_id = {r["run_id"]: r for r in rows if wanted in ("all", kind(r))}
+    if not by_id:
+        st.info("There are no saved trials of this version yet.")
+        return
     if st.session_state.get(SELECTED) not in by_id:
-        st.session_state[SELECTED] = rows[0]["run_id"]
+        st.session_state[SELECTED] = next(iter(by_id))
     st.selectbox("Saved trial", list(by_id), format_func=lambda rid: run_label(by_id[rid]), key=SELECTED,
-                 help="Demo trials come first, newest first.")
+                 help="Demo trials come first: v1, v2, then the earlier v1 runs.")
     row = by_id[st.session_state[SELECTED]]
     if not is_demo(row):
         st.caption(common.TEMPORARY_NOTE)

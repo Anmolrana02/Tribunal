@@ -13,6 +13,7 @@ import streamlit as st
 
 from tribunal import app_secrets
 from tribunal.assets import ADVOCATE_SLUGS, JUDGE_SLUGS, Assets, load_all
+from tribunal.config import roster
 from tribunal.storage import RUNS_DIR
 
 CASE_ID = "TRB-JS-001"
@@ -25,6 +26,10 @@ TEMPORARY_NOTE = (
     "Runs made on the hosted app are temporary: the server's disk is wiped when the app restarts. "
     "Download a run (JSON) if you want to keep it."
 )
+
+# vendor part of an OpenRouter model name -> the model family, as a reader knows it
+FAMILIES = {"google": "Google", "meta": "Meta", "minimax": "MiniMax", "moonshotai": "Moonshot AI",
+            "openai": "OpenAI", "stepfun": "StepFun", "x-ai": "xAI"}
 
 
 def bootstrap() -> None:
@@ -52,6 +57,23 @@ def names() -> dict[str, str]:
 def sides() -> dict[str, str]:
     a = assets()
     return {s: a.advocates[s].side for s in ADVOCATE_SLUGS}
+
+
+def roster_rows(version: str, families: bool = False) -> list[dict[str, str]]:
+    """One row per seat, from config.yaml: who plays it in this version."""
+    rows = []
+    for slug, seat in roster(version).items():
+        row = {"Seat": names()[slug], "Model": seat["model"]}
+        if families:
+            vendor = seat["model"].split("/")[0]
+            row["Family"] = FAMILIES.get(vendor, vendor)
+        rows.append(row)
+    return rows
+
+
+def plain(text: str) -> str:
+    """An error message as it is: Streamlit would read the text between two dollar signs as a formula."""
+    return text.replace("$", "\\$")
 
 
 def friendly_time(iso: str | None) -> str:

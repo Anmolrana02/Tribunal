@@ -3,11 +3,12 @@ import json
 import os
 
 import pytest
-from app_helpers import BANNED, all_text, app, make_run
+from app_helpers import BANNED, all_text, app, copy_earlier_run, make_run, make_v2_run
 from helpers import GEMINI_KIT
 from test_graph import BAD_ADVOCATE, BAD_JUDGE
 
 from tribunal.assets import ADVOCATE_SLUGS, JUDGE_SLUGS
+from tribunal.config import roster
 
 
 @pytest.fixture(autouse=True)
@@ -182,6 +183,105 @@ def test_demo_runs_come_first_and_hosted_runs_say_they_are_temporary(tmp_path):
     assert "Runs made on the hosted app are temporary" in all_text(at)
 
 
+def three_kinds(folder):
+    """v2 first and v1 last in time, so the order on the page cannot come from the dates alone."""
+    earlier = copy_earlier_run(folder)
+    v1 = make_run(folder, seed=1).run_id
+    v2 = make_v2_run(folder).run_id
+    return v1, v2, earlier
+
+
+def test_demo_runs_are_ordered_v1_then_v2_then_the_earlier_runs_and_each_has_its_label(tmp_path):
+    v1, v2, earlier = three_kinds(tmp_path)
+    hosted = make_v2_run(tmp_path, source="app").run_id
+    at = app(tmp_path).run()
+    options = list(at.selectbox[0].options)
+    assert [next(i for i in (v1, v2, earlier, hosted) if i in o) for o in options] == [v1, v2, earlier, hosted]
+    assert "Demo · v1 · " in options[0] and "Demo · v2 · " in options[1] and "Hosted app · v2 · " in options[3]
+    assert "Demo · earlier v1 run, thinking high · " in options[2]
+
+
+def test_the_version_filter_shows_only_that_version(tmp_path):
+    v1, v2, earlier = three_kinds(tmp_path)
+    at = app(tmp_path).run()
+    assert len(at.selectbox[0].options) == 3
+    for wanted, run_id, label in (("v1", v1, "v1"), ("v2", v2, "v2"), ("earlier", earlier, "earlier v1 run, thinking high")):
+        at = at.radio(key="version_filter").set_value(wanted).run()
+        assert not at.exception
+        [option] = at.selectbox[0].options
+        assert run_id in option and at.selectbox[0].value == run_id
+        text = all_text(at)
+        assert f"**Version**  \n{label}" in text and not BANNED.search(text)
+    assert len(at.radio(key="version_filter").set_value("all").run().selectbox[0].options) == 3
+
+
+def test_a_filter_with_no_runs_says_so(tmp_path):
+    make_run(tmp_path)
+    at = app(tmp_path).run()
+    at = at.radio(key="version_filter").set_value("v2").run()
+    assert not at.exception and any("no saved trials of this version" in i.value for i in at.info) and not at.selectbox
+
+
+def test_every_card_names_its_model_in_every_kind_of_run(tmp_path):
+    v1, v2, earlier = three_kinds(tmp_path)
+    at = app(tmp_path).run()
+    for run_id in (v1, v2, earlier):
+        at = at.selectbox[0].select(run_id).run()
+        cards = [text_of_block(c) for c in at.columns if "#### " in text_of_block(c)]
+        assert len(cards) == 7 and all(c.count("Played by ") == 1 for c in cards)
+        names = [next(l for l in c.splitlines() if l.startswith("Played by ")) for c in cards]
+        if run_id == v2:
+            assert names == [f"Played by openrouter / {s['model']}" for s in roster("v2").values()] and len(set(names)) == 7
+        else:
+            assert set(names) == {"Played by gemini / gemini-3.8-flash"}
+
+
+def test_the_about_page_explains_the_two_versions_with_the_v2_roster(tmp_path):
+    from tribunal.ui.common import FAMILIES
+
+    at = app(tmp_path).run().switch_page("app_pages/about.py").run()
+    text, table = all_text(at), at.table[0].value
+    assert list(table.columns) == ["Seat", "Model", "Family"]
+    assert list(table["Model"]) == [s["model"] for s in roster("v2").values()]
+    assert len(set(table["Family"])) == 7 and set(table["Family"]) <= set(FAMILIES.values())
+    for same in ("the charge sheet", "the profiles", "the sequence", "the output formats", "the reasoning setting (`medium`)"):
+        assert same in text
+
+
+def test_the_fr10_words_are_found_but_not_inside_other_words():
+    for bad in ("the tally", "Tally: 2", "a tallied result", "2-1 for Jon", "majority", "two of three judges", "combined verdict"):
+        assert BANNED.search(bad), bad
+    for fine in ("she acted brutally", "it is totally unclear", "a mentally hard choice"):
+        assert not BANNED.search(fine), fine
+
+
+def strings(node) -> list[str]:
+    """Every sentence an agent wrote (not the short tags and verdict words)."""
+    if isinstance(node, str):
+        return [node] if len(node) > 20 else []
+    return [s for child in (node.values() if isinstance(node, dict) else node) for s in strings(child)]
+
+
+def test_the_repos_own_runs_render_and_say_no_tally():
+    """The real demo runs, with real model names and real rulings."""
+    from app_helpers import ROOT
+
+    at = app(ROOT / "runs").run()
+    kinds = [o.split(" · ")[1] for o in at.selectbox[0].options]
+    assert kinds == ["v1", "v2"] + ["earlier v1 run, thinking high"] * 2
+    for i in range(4):
+        at = at.selectbox[0].select_index(i).run()
+        assert not at.exception
+        page, run_id = all_text(at), at.selectbox[0].value
+        [path] = (ROOT / "runs").glob(f"*_{run_id}.json")
+        said = sorted((s for e in json.loads(path.read_text(encoding="utf-8"))["agents"].values()
+                       for s in strings(e["output"])), key=len, reverse=True)
+        assert len(said) > 50 and all(s in page for s in said)
+        for sentence in said:  # an advocate may say "consensus"; the app around it may not
+            page = page.replace(sentence, "")
+        assert not BANNED.search(page), BANNED.search(page)
+
+
 def test_the_run_json_can_be_downloaded(tmp_path):
     store = make_run(tmp_path)
     at = app(tmp_path).run()
@@ -262,6 +362,8 @@ def test_every_page_renders_with_and_without_saved_runs_and_says_no_tally(tmp_pa
     make_run(full)
     make_run(full, script={"judge_b_mill": [BAD_JUDGE] * 3}, seed=2)
     make_run(full, script={"tyrion": [BAD_ADVOCATE] * 3}, seed=3, source="app")
+    make_v2_run(full)
+    copy_earlier_run(full)
     at = app(full).run().switch_page(page).run()
     assert not at.exception, page
     assert not BANNED.search(all_text(at))

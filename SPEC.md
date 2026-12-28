@@ -90,7 +90,7 @@ fact ID that does not exist fails validation.
 | FR6 | Argument order is shuffled per judge, seeded and recorded |
 | FR7 | Each trial is saved as JSON with prompts, raw and parsed outputs, retries, model settings, tokens, latency and git commit |
 | FR8 | One CLI command runs a full trial, and a failed trial can be resumed from saved state |
-| FR9 | The web app shows saved trials and can start a new trial |
+| FR9 | The web app shows saved trials (filtered by version, with the model on every card) and can start a new v1 or v2 trial |
 | FR10 | No code path computes or displays a majority or combined verdict |
 | FR11 | A trial runs as v1 (one model for all 7 roles) or v2 (7 different models). Both get identical prompts and the same reasoning setting, and the run record stores the version and every agent's provider and model |
 | FR12 | OpenRouter spending is limited by our own budget and by the credit OpenRouter reports for the key, both checked before every call, and every call's cost is recorded |
@@ -143,6 +143,7 @@ repo with the first build commits (project setup and assets split out).
 | 7 | Thu 24 | Evaluation | Results table is in the README |
 | 8 | Thu 24, by 20:00 | Polish, README, final deploy | Fresh clone runs from the README |
 | 9 | Mon 28 | Two versions: roster, OpenRouter, budget guard, v2 candidates | v1 and v2 differ only in models (tested); the user picks the v2 roster |
+| 10 | Mon 28 | First live runs of v1 and v2, both versions in the web app | A demo run of each version is saved; the app starts and shows both |
 
 ## 11. Known risks and decisions
 
@@ -159,6 +160,8 @@ repo with the first build commits (project setup and assets split out).
   usage and remaining credit from `GET /api/v1/key` as the source of truth, with reservations for
   calls in flight. If the endpoint cannot be reached it adds up our saved calls, as before.
   `budget.openrouter_usd` (4.50) stays as our own lower ceiling.
+- **2026-12-28 (Session 10): the web app starts both versions.** v2 has its own daily cap
+  (`app.daily_trial_cap_v2`, 3) and starts only if a whole trial's worst case fits the budget.
 - **2026-12-28 (Session 9): two versions required.** The professor published an updated asset
   pack (SHA-256 `d3e4d486cb9e06a751cda38d5153975ec6bbb15522809c1d8783901e3bb3d916`, replacing
   `ff1af5391fb35dd5c4d53f330e1485a8aa0fc34d9c0fbc2f9863e8835c5c6ab4`). The only change is the "Two

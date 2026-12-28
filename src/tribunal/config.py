@@ -185,7 +185,7 @@ def budget_limit(cfg: dict[str, Any] | None = None) -> float:
     return float(value)
 
 
-APP_KEYS = ("daily_trial_cap", "max_concurrent_trials", "max_wrong_codes")
+APP_KEYS = ("daily_trial_cap", "daily_trial_cap_v2", "max_concurrent_trials", "max_wrong_codes")
 
 
 def app_settings(cfg: dict[str, Any] | None = None) -> dict[str, int]:

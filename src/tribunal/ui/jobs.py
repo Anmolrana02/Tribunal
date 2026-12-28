@@ -11,6 +11,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from tribunal.assets import ADVOCATE_SLUGS, JUDGE_SLUGS
+from tribunal.config import DEFAULT_VERSION
 from tribunal.graph import ClientFactory, run_trial
 from tribunal.storage import redact_keys as scrub
 from tribunal.ui.limits import TrialLimits
@@ -20,8 +21,8 @@ AGENTS = (*ADVOCATE_SLUGS, *JUDGE_SLUGS)
 
 class TrialJob:
     def __init__(self, seed: int, factory: ClientFactory, runs_dir: Path, limits: TrialLimits,
-                 runner: Callable[..., object] = run_trial):
-        self.seed = seed
+                 runner: Callable[..., object] = run_trial, version: str = DEFAULT_VERSION):
+        self.seed, self.version = seed, version
         self._factory, self._runs_dir, self._limits, self._runner = factory, runs_dir, limits, runner
         self._lock = threading.Lock()
         self._states = {slug: "waiting" for slug in AGENTS}
@@ -39,7 +40,7 @@ class TrialJob:
 
     def _work(self) -> None:
         try:
-            store = self._runner(seed=self.seed, factory=self._factory, runs_dir=self._runs_dir,
+            store = self._runner(seed=self.seed, version=self.version, factory=self._factory, runs_dir=self._runs_dir,
                                  progress=self._on_progress, source="app")
             with self._lock:
                 self._status, self._error, self._run_id = store.status, store.data.get("error"), store.run_id
@@ -47,7 +48,7 @@ class TrialJob:
             with self._lock:
                 self._status, self._error = "crashed", scrub(f"{type(exc).__name__}: {exc}")
         finally:
-            self._limits.finish()
+            self._limits.finish(self.version)
 
     # -- what the page reads -------------------------------------------------------------
     @property

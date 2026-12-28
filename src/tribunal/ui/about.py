@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import streamlit as st
 
+from tribunal.config import load_config
 from tribunal.ui import common
 
 PIPELINE = """
@@ -52,6 +53,19 @@ def render() -> None:
         "(in an order shuffled separately for each judge and recorded) and the verdict format.\n"
         "4. Each judge gives exactly one of two verdicts, **JUSTIFIED** or **NOT JUSTIFIED**, with its main "
         "principle, reasons, strongest objection and the doubt that could flip its ruling."
+    )
+    st.subheader("Two versions")
+    st.markdown(
+        "The same trial exists in two versions.\n\n"
+        f"- **v1:** one model, `{common.roster_rows('v1')[0]['Model']}`, plays all seven roles.\n"
+        "- **v2:** seven different models, each from a different family, play one role each:"
+    )
+    st.table(common.roster_rows("v2", families=True))
+    st.markdown(
+        "Everything else is the same in both: the charge sheet, the profiles, the sequence, the output formats and "
+        f"the reasoning setting (`{load_config()['versions']['reasoning']}`). That setting is a name: two models set "
+        "to it may not think equally long, and answers also change from run to run. One trial of each version shows "
+        "how they can differ, not how they always do."
     )
     st.subheader("The rules that never bend")
     st.markdown(

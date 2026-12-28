@@ -12,13 +12,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_repo_app_settings_are_positive_integers():
     s = app_settings()
-    assert s == {"daily_trial_cap": 10, "max_concurrent_trials": 2, "max_wrong_codes": 5}
+    assert s == {"daily_trial_cap": 10, "daily_trial_cap_v2": 3, "max_concurrent_trials": 2, "max_wrong_codes": 5}
 
 
 @pytest.mark.parametrize("bad", [0, -1, "5", None, 2.5, True])
 def test_bad_app_settings_are_refused(bad):
-    for key in ("daily_trial_cap", "max_concurrent_trials", "max_wrong_codes"):
-        cfg = {"app": {"daily_trial_cap": 1, "max_concurrent_trials": 1, "max_wrong_codes": 1}}
+    for key in ("daily_trial_cap", "daily_trial_cap_v2", "max_concurrent_trials", "max_wrong_codes"):
+        cfg = {"app": {"daily_trial_cap": 1, "daily_trial_cap_v2": 1, "max_concurrent_trials": 1, "max_wrong_codes": 1}}
         cfg["app"][key] = bad
         with pytest.raises(ConfigError, match=key):
             app_settings(cfg)

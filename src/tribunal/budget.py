@@ -43,6 +43,15 @@ def estimate_usd(prompt_bytes: int, max_tokens: int, price_in: float, price_out:
     return (prompt_bytes / 2 * price_in + max_tokens * price_out) / 1e6 * SAFETY_FACTOR
 
 
+TRIAL_REQUEST_BYTES = 40_000  # more than any request of a trial, the judges' included (tested on the v2 demo run)
+
+
+def trial_estimate(seats: dict[str, dict[str, Any]]) -> float:
+    """A cautious ceiling for one whole trial, one call per role. 0 if no role is played through OpenRouter."""
+    return sum(estimate_usd(TRIAL_REQUEST_BYTES, s["max_tokens"], s["price_in"], s["price_out"])
+               for s in seats.values() if s["provider"] == METERED)
+
+
 # --- what OpenRouter says about the key --------------------------------------------------------------
 
 class KeyCredit(NamedTuple):

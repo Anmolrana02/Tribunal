@@ -59,6 +59,8 @@ def test_resume_through_the_cli(kit, tmp_path, capsys):
 
 
 def test_run_without_a_key_stops_before_any_call(kit, tmp_path, monkeypatch, capsys):
+    if kit.name == "openrouter":
+        pytest.skip("OpenRouter is chosen by the roster, not by llm.provider")
     monkeypatch.setenv("TRIBUNAL_PROVIDER", kit.name)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)

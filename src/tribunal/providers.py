@@ -34,6 +34,8 @@ class Reply:
     cache_read_input_tokens: int = 0
     cache_creation_input_tokens: int = 0
     problem: str | None = None  # why the attempt failed, in plain words (when outcome != "ok")
+    cost_usd: float | None = None  # what the provider says the call cost (OpenRouter only)
+    host: str | None = None  # OpenRouter: the company that served the model for this call
 
 
 RETRYABLE_STATUS = frozenset({408, 429, 500, 502, 503, 504, 529})
@@ -394,7 +396,191 @@ class GeminiProvider(Provider):
         return None
 
 
-PROVIDERS: dict[str, type[Provider]] = {"gemini": GeminiProvider, "anthropic": AnthropicProvider}
+# --- OpenRouter ---------------------------------------------------------------------------
+#
+# Chat Completions over plain HTTP (docs read 2026-12-28: structured outputs, reasoning tokens,
+# usage accounting, provider routing, errors). One model per request, never a list of models, so
+# OpenRouter cannot answer with another model. It may pick another host for the same model; the
+# host is recorded.
+
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+
+# Errors that mean "declined" or "cut off": a failed attempt, like Gemini's SAFETY or MAX_TOKENS.
+OPENROUTER_REFUSAL_TYPES = frozenset({"refusal", "content_policy_violation"})
+OPENROUTER_LENGTH_TYPES = frozenset({"max_tokens_exceeded"})
+OPENROUTER_FINISH: dict[str, Outcome] = {"stop": "ok", "length": "max_tokens", "content_filter": "refusal"}
+
+
+class OpenRouterError(Exception):
+    """An error OpenRouter reported, with an HTTP error status or inside a 200 body."""
+
+    def __init__(self, status: int | None, message: str, *, error_type: str | None = None,
+                 limit_source: str | None = None, retry_after_s: float | None = None,
+                 cost_usd: float | None = None):
+        super().__init__(f"{status} {error_type or 'error'}: {message}")
+        self.status, self.error_type, self.limit_source = status, error_type, limit_source
+        self.retry_after_s, self.cost_usd = retry_after_s, cost_usd
+
+
+def _openrouter_error(body: dict[str, Any]) -> dict[str, Any] | None:
+    """The error in a body: at the top level, or on the first choice next to partial content."""
+    choices = body.get("choices") or [{}]
+    err = body.get("error") or (choices[0] or {}).get("error")
+    if err is None:
+        return None
+    return err if isinstance(err, dict) else {"message": str(err)}
+
+
+def _openrouter_declined(err: dict[str, Any]) -> Outcome | None:
+    """"refusal" or "max_tokens" if this error is really the model's or a filter's answer."""
+    meta = err.get("metadata") or {}
+    kind = meta.get("error_type")
+    if kind in OPENROUTER_REFUSAL_TYPES or "flagged_input" in meta:  # the last: a moderation 403
+        return "refusal"
+    return "max_tokens" if kind in OPENROUTER_LENGTH_TYPES else None
+
+
+def openrouter_check(status: int, headers: Any, body: Any) -> dict[str, Any]:
+    """The response body, or ``OpenRouterError``. A refusal or cut-off comes back as a body."""
+    if not isinstance(body, dict):
+        raise OpenRouterError(status if status >= 400 else 502, "the reply was not a JSON object",
+                              retry_after_s=_retry_after(headers))
+    err = _openrouter_error(body)
+    if err is None and status < 400:
+        return body
+    err = err or {"message": "no error details"}
+    if _openrouter_declined(err):
+        return body
+    meta = err.get("metadata") or {}
+    code = err.get("code")
+    raise OpenRouterError(
+        code if isinstance(code, int) else status if status >= 400 else 502,
+        str(err.get("message")), error_type=meta.get("error_type"), limit_source=meta.get("limit_source"),
+        retry_after_s=_retry_after(headers), cost_usd=(body.get("usage") or {}).get("cost"),
+    )
+
+
+class OpenRouterProvider(Provider):
+    name = "openrouter"
+    api_key_env = "OPENROUTER_API_KEY"
+
+    def make_create(self, transport: Any = None) -> Callable[..., Any]:
+        import os
+
+        import httpx
+
+        load_env()
+        key = os.environ.get(self.api_key_env)
+        if not key:
+            raise RuntimeError(f"{self.api_key_env} is not set (.env or environment)")
+        # httpx has no retries of its own here: every wait is ours (llm.py) and is recorded.
+        http = httpx.Client(timeout=REQUEST_TIMEOUT_MS / 1000, transport=transport,
+                            headers={"Authorization": f"Bearer {key}"})
+
+        def create(**request: Any) -> dict[str, Any]:
+            response = http.post(OPENROUTER_URL, json=request)
+            try:
+                body = response.json()
+            except ValueError:
+                body = None
+            return openrouter_check(response.status_code, response.headers, body)
+
+        return create
+
+    def build_request(
+        self, system: str, messages: list[Any], schema: dict[str, Any], depth: str | None = None
+    ) -> dict[str, Any]:
+        s = self.settings
+        return {
+            "model": s["model"],
+            "messages": [{"role": "system", "content": system}, *messages],
+            "max_tokens": s["max_tokens"],
+            "reasoning": {"effort": depth or s["reasoning_effort"]},
+            "response_format": {
+                "type": "json_schema",
+                # The same reduced schema for every model: strict modes differ in what they accept.
+                "json_schema": {"name": "tribunal_output", "strict": True, "schema": to_wire_schema(schema)},
+            },
+            "provider": {
+                "require_parameters": True,  # only hosts that support the schema and the reasoning setting
+                # never a host dearer than the price in config, so the cost estimate holds
+                "max_price": {"prompt": s["price_in"], "completion": s["price_out"]},
+            },
+        }
+
+    def interpret(self, response: dict[str, Any]) -> Reply:
+        choices = response.get("choices") or []
+        choice = choices[0] if choices else {}
+        message = choice.get("message") or {}
+        finish, native = choice.get("finish_reason"), choice.get("native_finish_reason")
+        text = message.get("content") or None
+        err = _openrouter_error(response)
+        problem = None
+        if err is not None:
+            outcome: Outcome = _openrouter_declined(err) or "other_stop"
+            finish = finish or (err.get("metadata") or {}).get("error_type") or "error"
+            problem = f"OpenRouter reported {finish!r}: {err.get('message')}"
+        elif not choices:
+            outcome, problem = "other_stop", "the response had no choices"
+        elif message.get("refusal"):
+            outcome, problem = "refusal", f"the model refused: {message['refusal']}"
+        else:
+            outcome = OPENROUTER_FINISH.get(finish or "", "other_stop")
+            if outcome != "ok":
+                problem = f"the model stopped with finish_reason {finish!r} (native: {native!r})"
+            elif text is None:
+                outcome, problem = "other_stop", "the model stopped normally but the reply was empty"
+        usage = response.get("usage") or {}
+        reasoning = int((usage.get("completion_tokens_details") or {}).get("reasoning_tokens") or 0)
+        completion = int(usage.get("completion_tokens") or 0)
+        prompt = usage.get("prompt_tokens_details") or {}
+        cost = usage.get("cost")
+        return Reply(
+            text=text,
+            stop_reason=finish,
+            outcome=outcome,
+            model=response.get("model") or self.settings["model"],
+            request_id=response.get("id"),
+            raw=copy.deepcopy(response),
+            input_tokens=int(usage.get("prompt_tokens") or 0),
+            output_tokens=max(0, completion - reasoning),  # completion_tokens includes the reasoning
+            thinking_tokens=reasoning,
+            cache_read_input_tokens=int(prompt.get("cached_tokens") or 0),
+            cache_creation_input_tokens=int(prompt.get("cache_write_tokens") or 0),
+            problem=problem,
+            cost_usd=float(cost) if cost is not None else None,
+            host=response.get("provider"),
+        )
+
+    def user_message(self, text: str) -> dict[str, Any]:
+        return {"role": "user", "content": text}
+
+    def assistant_message(self, response: dict[str, Any]) -> dict[str, Any]:
+        """The model's turn with its reasoning unchanged: the full blocks, else the plain string."""
+        message = response["choices"][0]["message"]
+        out = {"role": "assistant", "content": message.get("content") or ""}
+        for key in ("reasoning_details", "reasoning"):
+            if message.get(key):
+                out[key] = copy.deepcopy(message[key])
+                break
+        return out
+
+    def is_api_error(self, exc: Exception) -> bool:
+        return isinstance(exc, (OpenRouterError, *_transport_errors()))
+
+    def transient(self, exc: Exception) -> Transient | None:
+        if isinstance(exc, _transport_errors()):
+            return Transient(None)
+        if isinstance(exc, OpenRouterError):
+            in_flight = exc.status == 402 and exc.limit_source == "openrouter_in_flight_budget"
+            if exc.status in RETRYABLE_STATUS or in_flight:  # any other 402 means no credits: stop
+                return Transient(exc.status, exc.retry_after_s)
+        return None
+
+
+PROVIDERS: dict[str, type[Provider]] = {
+    "gemini": GeminiProvider, "anthropic": AnthropicProvider, "openrouter": OpenRouterProvider,
+}
 
 
 def get_provider(settings: dict[str, Any]) -> Provider:

@@ -93,9 +93,9 @@ def test_record_holds_the_audit_fields(kit):
     assert rec.agent == "jon_snow" and rec.attempt == 1 and rec.provider == kit.name
     assert rec.model == kit.settings["model"]
     assert rec.text == json.dumps(VALID)
-    assert rec.stop_reason in ("end_turn", "STOP") and rec.outcome == "ok"
+    assert rec.stop_reason in ("end_turn", "STOP", "stop") and rec.outcome == "ok"
     assert (rec.input_tokens, rec.output_tokens) == (1234, 567)
-    assert rec.thinking_tokens == (89 if kit.name == "gemini" else 0)
+    assert rec.thinking_tokens == (0 if kit.name == "anthropic" else 89)
     assert rec.request_id
     assert rec.latency_s >= 0 and rec.timestamp.endswith("+00:00")
     assert rec.response is not None
@@ -108,8 +108,8 @@ def test_record_keeps_what_was_sent_even_if_messages_change_later(kit):
     messages = [c.provider.user_message("USER")]
     _, rec = c.call(system="S", messages=messages, schema=SCHEMA)
     messages.append(c.provider.user_message("later"))
-    sent = rec.request["messages" if kit.name == "anthropic" else "contents"]
-    assert len(sent) == 1
+    sent = rec.request["contents" if kit.name == "gemini" else "messages"]
+    assert len([m for m in sent if m["role"] != "system"]) == 1
 
 
 def test_the_model_that_answered_is_recorded(kit):

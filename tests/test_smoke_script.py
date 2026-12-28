@@ -31,7 +31,7 @@ def test_smoke_saves_outputs_records_and_totals(kit, tmp_path):
     t = on_disk["totals"]
     assert t["calls"] == 5 and t["retries"] == 1
     assert (t["first_try_valid"], t["advocates_run"]) == (3, 4)  # tyrion needed a retry
-    thinking = 10 if kit.name == "gemini" else 0
+    thinking = 0 if kit.name == "anthropic" else 10
     assert t["thinking_tokens"] == thinking
     assert t["total_tokens"] == 5 * 150 + thinking
     assert on_disk["advocates"]["tyrion"]["output"]["agent"]["name"] == "Tyrion Lannister"

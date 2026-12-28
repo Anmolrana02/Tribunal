@@ -27,10 +27,11 @@ from tribunal.config import REPO_ROOT
 from tribunal.llm import CallRecord
 
 RUNS_DIR = REPO_ROOT / "runs"
-KEY_ENV_NAMES = ("GEMINI_API_KEY", "ANTHROPIC_API_KEY")
+KEY_ENV_NAMES = ("GEMINI_API_KEY", "ANTHROPIC_API_KEY", "OPENROUTER_API_KEY")
 # Shapes of real keys, anchored to a token start (an opaque base64 string can contain "sk-").
 KEY_SHAPES = (
     re.compile(r"(?<![A-Za-z0-9_-])sk-ant-[A-Za-z0-9_-]{20,}"),
+    re.compile(r"(?<![A-Za-z0-9_-])sk-or-[A-Za-z0-9_-]{20,}"),
     re.compile(r"(?<![A-Za-z0-9_-])AIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])"),
 )
 STATUSES = ("running", "ok", "partial", "failed")
@@ -49,8 +50,9 @@ def prompt_hash(system: str, user: str) -> str:
 
 
 def usage(records: list[CallRecord | dict]) -> dict[str, Any]:
-    """Tokens, retries and latency over one agent's calls. Gemini reports thinking apart."""
+    """Tokens, retries, latency and reported cost over one agent's calls."""
     rs = [r if isinstance(r, dict) else r.model_dump(mode="json") for r in records]
+    costs = [r["cost_usd"] for r in rs if r.get("cost_usd") is not None]
     return {
         "calls": len(rs),
         "validation_retries": sum(1 for r in rs if r["attempt"] > 1),
@@ -60,6 +62,7 @@ def usage(records: list[CallRecord | dict]) -> dict[str, Any]:
         "thinking_tokens": sum(r["thinking_tokens"] for r in rs),
         "total_tokens": sum(r["input_tokens"] + r["output_tokens"] + r["thinking_tokens"] for r in rs),
         "latency_s": round(sum(r["latency_s"] for r in rs), 2),
+        "cost_usd": round(sum(costs), 6) if costs else None,  # None: the provider reports no cost
     }
 
 

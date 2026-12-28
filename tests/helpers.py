@@ -105,6 +105,37 @@ def make_gemini_response(
     )
 
 
+# --- OpenRouter fakes ---------------------------------------------------------------------
+
+OPENROUTER_SETTINGS = {
+    "provider": "openrouter",
+    "model": "vendor-a/model-a",
+    "reasoning_effort": "high",
+    "max_tokens": 16000,
+    "max_validation_retries": 2,
+    "price_in": 1.0,
+    "price_out": 5.0,
+}
+
+
+def make_openrouter_body(text=None, *, finish_reason: str | None = "stop", prompt_tokens: int = 100,
+                         output_tokens: int = 50, reasoning_tokens: int = 0, model: str = "vendor-a/model-a",
+                         cost: float | None = 0.001, message: dict | None = None, **top) -> dict:
+    """A Chat Completions body as OpenRouter documents it: completion_tokens includes the reasoning."""
+    if isinstance(text, dict):
+        text = json.dumps(text)
+    return {
+        "id": "gen-test", "model": model, "provider": "HostCo", "object": "chat.completion",
+        "choices": [{"index": 0, "finish_reason": finish_reason, "native_finish_reason": finish_reason,
+                     "message": {"role": "assistant", "content": text, **(message or {})}}],
+        "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": output_tokens + reasoning_tokens,
+                  "total_tokens": prompt_tokens + output_tokens + reasoning_tokens,
+                  "completion_tokens_details": {"reasoning_tokens": reasoning_tokens},
+                  "prompt_tokens_details": {"cached_tokens": 0}, "cost": cost},
+        **top,
+    }
+
+
 # --- one kit per provider, so the same tests run against both ----------------------------
 
 class Kit:
@@ -120,6 +151,10 @@ class Kit:
             reason = {"ok": "end_turn", "refusal": "refusal", "max_tokens": "max_tokens", "other": "pause_turn"}[stop]
             return make_message(text, stop_reason=reason, input_tokens=input_tokens, output_tokens=output_tokens,
                                 model=model or self.settings["model"])
+        if self.name == "openrouter":
+            reason = {"ok": "stop", "refusal": "content_filter", "max_tokens": "length", "other": "error"}[stop]
+            return make_openrouter_body(text, finish_reason=reason, prompt_tokens=input_tokens, output_tokens=output_tokens,
+                                        reasoning_tokens=thinking_tokens, model=model or self.settings["model"])
         reason = {"ok": "STOP", "refusal": "SAFETY", "max_tokens": "MAX_TOKENS", "other": "OTHER"}[stop]
         return make_gemini_response(text, finish_reason=reason, prompt_tokens=input_tokens,
                                     candidate_tokens=output_tokens, thoughts_tokens=thinking_tokens,
@@ -133,6 +168,8 @@ class Kit:
                 c = m["content"]
                 text = c if isinstance(c, str) else "".join(b.get("text", "") for b in c)
                 out.append((m["role"], text))
+        elif self.name == "openrouter":
+            out = [(m["role"], m["content"]) for m in request["messages"] if m["role"] != "system"]
         else:
             for c in request["contents"]:
                 role = "assistant" if c.role == "model" else c.role
@@ -140,6 +177,8 @@ class Kit:
         return out
 
     def system_of(self, request: dict) -> str:
+        if self.name == "openrouter":
+            return request["messages"][0]["content"]
         return request["system"] if self.name == "anthropic" else request["config"].system_instruction
 
     def settings_with(self, **overrides) -> dict:
@@ -148,28 +187,32 @@ class Kit:
     # -- reading what was sent, the same way for both providers --
     @property
     def depth_key(self) -> str:
-        return "effort" if self.name == "anthropic" else "thinking_level"
+        return {"anthropic": "effort", "gemini": "thinking_level", "openrouter": "reasoning_effort"}[self.name]
 
     def model_of(self, request: dict) -> str:
         return request["model"]
 
     def max_tokens_of(self, request: dict) -> int:
-        return request["max_tokens"] if self.name == "anthropic" else request["config"].max_output_tokens
+        return request["config"].max_output_tokens if self.name == "gemini" else request["max_tokens"]
 
     def depth_of(self, request: dict) -> str:
         if self.name == "anthropic":
             return request["output_config"]["effort"]
+        if self.name == "openrouter":
+            return request["reasoning"]["effort"]
         return request["config"].thinking_config.thinking_level.value.lower()
 
     def sampling_of(self, request: dict) -> set[str]:
         names = {"temperature", "top_p", "top_k"}
-        if self.name == "anthropic":
+        if self.name != "gemini":
             return names & set(request)
         return {n for n in names if getattr(request["config"], n) is not None}
 
     def schema_of(self, request: dict) -> dict:
         if self.name == "anthropic":
             return request["output_config"]["format"]["schema"]
+        if self.name == "openrouter":
+            return request["response_format"]["json_schema"]["schema"]
         return request["config"].response_json_schema
 
     def everything(self, request: dict) -> str:
@@ -182,6 +225,10 @@ class Kit:
             import httpx2 as httpx
 
             return anthropic.APIConnectionError(request=httpx.Request("POST", "https://api.anthropic.com"))
+        if self.name == "openrouter":
+            import httpx
+
+            return httpx.ConnectError("connection refused")
         from google.genai import errors
 
         return errors.ServerError(503, {"error": {"message": "unavailable", "status": "UNAVAILABLE"}})
@@ -197,6 +244,13 @@ def _status_error(self, code: int, retry_after: str | None = None) -> Exception:
         import anthropic
 
         return anthropic.APIStatusError("status error", response=response, body=None)
+    if self.name == "openrouter":
+        from tribunal.providers import OpenRouterError, openrouter_check
+
+        try:
+            openrouter_check(code, headers, {"error": {"code": code, "message": "status error"}})
+        except OpenRouterError as exc:
+            return exc
     from google.genai import errors
 
     return errors.APIError(code, {"error": {"message": "status error"}}, response)
@@ -206,7 +260,8 @@ Kit.status_error = _status_error
 
 ANTHROPIC_KIT = Kit("anthropic", SETTINGS)
 GEMINI_KIT = Kit("gemini", GEMINI_SETTINGS)
-KITS = [ANTHROPIC_KIT, GEMINI_KIT]
+OPENROUTER_KIT = Kit("openrouter", OPENROUTER_SETTINGS)
+KITS = [ANTHROPIC_KIT, GEMINI_KIT, OPENROUTER_KIT]
 
 
 # --- advocate outputs for judge tests --------------------------------------------------------

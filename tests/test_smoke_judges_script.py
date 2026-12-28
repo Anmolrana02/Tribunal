@@ -44,7 +44,7 @@ def test_smoke_saves_rulings_orders_usage_and_records(kit, tmp_path):
     for slug, j in d["judges"].items():
         assert sorted(j["argument_order"]) == ["daenerys", "grey_worm", "jon_snow", "tyrion"]
         assert j["output"]["agent"]["slug"] == slug and j["output"]["verdict"] in ("JUSTIFIED", "NOT JUSTIFIED")
-    assert d["judges"]["judge_a_kant"]["usage"]["thinking_tokens"] == (10 if kit.name == "gemini" else 0)
+    assert d["judges"]["judge_a_kant"]["usage"]["thinking_tokens"] == (0 if kit.name == "anthropic" else 10)
     assert d["judges"]["judge_b_mill"]["usage"]["retries"] == 1
     assert len(d["judges"]["judge_b_mill"]["records"]) == 2
     assert not [k for k in d if k in ("verdicts", "tally", "summary", "result", "count")]

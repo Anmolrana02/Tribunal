@@ -46,7 +46,7 @@ def test_the_full_graph_runs_end_to_end(kit, tmp_path):
     for slug in ALL:
         e = store.agent(slug)
         assert e["status"] == "ok" and e["output"]["agent"]["slug"] == slug
-        assert e["records"][0]["agent"] == slug and e["usage"]["thinking_tokens"] == (7 if kit.name == "gemini" else 0)
+        assert e["records"][0]["agent"] == slug and e["usage"]["thinking_tokens"] == (0 if kit.name == "anthropic" else 7)
     for j in JUDGE_SLUGS:  # FR6: the order each judge saw is recorded, and it is the seeded one
         saved = store.agent(j)["argument_order"]
         from tribunal.agents import run_judge  # noqa: F401

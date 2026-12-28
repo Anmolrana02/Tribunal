@@ -1,9 +1,9 @@
-"""One thin wrapper around the LLM provider (Gemini or Anthropic, chosen in config).
+"""One thin wrapper around the LLM provider (Gemini, OpenRouter or Anthropic, chosen in config).
 
 * Provider, model, thinking setting, max tokens and retry count come from config.yaml /
   env vars (``config.llm_settings``). There is no temperature: it is left at the model default.
-* The API key is read from GEMINI_API_KEY or ANTHROPIC_API_KEY (.env locally, Streamlit
-  secrets later). Everything provider-specific lives in ``providers.py``.
+* The API key is read from GEMINI_API_KEY, OPENROUTER_API_KEY or ANTHROPIC_API_KEY (.env
+  locally, Streamlit secrets when deployed). Everything provider-specific lives in ``providers.py``.
 * Structured output: the Session 2 JSON Schema is sent in the provider's own format.
 * Every call returns a ``CallRecord`` with everything needed for the audit trail.
 * The API call is one injectable function (``create``), so tests use a fake and
@@ -39,7 +39,7 @@ class CallRecord(BaseModel):
     """One request/response pair, saved to the run record."""
 
     agent: str | None
-    provider: str  # "gemini" or "anthropic"
+    provider: str  # "gemini", "openrouter" or "anthropic"
     attempt: int  # 1 = first try
     request: dict[str, Any]  # exactly what was sent (provider format), JSON-safe
     response: dict[str, Any] | None  # raw API response (JSON-safe), None if the call failed
@@ -50,13 +50,15 @@ class CallRecord(BaseModel):
     outcome: Outcome
     input_tokens: int = 0
     output_tokens: int = 0
-    thinking_tokens: int = 0  # Gemini reports these apart; on Anthropic they are inside output_tokens
+    thinking_tokens: int = 0  # reported apart (Gemini, OpenRouter); on Anthropic they are inside output_tokens
     cache_read_input_tokens: int = 0
     cache_creation_input_tokens: int = 0
     latency_s: float
     model: str  # the model that answered (from the response; the requested one on API error)
     timestamp: str  # UTC, ISO 8601, when the request started
     request_id: str | None = None
+    host: str | None = None  # OpenRouter: the company that served the model
+    cost_usd: float | None = None  # what this call cost; None if the provider does not report a cost
     # 429 / 5xx / connection waits inside this one call, apart from validation retries (attempt)
     rate_limit_retries: int = 0
     rate_limit_events: list[dict[str, Any]] = []  # one per wait: status, error, wait_s
@@ -162,6 +164,8 @@ class LLMClient:
             model=reply.model,
             timestamp=started,
             request_id=reply.request_id,
+            host=reply.host,
+            cost_usd=reply.cost_usd,
             rate_limit_retries=len(events),
             rate_limit_events=events,
         )

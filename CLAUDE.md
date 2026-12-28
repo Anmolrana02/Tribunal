@@ -130,25 +130,27 @@ docs/
   asset_pack.docx        original pack, never edited
   AUDIT_LOG.md           one entry per build session
   plans/                 approved plan for each session
-  sessions/              exported coding-agent transcripts
+  REQUIREMENTS_TRACE.md  every requirement, its code and its tests
 assets/
   charge_sheet.md        facts F1–F8, questions Q1–Q6, rules R1–R5
   advocates/{jon_snow,tyrion,daenerys,grey_worm}.md
   judges/{judge_a_kant,judge_b_mill,judge_c_arendt}.md
   formats/{advocate_output,judge_output}.md
 src/tribunal/
-  config.py  assets.py  schemas.py  validators.py  llm.py  providers.py
-  budget.py  prompts.py  agents.py  graph.py  storage.py  cli.py  app_secrets.py  ui/
+  config.py  assets.py  pack.py  schemas.py  validators.py  llm.py  providers.py
+  budget.py  prompts.py  agents.py  graph.py  storage.py  cli.py  app_secrets.py
+  eval.py  eval_report.py  ui/
 app_pages/               Streamlit pages
 app.py                   Streamlit entry point
 runs/                    saved trial records (JSON); demo runs are committed
-eval/                    experiment scripts and results
+eval/                    evaluation: runs/ (records, never edited), results/summary.md, the doubt variants
 tests/
 ```
 
 ## Audit trail (required for the final submission)
 
-Two kinds of audit trail. Keep both up to date.
+The audit trail is the git history, `docs/AUDIT_LOG.md`, `docs/plans/`, `runs/` and `eval/runs/`.
+It covers the build and the trials. Keep both parts up to date.
 
 **Build audit trail**
 - One git commit per completed task, with a clear message
@@ -157,8 +159,6 @@ Two kinds of audit trail. Keep both up to date.
   date and time, session goal, what was built, decisions made and why,
   tests run and results, known issues, next step.
 - Before building, save the approved plan to `docs/plans/session-N.md`.
-- The user exports the session transcript to `docs/sessions/session-N.md`
-  (in Claude Code: `/export`).
 
 **Trial audit trail.** Every trial run is saved to `runs/<timestamp>_<run_id>.json` with:
 run id, timestamp, git commit hash, model and parameters, the exact prompt sent
@@ -188,12 +188,13 @@ uv run pytest                            # tests
 uv run python -m tribunal.cli run        # one full trial, saved to runs/ (v1)
 uv run python -m tribunal.cli run --version v2   # the same with 7 different models
 uv run python -m tribunal.cli spend      # cost per model, and what is left of the budget
-uv run python -m tribunal.cli eval       # evaluation experiments
+uv run python -m tribunal.cli eval --report      # rebuild the evaluation results from the records (no calls)
+uv run python -m tribunal.cli eval --estimate    # what is missing and its cost; without a flag, `eval` runs it (paid calls)
 uv run streamlit run app.py              # web app
 ```
 
 ## Deadlines
 
 - Checkpoint: Tue 22 Dec 2026, 12:00. SPEC.md, CLAUDE.md, repo with first build turns.
-- **Two versions (v1 and v2): Tue 29 Dec 2026, 23:55.**
-- Final: Thu 24 Dec 2026, 23:59. Public GitHub repo with audit trail, and deployed web app.
+- First final date: Thu 24 Dec 2026, 23:59 (set before the two versions were required).
+- **Submission, with both versions (v1 and v2): Tue 29 Dec 2026, 23:55.** Public GitHub repo with audit trail, and deployed web app.

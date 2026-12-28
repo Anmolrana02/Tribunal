@@ -334,7 +334,8 @@ def test_the_about_page_has_the_pipeline_the_rules_and_the_audit_trail_links(tmp
                    "agreed facts"):
         assert phrase in text
     base = "https://github.com/Anmolrana02/Tribunal"
-    for path in ("blob/main/docs/AUDIT_LOG.md", "tree/main/docs/plans", "tree/main/docs/sessions", "tree/main/runs"):
+    for path in ("blob/main/docs/AUDIT_LOG.md", "tree/main/docs/plans", "tree/main/runs", "tree/main/eval/runs",
+                 "blob/main/eval/results/summary.md", "blob/main/docs/REQUIREMENTS_TRACE.md", "blob/main/SPEC.md"):
         assert f"{base}/{path}" in text
     assert not BANNED.search(text)
 

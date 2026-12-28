@@ -1,6 +1,6 @@
 # SPEC.md — The Tribunal (Case TRB-JS-001)
 
-Version 1.1 · 28 Dec 2026 (1.0: 22 Dec 2026) · Author: Anmol Rana
+Version 1.2 (final) · 28 Dec 2026 (1.1: 28 Dec 2026, 1.0: 22 Dec 2026) · Author: Anmol Rana
 
 ## 1. Goal
 
@@ -102,7 +102,9 @@ fact ID that does not exist fails validation.
 - The public app is protected against cost abuse: browsing demo trials is free,
   and running a new trial needs an access code and is rate-limited.
 - Unit tests run without network access (LLM calls are mocked).
-- A full trial costs about 7 to 11 calls. Aim for under 2 minutes.
+- A full trial makes 7 calls, plus up to 2 retries per agent if an output is invalid. The aim was under 2 minutes. Measured: v1 66 s
+  (1 run), which meets it; v2 121, 138 and 160 s (3 runs), which does not do so reliably. All three v2 trials ran before the hosts were
+  pinned. Judge C calls on its pinned host averaged 54 s or more in the evaluation, so a v2 trial can take longer.
 
 ## 8. Evaluation
 
@@ -120,6 +122,9 @@ one judge seat, one version and one condition.
 | 6 | Advocate variation | Two more full v2 trials (seeds 20261229, 20261230) | | Attempts, closing length, facts cited, per advocate |
 | 7 | Format compliance | Every evaluation call | | First-try valid, retries, failures, per model |
 
+Follow-ups after the hosts were pinned: experiments 1 to 5 again for v2 Judge C, two calls for Grey Worm, order bias for v1 Judge A with
+10 + 10 runs, and a neutral control for the v1 doubt test.
+
 Tokens, OpenRouter cost and latency are recorded per experiment. Records are in `eval/runs/`, results in
 `eval/results/results.json` and `eval/results/summary.md`, linked from the README.
 
@@ -128,12 +133,12 @@ Tokens, OpenRouter cost and latency are recorded per experiment. Records are in 
 **Checkpoint (Tue 22 Dec, 12:00):** this SPEC.md, CLAUDE.md, and a public GitHub
 repo with the first build commits (project setup and assets split out).
 
-**Two versions (Tue 29 Dec, 23:55):** v1 and v2 in the same repository and the same deployed app.
-
-**Final (Thu 24 Dec, 23:59):**
-- Public GitHub repo with an audit trail: commit history, `docs/AUDIT_LOG.md`,
-  session transcripts in `docs/sessions/`, saved trial records in `runs/`
-- Deployed web app (Streamlit Community Cloud) linked from the README
+**Submission (Tue 29 Dec, 23:55; first set for Thu 24 Dec, before the two versions were required):**
+- v1 and v2 in the same repository and the same deployed app
+- Public GitHub repo with an audit trail: commit history, `docs/AUDIT_LOG.md`, the approved plans in `docs/plans/`,
+  saved trial records in `runs/` and evaluation records in `eval/runs/`
+- Deployed web app (Streamlit Community Cloud) linked from the README: <https://tribunal-1.streamlit.app/>
+- `docs/REQUIREMENTS_TRACE.md`: every requirement with its code, its tests and its status
 - README with setup, architecture, design decisions, evaluation results and
   known limitations
 
@@ -147,11 +152,12 @@ repo with the first build commits (project setup and assets split out).
 | 4 | Wed 23 | Judges and isolation | 3 valid rulings, isolation test passes |
 | 5 | Wed 23 | LangGraph pipeline, run storage, CLI | One command runs a full trial |
 | 6 | Wed 23 | Streamlit app plus first deploy | Live URL works |
-| 7 | Thu 24 | Evaluation | Results table is in the README |
-| 8 | Thu 24, by 20:00 | Polish, README, final deploy | Fresh clone runs from the README |
+| 7 | planned for Thu 24 | Evaluation | Ran as session 11, after the two versions were required |
+| 8 | planned for Thu 24 | Polish, README, final deploy | Ran as session 12 |
 | 9 | Mon 28 | Two versions: roster, OpenRouter, budget guard, v2 candidates | v1 and v2 differ only in models (tested); the user picks the v2 roster |
 | 10 | Mon 28 | First live runs of v1 and v2, both versions in the web app | A demo run of each version is saved; the app starts and shows both |
-| 11 | Mon 28 | Evaluation of both versions | `eval/results/summary.md` is linked from the README |
+| 11 | Mon 28 | Evaluation of both versions (planned as session 7), then pinned hosts | `eval/results/summary.md` is linked from the README |
+| 12 | Mon 28 | Final polish (planned as session 8) | README and requirements trace done; a fresh clone passes the suite and starts the app; tag `v1.0-final` |
 
 ## 11. Known risks and decisions
 
@@ -160,10 +166,18 @@ repo with the first build commits (project setup and assets split out).
 - **Pack tension:** Grey Worm's profile mentions events after the killing.
   They are kept as background only (rule R1).
 - **Non-determinism:** this is measured, not hidden (see Section 8).
+- **One model, several hosts:** the same model name behaved differently on two hosts, so every v2 seat is pinned to one, without
+  fallback. A host that is down makes the trial fail, and the failure is saved.
 - **API cost on a public app:** access code, rate limit and cached demo trials.
 
 ## Changelog
 
+- **2026-12-28 (Session 12): final version, 1.2.** No change to prompts, models, roster, host pins or reasoning settings. The final system:
+  two versions, v1 on Gemini directly and v2 on OpenRouter with one pinned host per seat, `medium` for both. Section 7 gives the
+  measured trial times next to the 2-minute aim, which v2 does not meet reliably. Section 9 has one submission date and the
+  audit trail as it is: git history, `docs/AUDIT_LOG.md`, `docs/plans/`, `runs/`, `eval/runs/`. Section 10 maps the planned
+  sessions 7 and 8 to the sessions that did the work, 11 and 12. New: `docs/REQUIREMENTS_TRACE.md`. Entries below are history: they
+  describe the system on their date (the Claude model and the `high` setting of 23 Dec are no longer used).
 - **2026-12-28 (Session 11): every v2 seat has one pinned host.** `versions.v2.agents.<role>.host` in `config.yaml` names the one
   OpenRouter host that may serve the model, without fallback: if it is down, the usual waits are made on the same host, then the call
   fails and is recorded. Reason: the evaluation found that one model with one setting was served by two hosts, one thinking and

@@ -126,7 +126,7 @@ def _start(version: str, seed: int | None) -> None:
 def render() -> None:
     st.title("Run a trial")
     st.markdown("A new trial makes 7 calls to the language models: a v1 trial takes about one to three "
-                "minutes, a v2 trial about two to four. "
+                "minutes, a v2 trial about two to four, sometimes longer. "
                 "Browsing saved trials is free; starting one needs the access code.")
     st.caption(common.TEMPORARY_NOTE)
     expected = app_secrets.access_code()

@@ -26,8 +26,10 @@ digraph tribunal {
 AUDIT = (
     ("Build log, one entry per session", "docs/AUDIT_LOG.md"),
     ("Approved plan for each session", "docs/plans/"),
-    ("Coding-agent session transcripts", "docs/sessions/"),
     ("Saved trials: every prompt, raw reply, retry and token count", "runs/"),
+    ("Evaluation: findings, tables and limits", "eval/results/summary.md"),
+    ("Evaluation records, one file per ruling", "eval/runs/"),
+    ("Every requirement, with its code and tests", "docs/REQUIREMENTS_TRACE.md"),
     ("Full specification", "SPEC.md"),
     ("Rules for coding agents", "CLAUDE.md"),
 )

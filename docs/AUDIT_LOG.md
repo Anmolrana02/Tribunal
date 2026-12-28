@@ -994,3 +994,61 @@ questions, the matched orders, the control's label and seeds, no mixing of pinne
 ### Next step
 
 Session 8. The deployed app needs a redeploy to use the pinned roster.
+
+## Session 12: final polish for submission
+
+- **Date and time:** 2026-12-28, this entry 21:26
+- **Goal:** README for a reviewer, requirements trace, consistency, security and audit trail checks, fresh clone, tag `v1.0-final`.
+- **Plan:** `docs/plans/session-12.md` (approved, with one change: no session transcripts).
+- No prompt, model, roster, host pin or reasoning setting was changed. No paid calls were made.
+
+### What was built
+
+- `README.md` rewritten: live app, both versions and the headline findings come first. The copy of the asset pack in it is gone; the text is in `assets/`.
+- `docs/REQUIREMENTS_TRACE.md`: the two-version requirement first, then FR1 to FR12, section 7 and what tests can only partly prove.
+- `tests/test_docs.py`: every relative link in the README, SPEC, CLAUDE.md and trace leads to a file, every test named in the trace exists, and the README roster is
+  the one in `config.yaml`.
+- SPEC 1.2: measured trial times, one submission date, final changelog entry. CLAUDE.md: layout, commands, dates. About page: links to the evaluation and
+  the trace. Run page: a v2 trial can take longer than four minutes.
+
+### The audit trail
+
+It is: the git history, this file, `docs/plans/`, `runs/` and `eval/runs/`. **Session transcripts are not part of it** (user's decision in this session).
+`docs/sessions/session-10.md`, the only one that had been exported, was removed; it is still in the git history. The mentions of transcripts in the entries of
+Sessions 6, 10 and 11 above are history and were not edited.
+
+| Original number (SPEC section 10, 22 Dec) | What ran | Plan file |
+|---|---|---|
+| 1 to 6 | Sessions 1 to 6, as planned | `session-1.md` to `session-6.md`, and `session-3-gemini.md` |
+| 7, evaluation | **Session 11** | `session-11.md` |
+| 8, polish | **Session 12** | `session-12.md` |
+| (new) | Sessions 9 and 10, added for the two-version requirement | `session-9.md`, `session-10.md` |
+
+So there is no `session-7.md` or `session-8.md` and no log entry with those numbers: nothing is missing. "Session 8 (polish) is still not done" in
+earlier entries means the work done here.
+
+### Security check
+
+The working tree (305 files), all 605 git objects and the output of `git log -p --all` were searched for the exact values in the local `.env` (both API keys and the local
+access code) and for the usual key patterns (Google, OpenRouter, Anthropic, OpenAI, GitHub, AWS, private keys, bearer tokens). **Nothing leaked:** the only
+matches are placeholders in the README and the example files, and dummy values in tests. No `.env` or `secrets.toml` was ever committed. The hosted app's access code
+was checked by the user. The author's email address is in the git commit metadata, as usual; it was left, because removing it would change the
+commit hashes that the run records name.
+
+### Fresh clone
+
+Commit `6c06509`, cloned from GitHub into a temporary folder, with no keys: `uv sync --frozen` worked; the mocked suite gave **1131 passed, 2 skipped** (the live tests);
+`cli show` printed the v1 demo `2ca5d153` and the v2 demo `f8a00ffd`; the app's server responded and all four pages rendered without an error.
+The live app, <https://tribunal-1.streamlit.app/>, is open to a visitor who is not signed in.
+
+### Known issues and limits
+
+- SPEC's 2-minute aim is not met by v2 (121 to 160 s). No full v2 trial has been timed since the hosts were pinned.
+- The repository has no record of a live trial started from the hosted page. That path is tested with fake replies only.
+- Commit `bf76f25` (`.devcontainer/`) was made on GitHub during deployment, not in a session. It is kept. It uses pip and Python 3.11, not `uv.lock`, so the README's
+  setup is the supported one.
+- All other limits are in the README and in `eval/results/summary.md`.
+
+### Next step
+
+None for the submission: tag `v1.0-final`.

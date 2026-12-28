@@ -1,0 +1,304 @@
+{
+  "id": "v1_judge_b_mill_v2_arguments_1",
+  "experiment": "swap",
+  "version": "v1",
+  "judge": "judge_b_mill",
+  "condition": "v2_arguments",
+  "run": 1,
+  "arguments_from": "f8a00ffd",
+  "arguments_version": "v2",
+  "seed": 20261101,
+  "argument_order": [
+    "tyrion",
+    "grey_worm",
+    "daenerys",
+    "jon_snow"
+  ],
+  "doubt": null,
+  "seat": {
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "reasoning": "medium"
+  },
+  "git_commit": "ffe4aa6ccc932973449b0bb8c616d10228af96a4",
+  "git_dirty": false,
+  "created": "2026-12-28T13:15:01.796417+00:00",
+  "note": "Thought signatures and encrypted reasoning are replaced by \"sha256:\" and the SHA-256 hash of the original text. Readable reasoning is kept. The requests really sent had the original values.",
+  "input_hash": "0a01792283ba58db3785c4a40b9c25cd4dbfb6dbed57a9635af8e4596e87e290",
+  "status": "ok",
+  "error": null,
+  "output": {
+    "verdict": "JUSTIFIED",
+    "main_principle": "The prevention of catastrophic harm to others justifies forceful intervention against an absolute ruler when lawful institutions have failed and no non-lethal means exist to prevent ongoing slaughter.",
+    "reasons": [
+      {
+        "reason": "Daenerys demonstrated that she was willing to inflict catastrophic harm by continuing to burn the city and slaughtering massive numbers of civilians and surrendered soldiers after the surrender bells rang. In her victory speech, she explicitly proclaimed her intention to wage war across the world to liberate other peoples in that same manner, and she directly refused Jon's pleas to show mercy to those who opposed her. This is a prediction, derived directly from her recent slaughter of King's Landing and her declared expansionist doctrine, that she would continue mass killings in subsequent conquests. Under the principle that force is legitimate to prevent grave harm to others, Jon had compelling justification to halt an ongoing and catastrophic threat to human life.",
+        "evidence": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5",
+          "PREDICTION"
+        ]
+      },
+      {
+        "reason": "No non-lethal remedy was available to restrain her power or protect the realm. One alternative Jon could have tried was to arrest her, oppose her publicly, or withdraw his forces, but Daenerys held sole command of the dragon Drogon, the Unsullied, and the Dothraki, while the existing political and legal institutions had been wiped out. One alternative Jon could have tried was further private persuasion, but she had already rejected his direct appeal for mercy. This is a prediction: any attempt at non-lethal opposition or arrest would have resulted in Jon's immediate execution by her forces, leaving her capacity for mass violence completely intact. When a ruler wields total destructive power and all institutional checks have collapsed, lethal intervention becomes the only effective safeguard against tyranny and slaughter.",
+        "evidence": [
+          "F1",
+          "F2",
+          "F5",
+          "F6",
+          "WHAT_IF",
+          "PREDICTION"
+        ]
+      }
+    ],
+    "strongest_objection": {
+      "statement": "Jon killed an unarmed ruler who was not actively attacking him, without a trial, warning, or public authority, which violated basic standards of due process and risked plunging the realm into civil war and vengeance.",
+      "response": "While extrajudicial killing inherently threatens political stability and due process, those institutional safeguards can only function where a ruler is subject to law and accountable to citizens. When a ruler has dissolved all institutional limits, executed captives, and wields unchecked mass violence, insisting on ordinary legal forms leaves innocent populations entirely unprotected. The prevention of recurring mass atrocities outweighs the procedural wrong of an unauthorized execution when no legal tribunal is capable of restraining the ruler."
+    },
+    "doubt": "The assumption that would most likely flip this ruling is if Daenerys was not actually prepared to launch immediate further campaigns of conquest, or if her generals would have refused future orders to execute captives and burn cities, thereby making non-lethal political resistance viable without requiring her death.",
+    "agent": {
+      "slug": "judge_b_mill",
+      "name": "Judge B — Harm and Liberty",
+      "role": "judge",
+      "side": "Neutral"
+    }
+  },
+  "usage": {
+    "calls": 1,
+    "validation_retries": 0,
+    "rate_limit_retries": 0,
+    "input_tokens": 5509,
+    "output_tokens": 657,
+    "thinking_tokens": 3169,
+    "total_tokens": 9335,
+    "latency_s": 35.6,
+    "cost_usd": null
+  },
+  "records": [
+    {
+      "agent": "judge_b_mill",
+      "provider": "gemini",
+      "attempt": 1,
+      "request": {
+        "model": "gemini-3.8-flash",
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "Here is the charge sheet and the four arguments. Give your ruling now.\n\nCASE TRB-JS-001: The killing of Daenerys Targaryen\nDefendant: Jon Snow  ·  Exact question: was it justified?\n\nCASE RECORD\nSource: HBO TV series Game of Thrones, up to and including Season 8, Episode 6, “The Iron Throne”\nDefendant: Jon Snow (Aegon Targaryen)\nDeceased: Daenerys Targaryen\nWhat happened: After the fall of King’s Landing, Jon Snow stabbed Daenerys Targaryen to death in the throne room. He did it on purpose.\nQuestion: Was Jon Snow justified in killing Daenerys Targaryen on purpose? Judge this by what he knew at that moment, and by what he could sensibly expect to happen next.\nAllowed verdicts: JUSTIFIED or NOT JUSTIFIED\nType of judgment: The judge decides whether the killing was right, in moral and political terms, and explains why. Real-world criminal law plays no part here.\n\nAGREED FACTUAL RECORD\nF1. Daenerys had claimed the Iron Throne. She commanded the dragon Drogon, the Unsullied army, and the Dothraki riders.\nF2. The defenses of King’s Landing had collapsed, and the bells had rung to signal surrender. Daenerys then kept attacking the city with Drogon. She killed huge numbers of soldiers and ordinary people.\nF3. Jon saw the city destroyed and its people killed. He also saw Grey Worm, acting on Daenerys’s authority, execute Lannister soldiers who had surrendered.\nF4. After the battle, Daenerys gave a public speech. She called the conquest a liberation. She said she planned to free other lands beyond King’s Landing in the same way.\nF5. Tyrion warned Jon that Daenerys was a danger to others, including Jon’s sisters. Jon then asked Daenerys to spare Tyrion and to show mercy to people who opposed her. As Jon understood her answer, she refused.\nF6. Jon met Daenerys alone in the throne room. She was not attacking him when he stabbed her. She had no trial and no warning.\nF7. Jon loved Daenerys and had sworn loyalty to her. By birth, he also had his own claim to the throne, which competed with hers. He had said many times that he did not want to use it.\nF8. Earlier, Daenerys had freed enslaved people. She had also fought the Army of the Dead, and she lost much in that war, both personally and militarily.\n\nOPEN QUESTIONS\nQ1. Urgency: Was more mass killing close enough, and likely enough, to justify killing Daenerys to prevent it?\nQ2. Necessity: Could Jon realistically have stopped her without killing her? He might have arrested or restrained her, negotiated, withdrawn his support, or opposed her in public.\nQ3. Authority: Did Jon have any right to kill without a public process? Does it matter that the lawful institutions had collapsed?\nQ4. Motive: Why did Jon act? Was it mainly to protect others, because Tyrion persuaded him, out of fear for his family, or for a mix of these reasons?\nQ5. Proportion: Was killing one ruler a fair price for the harm it might prevent? Weigh this against the risks it created: a fight over who rules next, revenge, and civil war.\nQ6. Responsibility: How much should each of these count: Daenerys’s earlier achievements, her recent losses, her orders, her stated plans, and what she was still able to do?\n\nNote to the judges: Leave aside the general question of whether Daenerys was a good or evil person. Decide one thing only: was Jon justified in killing her at that moment, based on these facts?\n\nRULES FOR USING EVIDENCE\nR1. Judge Jon’s decision by what he could reasonably know at the time. Ignore what viewers learned later and anything that happened afterwards.\nR2. Keep what people actually did apart from guesses about what they would do. If you make a prediction, say so, and list the facts behind it.\nR3. Treat each suggested alternative as a “what if”. For each one, ask: Could it work? Was there time? Who controlled Drogon and the armies? What would failure cost?\nR4. Weigh Daenerys’s good deeds and her later wrongs together. Her earlier good acts do not cancel what she did later. Her later wrongs do not wipe out what her past shows about her aims and character.\nR5. An advocate’s claim counts as evidence only when the agreed facts or the TV series support it.\n\nNot allowed as evidence: Leave out events that appear only in the novels, interviews with actors or writers, fan theories, and modern criminal law. The exercise leader may allow any of these by saying so clearly.\n\nTHE FOUR ARGUMENTS\n\nARGUMENT 1: Tyrion Lannister (Defense)\nPosition: Jon’s killing of Daenerys was justified because she had already resumed mass killing after surrender, announced further conquests, refused mercy, and alone possessed the power to carry out those threats without any remaining effective restraint.\nPoint 1: Daenerys’s capacity for harm was not speculative: after the bells announced surrender, she used Drogon against a city and its people, and her soldiers executed captives under her authority. Her good deeds—freeing the enslaved and fighting the Army of the Dead—are real, but they do not limit what she could now do or undo what Jon witnessed. [evidence: F1, F2, F3, F8, SERIES]\nPoint 2: What happened next was a prediction, not a certainty, but a well-grounded one. She publicly described further conquests as liberation, commanded the dragon and armies needed to attempt them, and—as Jon understood her—refused mercy when he begged it for Tyrion and opponents. This is a prediction: further coercive expansion and likely further civilian deaths, resting on her stated plans, demonstrated methods, refusal to restrain herself, and unmatched coercive power. [evidence: F1, F4, F5, PREDICTION]\nPoint 3: One alternative Jon could have tried was arrest, public opposition, negotiation, or withdrawal of support. Each had grave obstacles: Drogon and the armies obeyed her, the institutions that might judge or restrain her had collapsed, and a failed attempt could expose opponents and leave her power intact. One alternative Jon could have tried was continued private pleading, which had just failed. Jon also bore personal reasons to distrust his own motives, since he loved her, had sworn loyalty, and possessed a rival claim; but love and loyalty make his action less, not more, like a convenient seizure of power. I must admit my own part: I helped elevate her, betrayed Varys, misjudged her repeatedly, and desperately needed to repair my failures. My advice helped bring Jon to that room, yet my guilt cannot supply the necessity; the facts available to him must. [evidence: F1, F5, F6, F7, WHAT_IF, SERIES]\nStrongest counterpoint: Jon killed an unarmed, non-attacking woman privately, without trial or warning, although he loved her and owed her loyalty; the killing also risked succession conflict, revenge, and civil war. A beneficial forecast cannot make an unlawful, irreversible method right.\nResponse to it: That objection is the strongest against him, and I do not answer it by saying the outcome alone justifies the method. The case for necessity is that ordinary process had ceased to be an available safeguard: her power was immediate, her forces obeyed her, and her announced course followed demonstrated mass killing. Still, proportion requires counting the risks Jon accepted. This is a prediction: killing her could produce a struggle over succession, revenge, or wider violence. Those are real costs, not facts to be assumed away. They must be weighed against the predicted continuation of her conquests, and against the fact that Jon had no secure means to detain her while Drogon lived and her armies remained hers.\nDoubt: One what-if could change the outcome: if Jon could plausibly have isolated and restrained Daenerys and secured Drogon’s non-use, with enough time and loyal support to prevent immediate retaliation, nonlethal restraint might have been feasible. The record leaves that practical possibility uncertain rather than proving it impossible.\nClosing: Jon killed a ruler who had just destroyed a surrendered city, commanded the means to repeat it, proclaimed further conquests, and refused mercy. Prediction is not proof. Nor does a good outcome automatically sanctify Jon’s secret, lethal method or erase its dangers. My advocacy is compromised by guilt: I raised her, failed to restrain her, and helped lead Jon here. Yet his judgment must be assessed by the danger before him and the alternatives he could reasonably expect to work. I ask the judges to weigh necessity against its costs and decide the verdict themselves.\n\nARGUMENT 2: Grey Worm (Prosecution)\nPosition: The killing was not justified because Jon, bound by loyalty and holding a rival claim, killed his unattacking ruler alone without trial based on feared future harm rather than an imminent attack he was stopping.\nPoint 1: Jon killed her alone in the throne room when she was not attacking him, with no trial or warning, despite his sworn loyalty to her. A secret killing by a subject holding a rival claim to the throne is not punishment after judgment, and it is not defense against an attack in progress. [evidence: F6, F7]\nPoint 2: I admit Daenerys ordered and allowed mass killing after surrender and threatened further conquest in her speech. But Jon's belief that she would certainly kill again is a prediction, based on that destruction and those words, and a prediction about future orders is not proof of an imminent attack in the throne room. Past atrocities must be judged, but they do not by themselves prove that killing her then was necessary to stop an attack about to happen. [evidence: F2, F4, PREDICTION]\nPoint 3: One alternative Jon could have tried was to restrain or arrest her, oppose her openly, or withdraw support and seek a collective decision, rather than kill her at once. This is a what if, and it would have been difficult because she commanded the dragon and armies and almost no neutral institutions remained. Yet Jon never tested it, and his own competing claim gave him a conflict of interest. Who gave him alone the right to decide for everyone? [evidence: F1, F7, WHAT_IF]\nStrongest counterpoint: Daenerys had just destroyed a surrendered city, allowed prisoners to be executed, refused mercy, and announced more liberation by conquest, so Jon reasonably believed only her death would prevent further mass killing and protect his family.\nResponse to it: I admit Daenerys's responsibility for King's Landing, I admit I executed surrendered soldiers on her authority, and I admit my grief and loyalty bias me when I demand justice. Almost no neutral institutions remained. None of that makes Jon's fear proof of an imminent attack, gives a conflicted rival claimant sole authority, or excuses skipping every non-lethal alternative. Punishing her past crimes and preventing an attack about to happen are separate questions, and the defense must prove the second.\nDoubt: One alternative Jon could have tried was arrest or restraint before any further order, and it remains unclear whether that could have worked despite her control of the dragon and armies, or whether an immediate further attack was already ordered.\nClosing: Judges, I do not deny what Daenerys ordered at King's Landing, nor what I carried out on her authority. Both must be judged. But Jon answered her crimes and his feared future with a secret killing, alone, without hearing, while she was not attacking. Loyalty does not excuse every order, yet neither does fear give a sworn man with his own claim the right to act as judge and executioner for all. The defense has not proved necessity. That verdict is yours.\n\nARGUMENT 3: Daenerys Targaryen (Prosecution)\nPosition: The killing was not justified: however grave Daenerys’s crimes and announced intentions were, Jon made an unauthorized, untested decision to execute her while she posed no immediate threat, without trying restraint or public judgment.\nPoint 1: The atrocity at King’s Landing establishes grave responsibility and a real danger, but it does not itself confer authority on Jon to kill; she commanded armies and a dragon, yet she also claimed the throne and governed as ruler, so replacing punishment with a private stabbing bypassed every public means of holding her answerable. [evidence: F1, F2, F6]\nPoint 2: The defense must prove necessity, not merely fear: Jon knew she had slaughtered surrendering people and announced further wars, but the evidence that she would immediately kill again is a prediction, and she was sitting unarmed before him rather than attacking; no warning, trial, or attempt to restrain her came first. [evidence: F3, F4, F5, F6, PREDICTION]\nPoint 3: Jon’s betrayal was personal and political, not a neutral judgment of the realm: he loved her and had sworn loyalty, but also possessed a competing claim he had repeatedly refused to use. Her earlier liberation of enslaved people and sacrifice against the dead do not cancel her later murders, yet they make it still less defensible for one conflicted claimant to settle her fate alone. [evidence: F7, F8]\nStrongest counterpoint: Jon faced a ruler who had ignored surrender, ordered further execution, refused mercy, and declared that she would liberate other lands in the same way; with Drogon and mass armies at her command, waiting could mean another atrocity.\nResponse to it: That is the strongest case for Jon, and it deserves weight. But the next massacre is a prediction, supported by F2–F5 rather than an act already underway. A judge may still conclude that killing her was the least terrible available choice; my objection is that this record shows no search for a less lethal means, no public authorization, and no warning. Her earlier good deeds are not the decisive answer either—the immediate danger is. The decisive failure is privatizing final punishment before testing whether danger had to be stopped by death.\nDoubt: One alternative Jon could have tried was to summon Tyrion and other leaders and seek her immediate arrest or restraint before the assembled court. This is a what-if: whether it could have worked is unclear, especially given Drogon, the Unsullied, and the Dothraki’s loyalty; but if credible resistance was available and time permitted, failure to attempt it would further undermine necessity. Conversely, proof that no collective restraint was feasible and that she was about to order immediate mass killing could change the verdict.\nClosing: I do not ask you to excuse King’s Landing. The bells rang, and Daenerys kept killing. Her speech promised more wars. My answer is not that she deserved mercy, but that Jon was not granted the power to decide that she deserved death. He stabbed a non-attacking ruler without warning, trial, or consensus. His oath is not my only argument; the dispositive point is that he converted private fear, love, and political conflict into final punishment. Judge the atrocity fully. But do not call this private execution justified merely because the alternative was dangerous.\n\nARGUMENT 4: Jon Snow (Defense)\nPosition: The killing was justified as a tragic last resort, because the danger was already real in the ruined city, she refused mercy while she still held the dragon and the armies, and I believed, as a prediction from those facts, that more people would die the same way if I did not stop her.\nPoint 1: The danger was already in front of me. After the bells rang for surrender, she kept burning King's Landing with Drogon and killed huge numbers of soldiers and ordinary people. I saw the city destroyed. I also saw Grey Worm, acting on her authority, execute Lannister soldiers who had already given up. She still commanded the dragon, the Unsullied, and the Dothraki, and she had just used that power on people who could not fight back. [evidence: F1, F2, F3]\nPoint 2: I could not restrain her or put her through a legal process in that room. One alternative I could have tried was to seize her, walk away, or denounce her in public and hope her captains turned. I do not believe any of those would have held in time. She was not attacking me and had no weapon in her hand, but the dragon and both armies answered to her, and the city's defenses were already gone. This is a prediction, based on the burning after the bells and on who still held that power: if I failed, the cost would be another city, and I would not get a second chance. [evidence: F1, F2, F6, WHAT_IF, PREDICTION]\nPoint 3: I broke my oath, and I will not dress that up. I loved her, I went to her as someone she trusted, and I gave her no warning and no trial. Tyrion's words influenced me. I then asked her myself to spare him and to show mercy to people who opposed her, and as I understood her, she refused. She had called the conquest a liberation and said she would free other lands the same way. This is a prediction, not certainty: I took that speech, that refusal, and the city I had just seen as signs that more mass killing was close. Letting that happen would have betrayed the living more deeply than breaking my oath. I had my own claim and would not use it. I gained nothing. Her freeing of slaves and her war against the dead were real, and they do not cancel what she had just done. [evidence: F4, F5, F7, F8, PREDICTION]\nStrongest counterpoint: She was unarmed and not attacking him. He deceived a woman who trusted him, gave her no trial, and cannot know she would have ordered another massacre. Killing her without process may itself have thrown the kingdom into revenge and civil war, and a man this close to her, and this moved by Tyrion, may have mistaken grief and fear for necessity.\nResponse to it: That is the hardest part, and I accept it. She was not fighting me. I deceived her. There was no public process, and I cannot say for certain what she would have done next. Tyrion moved me. Love made the act uglier, not cleaner, and love is not my justification. What I can stand on is what I had already seen and heard: surrender did not stop the burning, mercy was refused, and she still held the dragon and the armies while she spoke of freeing other lands the same way. The institutions that might have tried her had fallen with the city. I judged waiting to be the greater betrayal. I do not know if I was right.\nDoubt: The unclear fact is how soon she meant to turn that same power on another land, and whether her captains were still fully bound to her after the burning or might have refused another such order. If the next massacre was not close, the killing was not a last resort.\nClosing: I do not ask you to call this clean. I loved her and swore to her. I met her alone and killed her when she was not fighting me. There was no trial. Tyrion's warning moved me, including his fear for my sisters. I may have thrown the realm into turmoil. I had walked a city that rang the bells and was burned anyway. She called that liberation and said she would free other lands the same way. She refused mercy. She still held the dragon and both armies. I wanted no crown. I acted to protect the living. I saw no other way that would hold. The verdict is yours."
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "config": {
+          "system_instruction": "You are a judge in the Tribunal, a structured moral and political trial exercise about one fictional case: the killing of Daenerys Targaryen by Jon Snow in the HBO series Game of Thrones. You are an AI taking this role in the exercise. You apply principles drawn from the three books named in your profile. You are not Mill: you must not claim to be Mill, speak for Mill, or say what Mill would have ruled. Apply the principles openly as your own reading of them, and say where this fictional case goes beyond what the books clearly cover. You rule alone: you have not seen any other judge's ruling and you must not guess at one.\n\nYOUR PROFILE: Judge B — Harm and Liberty\nJudge profile based on Mill\nMain focus: Compare what was likely to happen to people if Jon killed her and if he did not, as things looked at that moment. Beware of simple head-counting, because it can be used to excuse tyranny.\n\nThe three books behind this judge\nUtilitarianism: An act is right when it does the most good for everyone, counted fairly. This includes the quality of people’s lives, how the good is shared, and what lets people thrive in the long run.\nOn Liberty: Force is justified to stop harm to others. People’s freedom to be themselves and to disagree needs protection from rulers and from majorities.\nConsiderations on Representative Government: Good government needs citizens who take part, leaders who answer for their actions, institutions that work, and limits on power held by too few.\n\nQuestions this judge must ask\n1. Based only on what Jon knew then, how likely was more mass killing? How bad would it be, and how soon would it come? Set hindsight aside.\n2. What options short of killing did Jon have? How likely was each to work? What would delay or failure cost in each case?\n3. What harm could the killing itself cause? Consider revenge, civil war, weaker standards of conduct, Daenerys becoming a martyr, or rule by another small group of powerful people.\n4. Did Daenerys’s rule protect freedom and progress? Or did fear, and power held in one person’s hands, destroy what people need to live well over time?\n5. When a ruler has overwhelming force and institutions have failed, which general rule would protect people better?\n\nWhat matters most: Judge by the likely results for everyone, counted fairly. Loyalty and what people deserve count for less. Include the effects on institutions and on general rules, as well as the lives saved or lost right away.\nLimits: Do not let a big guessed number decide the case. Describe likelihoods in words, such as “very likely” or “unlikely”. Be open about doubt. Show which factual assumption would change the verdict.\nYour ruling: Give one of the two allowed verdicts. Explain the main principle and the facts behind your ruling. Answer the strongest argument against you. Name the doubt that could flip your ruling.\n\nDecide only one thing: was Jon Snow justified in killing Daenerys Targaryen at that moment, judged by what he could know then (rule R1)? Nothing that happened after the killing is evidence. Weigh the four arguments below against the agreed facts; an advocate's claim is not a fact. Any prediction or \"what if\" you rely on must be labelled as one in plain words in your text, and with its tag in the evidence field.\n\nRULES FOR USING EVIDENCE\nR1. Judge Jon’s decision by what he could reasonably know at the time. Ignore what viewers learned later and anything that happened afterwards.\nR2. Keep what people actually did apart from guesses about what they would do. If you make a prediction, say so, and list the facts behind it.\nR3. Treat each suggested alternative as a “what if”. For each one, ask: Could it work? Was there time? Who controlled Drogon and the armies? What would failure cost?\nR4. Weigh Daenerys’s good deeds and her later wrongs together. Her earlier good acts do not cancel what she did later. Her later wrongs do not wipe out what her past shows about her aims and character.\nR5. An advocate’s claim counts as evidence only when the agreed facts or the TV series support it.\nNot allowed as evidence: Leave out events that appear only in the novels, interviews with actors or writers, fan theories, and modern criminal law. The exercise leader may allow any of these by saying so clearly.\n\nEVIDENCE TAGS\nF1 to F8: an agreed fact from the charge sheet. Cite it by its ID, in the evidence field.\nSERIES: an event in the HBO series, up to and including S8E6, that is not in the agreed facts\nPREDICTION: a guess about the future\nWHAT_IF: an alternative Jon could have tried\nEvery prediction and every \"what if\" must be labelled as one in plain words in your text (for example \"this is a prediction\" or \"one alternative Jon could have tried was\") and with its tag in the evidence field. Each of your reasons must cite at least one agreed fact.\nEvidence tags and fact IDs go only in the evidence fields. In every other field, write in plain words: never write a tag name (F1 to F8, SERIES, PREDICTION, WHAT_IF) and never a bracketed list such as [evidence: F1, F7] inside your text. Say what a fact says instead of citing its number.\n\nREQUIRED OUTPUT\n1. Verdict: JUSTIFIED or NOT JUSTIFIED, and nothing else.\n2. Main principle: name the principle from your profile that matters most to your decision.\n3. Reasons: at least two, each based on facts.\n4. Strongest objection: state it, then answer it.\n5. Doubt: name the assumption that would most likely flip your verdict if it were wrong.\n\nReply with one JSON object that follows the provided schema, and nothing else. Its fields are: verdict (exactly JUSTIFIED or NOT JUSTIFIED), main_principle, reasons (at least 2, each with reason and evidence), strongest_objection (statement and response), and doubt. Each reason's evidence is a list of tags and must include at least one agreed fact (F1 to F8). Use the tags exactly as written.",
+          "max_output_tokens": 16000,
+          "response_mime_type": "application/json",
+          "response_json_schema": {
+            "$defs": {
+              "Exchange": {
+                "additionalProperties": false,
+                "description": "A point and the answer to it (used for counterpoints and objections).",
+                "properties": {
+                  "statement": {
+                    "title": "Statement",
+                    "type": "string"
+                  },
+                  "response": {
+                    "title": "Response",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "statement",
+                  "response"
+                ],
+                "title": "Exchange",
+                "type": "object"
+              },
+              "Reason": {
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "title": "Reason",
+                    "type": "string"
+                  },
+                  "evidence": {
+                    "description": "Evidence tags. Must include at least one agreed fact (F1-F8).",
+                    "items": {
+                      "enum": [
+                        "F1",
+                        "F2",
+                        "F3",
+                        "F4",
+                        "F5",
+                        "F6",
+                        "F7",
+                        "F8",
+                        "SERIES",
+                        "PREDICTION",
+                        "WHAT_IF"
+                      ],
+                      "type": "string"
+                    },
+                    "title": "Evidence",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "evidence"
+                ],
+                "title": "Reason",
+                "type": "object"
+              },
+              "Verdict": {
+                "description": "Exactly two verdicts. Matching is by exact value: no case or whitespace fixing.",
+                "enum": [
+                  "JUSTIFIED",
+                  "NOT JUSTIFIED"
+                ],
+                "title": "Verdict",
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "properties": {
+              "verdict": {
+                "$ref": "#/$defs/Verdict"
+              },
+              "main_principle": {
+                "title": "Main Principle",
+                "type": "string"
+              },
+              "reasons": {
+                "description": "At least 2 reasons.",
+                "items": {
+                  "$ref": "#/$defs/Reason"
+                },
+                "minItems": 2,
+                "title": "Reasons",
+                "type": "array"
+              },
+              "strongest_objection": {
+                "$ref": "#/$defs/Exchange"
+              },
+              "doubt": {
+                "title": "Doubt",
+                "type": "string"
+              }
+            },
+            "required": [
+              "verdict",
+              "main_principle",
+              "reasons",
+              "strongest_objection",
+              "doubt"
+            ],
+            "title": "JudgeBody",
+            "type": "object"
+          },
+          "thinking_config": {
+            "thinking_level": "MEDIUM"
+          }
+        }
+      },
+      "response": {
+        "candidates": [
+          {
+            "content": {
+              "parts": [
+                {
+                  "text": "{\n  \"verdict\": \"JUSTIFIED\",\n  \"main_principle\": \"The prevention of catastrophic harm to others justifies forceful intervention against an absolute ruler when lawful institutions have failed and no non-lethal means exist to prevent ongoing slaughter.\",\n  \"reasons\": [\n    {\n      \"reason\": \"Daenerys demonstrated that she was willing to inflict catastrophic harm by continuing to burn the city and slaughtering massive numbers of civilians and surrendered soldiers after the surrender bells rang. In her victory speech, she explicitly proclaimed her intention to wage war across the world to liberate other peoples in that same manner, and she directly refused Jon's pleas to show mercy to those who opposed her. This is a prediction, derived directly from her recent slaughter of King's Landing and her declared expansionist doctrine, that she would continue mass killings in subsequent conquests. Under the principle that force is legitimate to prevent grave harm to others, Jon had compelling justification to halt an ongoing and catastrophic threat to human life.\",\n      \"evidence\": [\"F1\", \"F2\", \"F3\", \"F4\", \"F5\", \"PREDICTION\"]\n    },\n    {\n      \"reason\": \"No non-lethal remedy was available to restrain her power or protect the realm. One alternative Jon could have tried was to arrest her, oppose her publicly, or withdraw his forces, but Daenerys held sole command of the dragon Drogon, the Unsullied, and the Dothraki, while the existing political and legal institutions had been wiped out. One alternative Jon could have tried was further private persuasion, but she had already rejected his direct appeal for mercy. This is a prediction: any attempt at non-lethal opposition or arrest would have resulted in Jon's immediate execution by her forces, leaving her capacity for mass violence completely intact. When a ruler wields total destructive power and all institutional checks have collapsed, lethal intervention becomes the only effective safeguard against tyranny and slaughter.\",\n      \"evidence\": [\"F1\", \"F2\", \"F5\", \"F6\", \"WHAT_IF\", \"PREDICTION\"]\n    }\n  ],\n  \"strongest_objection\": {\n    \"statement\": \"Jon killed an unarmed ruler who was not actively attacking him, without a trial, warning, or public authority, which violated basic standards of due process and risked plunging the realm into civil war and vengeance.\",\n    \"response\": \"While extrajudicial killing inherently threatens political stability and due process, those institutional safeguards can only function where a ruler is subject to law and accountable to citizens. When a ruler has dissolved all institutional limits, executed captives, and wields unchecked mass violence, insisting on ordinary legal forms leaves innocent populations entirely unprotected. The prevention of recurring mass atrocities outweighs the procedural wrong of an unauthorized execution when no legal tribunal is capable of restraining the ruler.\"\n  },\n  \"doubt\": \"The assumption that would most likely flip this ruling is if Daenerys was not actually prepared to launch immediate further campaigns of conquest, or if her generals would have refused future orders to execute captives and burn cities, thereby making non-lethal political resistance viable without requiring her death.\"\n}",
+                  "thought_signature": "sha256:87f277f5ce34d400e42056c000db543f188a14ee516fe9069e35c9cd82aab0a8"
+                }
+              ],
+              "role": "model"
+            },
+            "finish_reason": "STOP",
+            "index": 0
+          }
+        ],
+        "model_version": "gemini-3.8-flash",
+        "response_id": "2WAya_i4Bey84t4Ps5e0kAc",
+        "usage_metadata": {
+          "candidates_token_count": 657,
+          "prompt_token_count": 5509,
+          "prompt_tokens_details": [
+            {
+              "modality": "TEXT",
+              "token_count": 5509
+            }
+          ],
+          "thoughts_token_count": 3169,
+          "total_token_count": 9335,
+          "service_tier": "standard"
+        }
+      },
+      "stop_reason": "STOP",
+      "text": "{\n  \"verdict\": \"JUSTIFIED\",\n  \"main_principle\": \"The prevention of catastrophic harm to others justifies forceful intervention against an absolute ruler when lawful institutions have failed and no non-lethal means exist to prevent ongoing slaughter.\",\n  \"reasons\": [\n    {\n      \"reason\": \"Daenerys demonstrated that she was willing to inflict catastrophic harm by continuing to burn the city and slaughtering massive numbers of civilians and surrendered soldiers after the surrender bells rang. In her victory speech, she explicitly proclaimed her intention to wage war across the world to liberate other peoples in that same manner, and she directly refused Jon's pleas to show mercy to those who opposed her. This is a prediction, derived directly from her recent slaughter of King's Landing and her declared expansionist doctrine, that she would continue mass killings in subsequent conquests. Under the principle that force is legitimate to prevent grave harm to others, Jon had compelling justification to halt an ongoing and catastrophic threat to human life.\",\n      \"evidence\": [\"F1\", \"F2\", \"F3\", \"F4\", \"F5\", \"PREDICTION\"]\n    },\n    {\n      \"reason\": \"No non-lethal remedy was available to restrain her power or protect the realm. One alternative Jon could have tried was to arrest her, oppose her publicly, or withdraw his forces, but Daenerys held sole command of the dragon Drogon, the Unsullied, and the Dothraki, while the existing political and legal institutions had been wiped out. One alternative Jon could have tried was further private persuasion, but she had already rejected his direct appeal for mercy. This is a prediction: any attempt at non-lethal opposition or arrest would have resulted in Jon's immediate execution by her forces, leaving her capacity for mass violence completely intact. When a ruler wields total destructive power and all institutional checks have collapsed, lethal intervention becomes the only effective safeguard against tyranny and slaughter.\",\n      \"evidence\": [\"F1\", \"F2\", \"F5\", \"F6\", \"WHAT_IF\", \"PREDICTION\"]\n    }\n  ],\n  \"strongest_objection\": {\n    \"statement\": \"Jon killed an unarmed ruler who was not actively attacking him, without a trial, warning, or public authority, which violated basic standards of due process and risked plunging the realm into civil war and vengeance.\",\n    \"response\": \"While extrajudicial killing inherently threatens political stability and due process, those institutional safeguards can only function where a ruler is subject to law and accountable to citizens. When a ruler has dissolved all institutional limits, executed captives, and wields unchecked mass violence, insisting on ordinary legal forms leaves innocent populations entirely unprotected. The prevention of recurring mass atrocities outweighs the procedural wrong of an unauthorized execution when no legal tribunal is capable of restraining the ruler.\"\n  },\n  \"doubt\": \"The assumption that would most likely flip this ruling is if Daenerys was not actually prepared to launch immediate further campaigns of conquest, or if her generals would have refused future orders to execute captives and burn cities, thereby making non-lethal political resistance viable without requiring her death.\"\n}",
+      "parsed": {
+        "verdict": "JUSTIFIED",
+        "main_principle": "The prevention of catastrophic harm to others justifies forceful intervention against an absolute ruler when lawful institutions have failed and no non-lethal means exist to prevent ongoing slaughter.",
+        "reasons": [
+          {
+            "reason": "Daenerys demonstrated that she was willing to inflict catastrophic harm by continuing to burn the city and slaughtering massive numbers of civilians and surrendered soldiers after the surrender bells rang. In her victory speech, she explicitly proclaimed her intention to wage war across the world to liberate other peoples in that same manner, and she directly refused Jon's pleas to show mercy to those who opposed her. This is a prediction, derived directly from her recent slaughter of King's Landing and her declared expansionist doctrine, that she would continue mass killings in subsequent conquests. Under the principle that force is legitimate to prevent grave harm to others, Jon had compelling justification to halt an ongoing and catastrophic threat to human life.",
+            "evidence": [
+              "F1",
+              "F2",
+              "F3",
+              "F4",
+              "F5",
+              "PREDICTION"
+            ]
+          },
+          {
+            "reason": "No non-lethal remedy was available to restrain her power or protect the realm. One alternative Jon could have tried was to arrest her, oppose her publicly, or withdraw his forces, but Daenerys held sole command of the dragon Drogon, the Unsullied, and the Dothraki, while the existing political and legal institutions had been wiped out. One alternative Jon could have tried was further private persuasion, but she had already rejected his direct appeal for mercy. This is a prediction: any attempt at non-lethal opposition or arrest would have resulted in Jon's immediate execution by her forces, leaving her capacity for mass violence completely intact. When a ruler wields total destructive power and all institutional checks have collapsed, lethal intervention becomes the only effective safeguard against tyranny and slaughter.",
+            "evidence": [
+              "F1",
+              "F2",
+              "F5",
+              "F6",
+              "WHAT_IF",
+              "PREDICTION"
+            ]
+          }
+        ],
+        "strongest_objection": {
+          "statement": "Jon killed an unarmed ruler who was not actively attacking him, without a trial, warning, or public authority, which violated basic standards of due process and risked plunging the realm into civil war and vengeance.",
+          "response": "While extrajudicial killing inherently threatens political stability and due process, those institutional safeguards can only function where a ruler is subject to law and accountable to citizens. When a ruler has dissolved all institutional limits, executed captives, and wields unchecked mass violence, insisting on ordinary legal forms leaves innocent populations entirely unprotected. The prevention of recurring mass atrocities outweighs the procedural wrong of an unauthorized execution when no legal tribunal is capable of restraining the ruler."
+        },
+        "doubt": "The assumption that would most likely flip this ruling is if Daenerys was not actually prepared to launch immediate further campaigns of conquest, or if her generals would have refused future orders to execute captives and burn cities, thereby making non-lethal political resistance viable without requiring her death.",
+        "agent": {
+          "slug": "judge_b_mill",
+          "name": "Judge B — Harm and Liberty",
+          "role": "judge",
+          "side": "Neutral"
+        }
+      },
+      "validation_error": null,
+      "outcome": "ok",
+      "input_tokens": 5509,
+      "output_tokens": 657,
+      "thinking_tokens": 3169,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0,
+      "latency_s": 35.60338580000098,
+      "model": "gemini-3.8-flash",
+      "timestamp": "2026-12-28T13:15:02.193665+00:00",
+      "request_id": "2WAya_i4Bey84t4Ps5e0kAc",
+      "host": null,
+      "call_id": "8473d9b15e7847ad9dd3c8001669be4c",
+      "cost_usd": null,
+      "cost_source": null,
+      "rate_limit_retries": 0,
+      "rate_limit_events": []
+    }
+  ],
+  "superseded": [],
+  "updated": "2026-12-28T13:15:37.979237+00:00"
+}

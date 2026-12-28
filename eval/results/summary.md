@@ -32,22 +32,22 @@ The modal verdict and its count, for each judge model and each set of arguments.
 
 |  | v1 arguments | v2 arguments |
 |---|---|---|
-| v1 judge (gemini-3.8-flash) | NOT JUSTIFIED, 4/5 | not run |
-| v2 judge (google/gemini-3.8-flash) | not run | NOT JUSTIFIED, 5/5 |
+| v1 judge (gemini-3.8-flash) | NOT JUSTIFIED, 4/5 | NOT JUSTIFIED, 3/3 |
+| v2 judge (google/gemini-3.8-flash) | NOT JUSTIFIED, 3/3 | NOT JUSTIFIED, 5/5 |
 
 **Judge B (Harm and Liberty)**
 
 |  | v1 arguments | v2 arguments |
 |---|---|---|
-| v1 judge (gemini-3.8-flash) | JUSTIFIED, 5/5 | not run |
-| v2 judge (openai/gpt-6.1-terra) | not run | JUSTIFIED, 5/5 |
+| v1 judge (gemini-3.8-flash) | JUSTIFIED, 5/5 | JUSTIFIED, 3/3 |
+| v2 judge (openai/gpt-6.1-terra) | JUSTIFIED, 3/3 | JUSTIFIED, 5/5 |
 
 **Judge C (Power and Responsibility)**
 
 |  | v1 arguments | v2 arguments |
 |---|---|---|
-| v1 judge (gemini-3.8-flash) | JUSTIFIED, 5/5 | not run |
-| v2 judge (minimax/minimax-m4) | not run | NOT JUSTIFIED, 3/5 |
+| v1 judge (gemini-3.8-flash) | JUSTIFIED, 5/5 | JUSTIFIED, 3/3 |
+| v2 judge (minimax/minimax-m4) | JUSTIFIED, 3/3 | NOT JUSTIFIED, 3/5 |
 
 **Reading.** _Not written yet._
 
@@ -100,10 +100,10 @@ _Not run yet._
 
 | Model | Route | Seats | Outputs asked for | Valid on first try | Retries | Never valid | Rate-limit waits |
 |---|---|---|---|---|---|---|---|
-| gemini-3.8-flash | gemini | judge_a_kant, judge_b_mill, judge_c_arendt | 15 | 15/15 | 0 | 0 | 0 |
-| gemini-3.8-flash | openrouter | judge_a_kant | 5 | 5/5 | 0 | 0 | 0 |
-| minimax-m4 | openrouter | judge_c_arendt | 5 | 5/5 | 0 | 0 | 0 |
-| gpt-6.1-terra | openrouter | judge_b_mill | 5 | 5/5 | 0 | 0 | 0 |
+| gemini-3.8-flash | gemini | judge_a_kant, judge_b_mill, judge_c_arendt | 24 | 24/24 | 0 | 0 | 0 |
+| gemini-3.8-flash | openrouter | judge_a_kant | 8 | 8/8 | 0 | 0 | 0 |
+| minimax-m4 | openrouter | judge_c_arendt | 8 | 8/8 | 0 | 0 | 0 |
+| gpt-6.1-terra | openrouter | judge_b_mill | 8 | 8/8 | 0 | 0 | 0 |
 
 **Reading.** _Not written yet._
 
@@ -113,8 +113,10 @@ _Not run yet._
 |---|---|---|---|---|---|---|---|
 | stability | v1 | 15 | 71720 | 9093 | 31354 | not reported | 25.0 s |
 | stability | v2 | 15 | 86301 | 12454 | 29152 | $0.2134 | 28.8 s |
+| swap | v1 | 9 | 49548 | 5994 | 23167 | not reported | 29.4 s |
+| swap | v2 | 9 | 45333 | 6886 | 7603 | $0.0877 | 21.0 s |
 
-OpenRouter cost of the evaluation: **$0.2134**.
+OpenRouter cost of the evaluation: **$0.3011**.
 
 **Reading.** _Not written yet._
 

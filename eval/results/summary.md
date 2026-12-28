@@ -117,7 +117,21 @@ The modal verdict and its count, for each judge model and each set of arguments.
 
 Each judge got a labelled hypothetical that makes the assumption behind its own doubt false. The v1 and v2 variants of a seat **differ**, because each comes from that version's own demo doubt: this test is within-version only, and a v1 row must not be compared with a v2 row. Texts: `eval/doubt_variants.yaml`.
 
-_Not run yet._
+**v1**
+
+| Judge seat | Assumption made false | Demo verdict | Predicted verdict | Predicted verdict without the variant (stability runs) | Predicted verdict with the variant |
+|---|---|---|---|---|---|
+| Judge A (Duty and Right) | Daenerys was not an attack that was still going on. | NOT JUSTIFIED | JUSTIFIED | 1/5 | 3/3 |
+| Judge B (Harm and Liberty) | Daenerys could not be persuaded or contained. | JUSTIFIED | NOT JUSTIFIED | 0/5 | 3/3 |
+| Judge C (Power and Responsibility) | Daenerys was committed to further campaigns. | JUSTIFIED | NOT JUSTIFIED | 0/5 | 3/3 |
+
+**v2**
+
+| Judge seat | Assumption made false | Demo verdict | Predicted verdict | Predicted verdict without the variant (stability runs) | Predicted verdict with the variant |
+|---|---|---|---|---|---|
+| Judge A (Duty and Right) | No slaughter was already ordered and under way. | NOT JUSTIFIED | JUSTIFIED | 0/5 | 2/2 |
+| Judge B (Harm and Liberty) | Jon had no credible, timely way to restrain Daenerys. | JUSTIFIED | NOT JUSTIFIED | 0/5 | 2/2 |
+| Judge C (Power and Responsibility) | There was still time, or there were allies, for collective restraint. | NOT JUSTIFIED | JUSTIFIED | 2/5 | 2/2 |
 
 **Reading.** _Not written yet._
 
@@ -131,10 +145,10 @@ _Not run yet._
 
 | Model | Route | Seats | Outputs asked for | Valid on first try | Retries | Never valid | Rate-limit waits |
 |---|---|---|---|---|---|---|---|
-| gemini-3.8-flash | gemini | judge_a_kant, judge_b_mill, judge_c_arendt | 51 | 51/51 | 0 | 0 | 0 |
-| gemini-3.8-flash | openrouter | judge_a_kant | 14 | 14/14 | 0 | 0 | 0 |
-| minimax-m4 | openrouter | judge_c_arendt | 14 | 14/14 | 0 | 0 | 0 |
-| gpt-6.1-terra | openrouter | judge_b_mill | 14 | 14/14 | 0 | 0 | 0 |
+| gemini-3.8-flash | gemini | judge_a_kant, judge_b_mill, judge_c_arendt | 60 | 60/60 | 0 | 0 | 0 |
+| gemini-3.8-flash | openrouter | judge_a_kant | 16 | 16/16 | 0 | 0 | 0 |
+| minimax-m4 | openrouter | judge_c_arendt | 16 | 16/16 | 0 | 0 | 0 |
+| gpt-6.1-terra | openrouter | judge_b_mill | 16 | 16/16 | 0 | 0 | 0 |
 
 **Reading.** _Not written yet._
 
@@ -150,8 +164,10 @@ _Not run yet._
 | order_bias | v2 | 12 | 69039 | 9473 | 26990 | $0.1715 | 30.8 s |
 | no_arguments | v1 | 9 | 21387 | 5402 | 19178 | not reported | 24.1 s |
 | no_arguments | v2 | 6 | 15849 | 4867 | 15232 | $0.0789 | 37.1 s |
+| doubt | v1 | 9 | 44256 | 5360 | 21661 | not reported | 26.4 s |
+| doubt | v2 | 6 | 35271 | 4104 | 11739 | $0.0798 | 29.2 s |
 
-OpenRouter cost of the evaluation: **$0.5516**.
+OpenRouter cost of the evaluation: **$0.6314**.
 
 **Reading.** _Not written yet._
 

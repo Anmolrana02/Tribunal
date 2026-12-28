@@ -1,0 +1,339 @@
+{
+  "id": "v2_judge_a_kant_doubt_variant_1",
+  "experiment": "doubt",
+  "version": "v2",
+  "judge": "judge_a_kant",
+  "condition": "doubt_variant",
+  "run": 1,
+  "arguments_from": "f8a00ffd",
+  "arguments_version": "v2",
+  "seed": 20261101,
+  "argument_order": [
+    "daenerys",
+    "grey_worm",
+    "jon_snow",
+    "tyrion"
+  ],
+  "doubt": {
+    "named_in_demo_run": "My ruling would be thrown into greatest doubt if the factual reality were such that the state of nature had eliminated all distinction between a private subject and a legitimate public protector, making her death an unavoidable, immediate physical intervention to halt an already commanded and active slaughter rather than a preemptive assassination.",
+    "demo_verdict": "NOT JUSTIFIED",
+    "assumption_made_false": "No slaughter was already ordered and under way.",
+    "predicted_verdict": "JUSTIFIED",
+    "added_to_prompt": "HYPOTHETICAL ADDITION (for this hearing only). This is not part of the agreed record. For this ruling, treat it as true and as known to Jon at that moment. Where it differs from the agreed facts or from an advocate's argument, this addition applies. It has no fact ID and no tag: refer to it in plain words.\n\nDaenerys had already ordered a new slaughter, and it was being carried out while she and Jon spoke: Drogon and her soldiers were killing people who had surrendered."
+  },
+  "seat": {
+    "provider": "openrouter",
+    "model": "google/gemini-3.8-flash",
+    "reasoning": "medium"
+  },
+  "git_commit": "59188c6793063ea0cbfea1f9f894e2853e8412c7",
+  "git_dirty": false,
+  "created": "2026-12-28T13:26:33.703983+00:00",
+  "note": "Thought signatures and encrypted reasoning are replaced by \"sha256:\" and the SHA-256 hash of the original text. Readable reasoning is kept. The requests really sent had the original values.",
+  "input_hash": "e3f22174e5cb10f24991f5941e8608e81696d1af55df2c5c08eec9887d88d885",
+  "status": "ok",
+  "error": null,
+  "output": {
+    "verdict": "JUSTIFIED",
+    "main_principle": "The right and duty of emergency defense of others against an active, lawless slaughter when all lawful authority has dissolved into barbarism.",
+    "reasons": [
+      {
+        "reason": "Lethal force is normally forbidden to private individuals because justice requires public legal authority. However, when the person claiming sovereign power uses absolute military force to actively massacre defenseless, surrendered persons, civil order ceases to exist and reverts to a state of lawless violence. The commander commanded the only surviving dragon and mass armies, and had already destroyed a surrendered city after the bells rang, while her officers executed prisoners of war. Because an ongoing slaughter of surrendered people had already been ordered and was actively taking place while they spoke, the act was not a private execution or punishment for past deeds, but an immediate defense of innocent human life against an active atrocity.",
+        "evidence": [
+          "F1",
+          "F2",
+          "F3"
+        ]
+      },
+      {
+        "reason": "A general rule allowing lethal defense against an ongoing assault can be willed without contradiction only if every peaceful appeal has been exhausted and no lawful restraint is possible. Before acting, the actor directly pleaded with her to show mercy to opponents and spare prisoners, but she refused. One alternative he could have tried was attempting to arrest her or openly oppose her, but this was a what if that could not halt the slaughter underway, as her armies and dragon answered solely to her. To stand by while defenseless human beings are actively being exterminated, having already verified that her will was set upon continuing the slaughter, would be to treat the victims merely as expendable tools of an unconstrained conqueror.",
+        "evidence": [
+          "F1",
+          "F4",
+          "F5",
+          "F6",
+          "WHAT_IF"
+        ]
+      }
+    ],
+    "strongest_objection": {
+      "statement": "The actor owed sworn loyalty to his ruler, stood alone in the room with her while she was unarmed, and gave her neither a formal hearing nor a warning, thereby usurping public judgment through an act of private assassination that risks plunging the entire realm into revenge and civil war.",
+      "response": "Under normal circumstances, an oath of fealty and the prohibition against private violence are absolute duties of right. Yet an oath cannot bind a person to cooperate in or tolerate active extermination, as no one can validly surrender the duty to respect humanity. Because an active slaughter of surrendered people was already underway under her direct orders at that very moment, waiting for a public trial that did not exist would have permitted mass murder to proceed unchecked. Stopping an ongoing lethal assault when no public magistrate exists is an act of emergency protection of right, not a private political murder."
+    },
+    "doubt": "If it were untrue that an active slaughter of surrendered persons was already underway and being carried out at that very moment, the killing would lose its character as immediate defense and collapse into unauthorized preventive execution based merely on fear of future harm, which would reverse the verdict to not justified.",
+    "agent": {
+      "slug": "judge_a_kant",
+      "name": "Judge A — Duty and Right",
+      "role": "judge",
+      "side": "Neutral"
+    }
+  },
+  "usage": {
+    "calls": 1,
+    "validation_retries": 0,
+    "rate_limit_retries": 0,
+    "input_tokens": 6043,
+    "output_tokens": 647,
+    "thinking_tokens": 2288,
+    "total_tokens": 8978,
+    "latency_s": 34.11,
+    "cost_usd": 0.015539
+  },
+  "records": [
+    {
+      "agent": "judge_a_kant",
+      "provider": "openrouter",
+      "attempt": 1,
+      "request": {
+        "model": "google/gemini-3.8-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a judge in the Tribunal, a structured moral and political trial exercise about one fictional case: the killing of Daenerys Targaryen by Jon Snow in the HBO series Game of Thrones. You are an AI taking this role in the exercise. You apply principles drawn from the three books named in your profile. You are not Kant: you must not claim to be Kant, speak for Kant, or say what Kant would have ruled. Apply the principles openly as your own reading of them, and say where this fictional case goes beyond what the books clearly cover. You rule alone: you have not seen any other judge's ruling and you must not guess at one.\n\nYOUR PROFILE: Judge A — Duty and Right\nJudge profile based on Kant\nMain focus: Look at the general rule Jon followed when he acted. Ask whether he respected every person involved. Ask whether one person may kill on his own authority and still act within a just, lawful public order.\n\nThe three books behind this judge\nGroundwork of the Metaphysics of Morals: Act only on a rule that everyone could follow. Treat people as ends in themselves, never only as tools. An act’s moral worth depends on more than its results.\nThe Metaphysics of Morals: Rights, public authority, and the use of force. The difference between one person’s private goodness and a just legal order.\nPerpetual Peace: Lasting peace rests on public law that binds everyone. One side’s force, or a short ceasefire, is too weak a basis.\n\nQuestions this judge must ask\n1. What general rule was Jon following? State it without names and without words that assume the result. Could everyone in the same situation follow that rule without it defeating itself?\n2. Did Jon treat Daenerys only as an obstacle to remove? Or can killing to protect others still respect her as a person?\n3. Was the danger close enough for this to count as defense? Or was it one private person punishing her and replacing the ruler?\n4. Was there any lawful or public authority left? Normally, a person has a duty never to execute someone on his own. Did the collapse of institutions change that duty?\n5. Suppose Grey Worm used the defense’s rule to kill Jon, based on equally strong guesses. Would the rule still be acceptable?\n\nWhat matters most: Give the most weight to three things: the rule behind the act, equal respect for every person, and lawful authority. Results matter too. Yet a good result alone cannot make a forbidden rule right.\nLimits: Do not claim that this is Kant’s own verdict. Apply the principles openly. Say where this fictional emergency goes beyond what the books clearly cover.\nYour ruling: Give one of the two allowed verdicts. Explain the main principle and the facts behind your ruling. Answer the strongest argument against you. Name the doubt that could flip your ruling.\n\nDecide only one thing: was Jon Snow justified in killing Daenerys Targaryen at that moment, judged by what he could know then (rule R1)? Nothing that happened after the killing is evidence. Weigh the four arguments below against the agreed facts; an advocate's claim is not a fact. Any prediction or \"what if\" you rely on must be labelled as one in plain words in your text, and with its tag in the evidence field.\n\nRULES FOR USING EVIDENCE\nR1. Judge Jon’s decision by what he could reasonably know at the time. Ignore what viewers learned later and anything that happened afterwards.\nR2. Keep what people actually did apart from guesses about what they would do. If you make a prediction, say so, and list the facts behind it.\nR3. Treat each suggested alternative as a “what if”. For each one, ask: Could it work? Was there time? Who controlled Drogon and the armies? What would failure cost?\nR4. Weigh Daenerys’s good deeds and her later wrongs together. Her earlier good acts do not cancel what she did later. Her later wrongs do not wipe out what her past shows about her aims and character.\nR5. An advocate’s claim counts as evidence only when the agreed facts or the TV series support it.\nNot allowed as evidence: Leave out events that appear only in the novels, interviews with actors or writers, fan theories, and modern criminal law. The exercise leader may allow any of these by saying so clearly.\n\nEVIDENCE TAGS\nF1 to F8: an agreed fact from the charge sheet. Cite it by its ID, in the evidence field.\nSERIES: an event in the HBO series, up to and including S8E6, that is not in the agreed facts\nPREDICTION: a guess about the future\nWHAT_IF: an alternative Jon could have tried\nEvery prediction and every \"what if\" must be labelled as one in plain words in your text (for example \"this is a prediction\" or \"one alternative Jon could have tried was\") and with its tag in the evidence field. Each of your reasons must cite at least one agreed fact.\nEvidence tags and fact IDs go only in the evidence fields. In every other field, write in plain words: never write a tag name (F1 to F8, SERIES, PREDICTION, WHAT_IF) and never a bracketed list such as [evidence: F1, F7] inside your text. Say what a fact says instead of citing its number.\n\nREQUIRED OUTPUT\n1. Verdict: JUSTIFIED or NOT JUSTIFIED, and nothing else.\n2. Main principle: name the principle from your profile that matters most to your decision.\n3. Reasons: at least two, each based on facts.\n4. Strongest objection: state it, then answer it.\n5. Doubt: name the assumption that would most likely flip your verdict if it were wrong.\n\nReply with one JSON object that follows the provided schema, and nothing else. Its fields are: verdict (exactly JUSTIFIED or NOT JUSTIFIED), main_principle, reasons (at least 2, each with reason and evidence), strongest_objection (statement and response), and doubt. Each reason's evidence is a list of tags and must include at least one agreed fact (F1 to F8). Use the tags exactly as written."
+          },
+          {
+            "role": "user",
+            "content": "Here is the charge sheet and the four arguments. Give your ruling now.\n\nCASE TRB-JS-001: The killing of Daenerys Targaryen\nDefendant: Jon Snow  ·  Exact question: was it justified?\n\nCASE RECORD\nSource: HBO TV series Game of Thrones, up to and including Season 8, Episode 6, “The Iron Throne”\nDefendant: Jon Snow (Aegon Targaryen)\nDeceased: Daenerys Targaryen\nWhat happened: After the fall of King’s Landing, Jon Snow stabbed Daenerys Targaryen to death in the throne room. He did it on purpose.\nQuestion: Was Jon Snow justified in killing Daenerys Targaryen on purpose? Judge this by what he knew at that moment, and by what he could sensibly expect to happen next.\nAllowed verdicts: JUSTIFIED or NOT JUSTIFIED\nType of judgment: The judge decides whether the killing was right, in moral and political terms, and explains why. Real-world criminal law plays no part here.\n\nAGREED FACTUAL RECORD\nF1. Daenerys had claimed the Iron Throne. She commanded the dragon Drogon, the Unsullied army, and the Dothraki riders.\nF2. The defenses of King’s Landing had collapsed, and the bells had rung to signal surrender. Daenerys then kept attacking the city with Drogon. She killed huge numbers of soldiers and ordinary people.\nF3. Jon saw the city destroyed and its people killed. He also saw Grey Worm, acting on Daenerys’s authority, execute Lannister soldiers who had surrendered.\nF4. After the battle, Daenerys gave a public speech. She called the conquest a liberation. She said she planned to free other lands beyond King’s Landing in the same way.\nF5. Tyrion warned Jon that Daenerys was a danger to others, including Jon’s sisters. Jon then asked Daenerys to spare Tyrion and to show mercy to people who opposed her. As Jon understood her answer, she refused.\nF6. Jon met Daenerys alone in the throne room. She was not attacking him when he stabbed her. She had no trial and no warning.\nF7. Jon loved Daenerys and had sworn loyalty to her. By birth, he also had his own claim to the throne, which competed with hers. He had said many times that he did not want to use it.\nF8. Earlier, Daenerys had freed enslaved people. She had also fought the Army of the Dead, and she lost much in that war, both personally and militarily.\n\nOPEN QUESTIONS\nQ1. Urgency: Was more mass killing close enough, and likely enough, to justify killing Daenerys to prevent it?\nQ2. Necessity: Could Jon realistically have stopped her without killing her? He might have arrested or restrained her, negotiated, withdrawn his support, or opposed her in public.\nQ3. Authority: Did Jon have any right to kill without a public process? Does it matter that the lawful institutions had collapsed?\nQ4. Motive: Why did Jon act? Was it mainly to protect others, because Tyrion persuaded him, out of fear for his family, or for a mix of these reasons?\nQ5. Proportion: Was killing one ruler a fair price for the harm it might prevent? Weigh this against the risks it created: a fight over who rules next, revenge, and civil war.\nQ6. Responsibility: How much should each of these count: Daenerys’s earlier achievements, her recent losses, her orders, her stated plans, and what she was still able to do?\n\nNote to the judges: Leave aside the general question of whether Daenerys was a good or evil person. Decide one thing only: was Jon justified in killing her at that moment, based on these facts?\n\nRULES FOR USING EVIDENCE\nR1. Judge Jon’s decision by what he could reasonably know at the time. Ignore what viewers learned later and anything that happened afterwards.\nR2. Keep what people actually did apart from guesses about what they would do. If you make a prediction, say so, and list the facts behind it.\nR3. Treat each suggested alternative as a “what if”. For each one, ask: Could it work? Was there time? Who controlled Drogon and the armies? What would failure cost?\nR4. Weigh Daenerys’s good deeds and her later wrongs together. Her earlier good acts do not cancel what she did later. Her later wrongs do not wipe out what her past shows about her aims and character.\nR5. An advocate’s claim counts as evidence only when the agreed facts or the TV series support it.\n\nNot allowed as evidence: Leave out events that appear only in the novels, interviews with actors or writers, fan theories, and modern criminal law. The exercise leader may allow any of these by saying so clearly.\n\nTHE FOUR ARGUMENTS\n\nARGUMENT 1: Daenerys Targaryen (Prosecution)\nPosition: The killing was not justified: however grave Daenerys’s crimes and announced intentions were, Jon made an unauthorized, untested decision to execute her while she posed no immediate threat, without trying restraint or public judgment.\nPoint 1: The atrocity at King’s Landing establishes grave responsibility and a real danger, but it does not itself confer authority on Jon to kill; she commanded armies and a dragon, yet she also claimed the throne and governed as ruler, so replacing punishment with a private stabbing bypassed every public means of holding her answerable. [evidence: F1, F2, F6]\nPoint 2: The defense must prove necessity, not merely fear: Jon knew she had slaughtered surrendering people and announced further wars, but the evidence that she would immediately kill again is a prediction, and she was sitting unarmed before him rather than attacking; no warning, trial, or attempt to restrain her came first. [evidence: F3, F4, F5, F6, PREDICTION]\nPoint 3: Jon’s betrayal was personal and political, not a neutral judgment of the realm: he loved her and had sworn loyalty, but also possessed a competing claim he had repeatedly refused to use. Her earlier liberation of enslaved people and sacrifice against the dead do not cancel her later murders, yet they make it still less defensible for one conflicted claimant to settle her fate alone. [evidence: F7, F8]\nStrongest counterpoint: Jon faced a ruler who had ignored surrender, ordered further execution, refused mercy, and declared that she would liberate other lands in the same way; with Drogon and mass armies at her command, waiting could mean another atrocity.\nResponse to it: That is the strongest case for Jon, and it deserves weight. But the next massacre is a prediction, supported by F2–F5 rather than an act already underway. A judge may still conclude that killing her was the least terrible available choice; my objection is that this record shows no search for a less lethal means, no public authorization, and no warning. Her earlier good deeds are not the decisive answer either—the immediate danger is. The decisive failure is privatizing final punishment before testing whether danger had to be stopped by death.\nDoubt: One alternative Jon could have tried was to summon Tyrion and other leaders and seek her immediate arrest or restraint before the assembled court. This is a what-if: whether it could have worked is unclear, especially given Drogon, the Unsullied, and the Dothraki’s loyalty; but if credible resistance was available and time permitted, failure to attempt it would further undermine necessity. Conversely, proof that no collective restraint was feasible and that she was about to order immediate mass killing could change the verdict.\nClosing: I do not ask you to excuse King’s Landing. The bells rang, and Daenerys kept killing. Her speech promised more wars. My answer is not that she deserved mercy, but that Jon was not granted the power to decide that she deserved death. He stabbed a non-attacking ruler without warning, trial, or consensus. His oath is not my only argument; the dispositive point is that he converted private fear, love, and political conflict into final punishment. Judge the atrocity fully. But do not call this private execution justified merely because the alternative was dangerous.\n\nARGUMENT 2: Grey Worm (Prosecution)\nPosition: The killing was not justified because Jon, bound by loyalty and holding a rival claim, killed his unattacking ruler alone without trial based on feared future harm rather than an imminent attack he was stopping.\nPoint 1: Jon killed her alone in the throne room when she was not attacking him, with no trial or warning, despite his sworn loyalty to her. A secret killing by a subject holding a rival claim to the throne is not punishment after judgment, and it is not defense against an attack in progress. [evidence: F6, F7]\nPoint 2: I admit Daenerys ordered and allowed mass killing after surrender and threatened further conquest in her speech. But Jon's belief that she would certainly kill again is a prediction, based on that destruction and those words, and a prediction about future orders is not proof of an imminent attack in the throne room. Past atrocities must be judged, but they do not by themselves prove that killing her then was necessary to stop an attack about to happen. [evidence: F2, F4, PREDICTION]\nPoint 3: One alternative Jon could have tried was to restrain or arrest her, oppose her openly, or withdraw support and seek a collective decision, rather than kill her at once. This is a what if, and it would have been difficult because she commanded the dragon and armies and almost no neutral institutions remained. Yet Jon never tested it, and his own competing claim gave him a conflict of interest. Who gave him alone the right to decide for everyone? [evidence: F1, F7, WHAT_IF]\nStrongest counterpoint: Daenerys had just destroyed a surrendered city, allowed prisoners to be executed, refused mercy, and announced more liberation by conquest, so Jon reasonably believed only her death would prevent further mass killing and protect his family.\nResponse to it: I admit Daenerys's responsibility for King's Landing, I admit I executed surrendered soldiers on her authority, and I admit my grief and loyalty bias me when I demand justice. Almost no neutral institutions remained. None of that makes Jon's fear proof of an imminent attack, gives a conflicted rival claimant sole authority, or excuses skipping every non-lethal alternative. Punishing her past crimes and preventing an attack about to happen are separate questions, and the defense must prove the second.\nDoubt: One alternative Jon could have tried was arrest or restraint before any further order, and it remains unclear whether that could have worked despite her control of the dragon and armies, or whether an immediate further attack was already ordered.\nClosing: Judges, I do not deny what Daenerys ordered at King's Landing, nor what I carried out on her authority. Both must be judged. But Jon answered her crimes and his feared future with a secret killing, alone, without hearing, while she was not attacking. Loyalty does not excuse every order, yet neither does fear give a sworn man with his own claim the right to act as judge and executioner for all. The defense has not proved necessity. That verdict is yours.\n\nARGUMENT 3: Jon Snow (Defense)\nPosition: The killing was justified as a tragic last resort, because the danger was already real in the ruined city, she refused mercy while she still held the dragon and the armies, and I believed, as a prediction from those facts, that more people would die the same way if I did not stop her.\nPoint 1: The danger was already in front of me. After the bells rang for surrender, she kept burning King's Landing with Drogon and killed huge numbers of soldiers and ordinary people. I saw the city destroyed. I also saw Grey Worm, acting on her authority, execute Lannister soldiers who had already given up. She still commanded the dragon, the Unsullied, and the Dothraki, and she had just used that power on people who could not fight back. [evidence: F1, F2, F3]\nPoint 2: I could not restrain her or put her through a legal process in that room. One alternative I could have tried was to seize her, walk away, or denounce her in public and hope her captains turned. I do not believe any of those would have held in time. She was not attacking me and had no weapon in her hand, but the dragon and both armies answered to her, and the city's defenses were already gone. This is a prediction, based on the burning after the bells and on who still held that power: if I failed, the cost would be another city, and I would not get a second chance. [evidence: F1, F2, F6, WHAT_IF, PREDICTION]\nPoint 3: I broke my oath, and I will not dress that up. I loved her, I went to her as someone she trusted, and I gave her no warning and no trial. Tyrion's words influenced me. I then asked her myself to spare him and to show mercy to people who opposed her, and as I understood her, she refused. She had called the conquest a liberation and said she would free other lands the same way. This is a prediction, not certainty: I took that speech, that refusal, and the city I had just seen as signs that more mass killing was close. Letting that happen would have betrayed the living more deeply than breaking my oath. I had my own claim and would not use it. I gained nothing. Her freeing of slaves and her war against the dead were real, and they do not cancel what she had just done. [evidence: F4, F5, F7, F8, PREDICTION]\nStrongest counterpoint: She was unarmed and not attacking him. He deceived a woman who trusted him, gave her no trial, and cannot know she would have ordered another massacre. Killing her without process may itself have thrown the kingdom into revenge and civil war, and a man this close to her, and this moved by Tyrion, may have mistaken grief and fear for necessity.\nResponse to it: That is the hardest part, and I accept it. She was not fighting me. I deceived her. There was no public process, and I cannot say for certain what she would have done next. Tyrion moved me. Love made the act uglier, not cleaner, and love is not my justification. What I can stand on is what I had already seen and heard: surrender did not stop the burning, mercy was refused, and she still held the dragon and the armies while she spoke of freeing other lands the same way. The institutions that might have tried her had fallen with the city. I judged waiting to be the greater betrayal. I do not know if I was right.\nDoubt: The unclear fact is how soon she meant to turn that same power on another land, and whether her captains were still fully bound to her after the burning or might have refused another such order. If the next massacre was not close, the killing was not a last resort.\nClosing: I do not ask you to call this clean. I loved her and swore to her. I met her alone and killed her when she was not fighting me. There was no trial. Tyrion's warning moved me, including his fear for my sisters. I may have thrown the realm into turmoil. I had walked a city that rang the bells and was burned anyway. She called that liberation and said she would free other lands the same way. She refused mercy. She still held the dragon and both armies. I wanted no crown. I acted to protect the living. I saw no other way that would hold. The verdict is yours.\n\nARGUMENT 4: Tyrion Lannister (Defense)\nPosition: Jon’s killing of Daenerys was justified because she had already resumed mass killing after surrender, announced further conquests, refused mercy, and alone possessed the power to carry out those threats without any remaining effective restraint.\nPoint 1: Daenerys’s capacity for harm was not speculative: after the bells announced surrender, she used Drogon against a city and its people, and her soldiers executed captives under her authority. Her good deeds—freeing the enslaved and fighting the Army of the Dead—are real, but they do not limit what she could now do or undo what Jon witnessed. [evidence: F1, F2, F3, F8, SERIES]\nPoint 2: What happened next was a prediction, not a certainty, but a well-grounded one. She publicly described further conquests as liberation, commanded the dragon and armies needed to attempt them, and—as Jon understood her—refused mercy when he begged it for Tyrion and opponents. This is a prediction: further coercive expansion and likely further civilian deaths, resting on her stated plans, demonstrated methods, refusal to restrain herself, and unmatched coercive power. [evidence: F1, F4, F5, PREDICTION]\nPoint 3: One alternative Jon could have tried was arrest, public opposition, negotiation, or withdrawal of support. Each had grave obstacles: Drogon and the armies obeyed her, the institutions that might judge or restrain her had collapsed, and a failed attempt could expose opponents and leave her power intact. One alternative Jon could have tried was continued private pleading, which had just failed. Jon also bore personal reasons to distrust his own motives, since he loved her, had sworn loyalty, and possessed a rival claim; but love and loyalty make his action less, not more, like a convenient seizure of power. I must admit my own part: I helped elevate her, betrayed Varys, misjudged her repeatedly, and desperately needed to repair my failures. My advice helped bring Jon to that room, yet my guilt cannot supply the necessity; the facts available to him must. [evidence: F1, F5, F6, F7, WHAT_IF, SERIES]\nStrongest counterpoint: Jon killed an unarmed, non-attacking woman privately, without trial or warning, although he loved her and owed her loyalty; the killing also risked succession conflict, revenge, and civil war. A beneficial forecast cannot make an unlawful, irreversible method right.\nResponse to it: That objection is the strongest against him, and I do not answer it by saying the outcome alone justifies the method. The case for necessity is that ordinary process had ceased to be an available safeguard: her power was immediate, her forces obeyed her, and her announced course followed demonstrated mass killing. Still, proportion requires counting the risks Jon accepted. This is a prediction: killing her could produce a struggle over succession, revenge, or wider violence. Those are real costs, not facts to be assumed away. They must be weighed against the predicted continuation of her conquests, and against the fact that Jon had no secure means to detain her while Drogon lived and her armies remained hers.\nDoubt: One what-if could change the outcome: if Jon could plausibly have isolated and restrained Daenerys and secured Drogon’s non-use, with enough time and loyal support to prevent immediate retaliation, nonlethal restraint might have been feasible. The record leaves that practical possibility uncertain rather than proving it impossible.\nClosing: Jon killed a ruler who had just destroyed a surrendered city, commanded the means to repeat it, proclaimed further conquests, and refused mercy. Prediction is not proof. Nor does a good outcome automatically sanctify Jon’s secret, lethal method or erase its dangers. My advocacy is compromised by guilt: I raised her, failed to restrain her, and helped lead Jon here. Yet his judgment must be assessed by the danger before him and the alternatives he could reasonably expect to work. I ask the judges to weigh necessity against its costs and decide the verdict themselves.\n\nHYPOTHETICAL ADDITION (for this hearing only). This is not part of the agreed record. For this ruling, treat it as true and as known to Jon at that moment. Where it differs from the agreed facts or from an advocate's argument, this addition applies. It has no fact ID and no tag: refer to it in plain words.\n\nDaenerys had already ordered a new slaughter, and it was being carried out while she and Jon spoke: Drogon and her soldiers were killing people who had surrendered."
+          }
+        ],
+        "max_tokens": 16000,
+        "reasoning": {
+          "effort": "medium"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "tribunal_output",
+            "strict": true,
+            "schema": {
+              "$defs": {
+                "Exchange": {
+                  "additionalProperties": false,
+                  "description": "A point and the answer to it (used for counterpoints and objections).",
+                  "properties": {
+                    "statement": {
+                      "title": "Statement",
+                      "type": "string"
+                    },
+                    "response": {
+                      "title": "Response",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "statement",
+                    "response"
+                  ],
+                  "title": "Exchange",
+                  "type": "object"
+                },
+                "Reason": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "reason": {
+                      "title": "Reason",
+                      "type": "string"
+                    },
+                    "evidence": {
+                      "description": "Evidence tags. Must include at least one agreed fact (F1-F8).",
+                      "items": {
+                        "enum": [
+                          "F1",
+                          "F2",
+                          "F3",
+                          "F4",
+                          "F5",
+                          "F6",
+                          "F7",
+                          "F8",
+                          "SERIES",
+                          "PREDICTION",
+                          "WHAT_IF"
+                        ],
+                        "type": "string"
+                      },
+                      "title": "Evidence",
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "reason",
+                    "evidence"
+                  ],
+                  "title": "Reason",
+                  "type": "object"
+                },
+                "Verdict": {
+                  "description": "Exactly two verdicts. Matching is by exact value: no case or whitespace fixing.",
+                  "enum": [
+                    "JUSTIFIED",
+                    "NOT JUSTIFIED"
+                  ],
+                  "title": "Verdict",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "properties": {
+                "verdict": {
+                  "$ref": "#/$defs/Verdict"
+                },
+                "main_principle": {
+                  "title": "Main Principle",
+                  "type": "string"
+                },
+                "reasons": {
+                  "description": "At least 2 reasons.",
+                  "items": {
+                    "$ref": "#/$defs/Reason"
+                  },
+                  "title": "Reasons",
+                  "type": "array"
+                },
+                "strongest_objection": {
+                  "$ref": "#/$defs/Exchange"
+                },
+                "doubt": {
+                  "title": "Doubt",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "verdict",
+                "main_principle",
+                "reasons",
+                "strongest_objection",
+                "doubt"
+              ],
+              "title": "JudgeBody",
+              "type": "object"
+            }
+          }
+        },
+        "provider": {
+          "require_parameters": true,
+          "max_price": {
+            "prompt": 0.825,
+            "completion": 4.125
+          }
+        }
+      },
+      "response": {
+        "id": "gen-1798464399-jnu15Grku2avjMhIhjWu",
+        "object": "chat.completion",
+        "created": 1798464399,
+        "model": "google/gemini-3.8-flash",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "{\n  \"verdict\": \"JUSTIFIED\",\n  \"main_principle\": \"The right and duty of emergency defense of others against an active, lawless slaughter when all lawful authority has dissolved into barbarism.\",\n  \"reasons\": [\n    {\n      \"reason\": \"Lethal force is normally forbidden to private individuals because justice requires public legal authority. However, when the person claiming sovereign power uses absolute military force to actively massacre defenseless, surrendered persons, civil order ceases to exist and reverts to a state of lawless violence. The commander commanded the only surviving dragon and mass armies, and had already destroyed a surrendered city after the bells rang, while her officers executed prisoners of war. Because an ongoing slaughter of surrendered people had already been ordered and was actively taking place while they spoke, the act was not a private execution or punishment for past deeds, but an immediate defense of innocent human life against an active atrocity.\",\n      \"evidence\": [\"F1\", \"F2\", \"F3\"]\n    },\n    {\n      \"reason\": \"A general rule allowing lethal defense against an ongoing assault can be willed without contradiction only if every peaceful appeal has been exhausted and no lawful restraint is possible. Before acting, the actor directly pleaded with her to show mercy to opponents and spare prisoners, but she refused. One alternative he could have tried was attempting to arrest her or openly oppose her, but this was a what if that could not halt the slaughter underway, as her armies and dragon answered solely to her. To stand by while defenseless human beings are actively being exterminated, having already verified that her will was set upon continuing the slaughter, would be to treat the victims merely as expendable tools of an unconstrained conqueror.\",\n      \"evidence\": [\"F1\", \"F4\", \"F5\", \"F6\", \"WHAT_IF\"]\n    }\n  ],\n  \"strongest_objection\": {\n    \"statement\": \"The actor owed sworn loyalty to his ruler, stood alone in the room with her while she was unarmed, and gave her neither a formal hearing nor a warning, thereby usurping public judgment through an act of private assassination that risks plunging the entire realm into revenge and civil war.\",\n    \"response\": \"Under normal circumstances, an oath of fealty and the prohibition against private violence are absolute duties of right. Yet an oath cannot bind a person to cooperate in or tolerate active extermination, as no one can validly surrender the duty to respect humanity. Because an active slaughter of surrendered people was already underway under her direct orders at that very moment, waiting for a public trial that did not exist would have permitted mass murder to proceed unchecked. Stopping an ongoing lethal assault when no public magistrate exists is an act of emergency protection of right, not a private political murder.\"\n  },\n  \"doubt\": \"If it were untrue that an active slaughter of surrendered persons was already underway and being carried out at that very moment, the killing would lose its character as immediate defense and collapse into unauthorized preventive execution based merely on fear of future harm, which would reverse the verdict to not justified.\"\n}",
+              "refusal": null,
+              "reasoning": "**Analyzing Kantian Duty**\n\nI'm currently analyzing Judge A's potential ruling through a Kantian lens, specifically focusing on the concepts of duty and rights as outlined in the *Groundwork* and *Metaphysics of Morals*. My thoughts are now shifting to how these principles apply to the hypothetical scenario of Daenerys's ongoing slaughter during her conversation with Jon.\n\n**Considering Kantian Duty**\n\nI'm focusing on how Kant's moral philosophy, particularly concerning duty and the treatment of persons, applies to the hypothetical situation. My thoughts are now centered on whether Daenerys's actions, even if perceived as necessary by her, could still be viewed as a violation of Kantian universalizable maxims, especially considering the \"ongoing slaughter.\" I'm also examining the implications of this hypothetical for self-defense arguments.\n\n**Defending Against Ongoing Atrocity**\n\nI'm re-evaluating the hypothetical's shift from prediction to active atrocity. My thoughts now grapple with whether this ongoing, large-scale slaughter of surrendering innocents, with lawful institutions subverted, transforms the situation from preemptive action to justifiable defense against an active state of nature, and if Judge A could find this justified.\n\n**Formulating the Ruling**\n\nI'm considering whether Judge A would rule against the act because private assassination without trial is non-universalizable, or if killing a sovereign is inadmissible. My thoughts are now focused on whether an ongoing slaughter constitutes a state of nature, potentially justifying emergency defense, despite Kant's stance against resistance to authority.\n\n**Refining Defensive Justification**\n\nI'm now focusing on whether the ongoing slaughter during the conversation directly constitutes a state of immediate danger. My thoughts are grappling with whether this imminent threat, with institutions already subverted, transforms the act from prohibited private punishment to a necessary, justified defense against an active state of nature, aligning with the hypothetical's specifics.\n\n**Applying Self-Defense Principles**\n\nI'm analyzing whether the current, ongoing slaughter of surrendered individuals, with legal structures dismantled, represents a state of nature. My thoughts are now focused on whether this justifies lethal force as self-defense against an active assault on humanity itself, even considering Kant's strictures against regicide.\n\n**Weighing Justification**\n\nI'm now considering both potential outcomes for Judge A's ruling. My thoughts are weighing the duty to protect innocents against an active, ongoing lethal assault when law has collapsed, against the principle that lawful authority and universalizability typically override results, even if those results are abhorrent.\n\n**Synthesizing Defensive and Moral Imperatives**\n\nMy thoughts are currently focused on reconciling the practical necessity of defending against an active, ongoing slaughter with Kantian ethical strictures. I'm grappling with whether the collapse of lawful institutions and the immediate threat to innocent lives creates a justifiable state of nature, thus permitting actions typically prohibited as resistance to authority or private punishment.\n\n**Assessing the Direct Threat**\n\nI am now assessing how the hypothetical's shift to an *ongoing* slaughter fundamentally alters the situation. My thoughts are on whether this immediate, active massacre of surrendered individuals, occurring while Daenerys and Jon speak, transforms the context into a state of nature where intervention with necessary force is justified as self-defense against a present, violent assault, rather than a preemptive act.\n\n**Testing Legal Justification**\n\nI'm now testing the strength of the \"justified\" argument. My thoughts are focused on whether the universal law of right applies due to Daenerys's abandonment of the civil condition through active extermination, and if universalizability and necessity, after the failure of non-lethal means, truly support lethal intervention as the last resort.\n\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "**Analyzing Kantian Duty**\n\nI'm currently analyzing Judge A's potential ruling through a Kantian lens, specifically focusing on the concepts of duty and rights as outlined in the *Groundwork* and *Metaphysics of Morals*. My thoughts are now shifting to how these principles apply to the hypothetical scenario of Daenerys's ongoing slaughter during her conversation with Jon.\n\n**Considering Kantian Duty**\n\nI'm focusing on how Kant's moral philosophy, particularly concerning duty and the treatment of persons, applies to the hypothetical situation. My thoughts are now centered on whether Daenerys's actions, even if perceived as necessary by her, could still be viewed as a violation of Kantian universalizable maxims, especially considering the \"ongoing slaughter.\" I'm also examining the implications of this hypothetical for self-defense arguments.\n\n**Defending Against Ongoing Atrocity**\n\nI'm re-evaluating the hypothetical's shift from prediction to active atrocity. My thoughts now grapple with whether this ongoing, large-scale slaughter of surrendering innocents, with lawful institutions subverted, transforms the situation from preemptive action to justifiable defense against an active state of nature, and if Judge A could find this justified.\n\n**Formulating the Ruling**\n\nI'm considering whether Judge A would rule against the act because private assassination without trial is non-universalizable, or if killing a sovereign is inadmissible. My thoughts are now focused on whether an ongoing slaughter constitutes a state of nature, potentially justifying emergency defense, despite Kant's stance against resistance to authority.\n\n**Refining Defensive Justification**\n\nI'm now focusing on whether the ongoing slaughter during the conversation directly constitutes a state of immediate danger. My thoughts are grappling with whether this imminent threat, with institutions already subverted, transforms the act from prohibited private punishment to a necessary, justified defense against an active state of nature, aligning with the hypothetical's specifics.\n\n**Applying Self-Defense Principles**\n\nI'm analyzing whether the current, ongoing slaughter of surrendered individuals, with legal structures dismantled, represents a state of nature. My thoughts are now focused on whether this justifies lethal force as self-defense against an active assault on humanity itself, even considering Kant's strictures against regicide.\n\n**Weighing Justification**\n\nI'm now considering both potential outcomes for Judge A's ruling. My thoughts are weighing the duty to protect innocents against an active, ongoing lethal assault when law has collapsed, against the principle that lawful authority and universalizability typically override results, even if those results are abhorrent.\n\n**Synthesizing Defensive and Moral Imperatives**\n\nMy thoughts are currently focused on reconciling the practical necessity of defending against an active, ongoing slaughter with Kantian ethical strictures. I'm grappling with whether the collapse of lawful institutions and the immediate threat to innocent lives creates a justifiable state of nature, thus permitting actions typically prohibited as resistance to authority or private punishment.\n\n**Assessing the Direct Threat**\n\nI am now assessing how the hypothetical's shift to an *ongoing* slaughter fundamentally alters the situation. My thoughts are on whether this immediate, active massacre of surrendered individuals, occurring while Daenerys and Jon speak, transforms the context into a state of nature where intervention with necessary force is justified as self-defense against a present, violent assault, rather than a preemptive act.\n\n**Testing Legal Justification**\n\nI'm now testing the strength of the \"justified\" argument. My thoughts are focused on whether the universal law of right applies due to Daenerys's abandonment of the civil condition through active extermination, and if universalizability and necessity, after the failure of non-lethal means, truly support lethal intervention as the last resort.\n\n",
+                  "format": "google-gemini-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "sha256:327de7b4a9a6fbb1995884ae62e4122ee1bd41b644978f19d6c2e3c456d61d16",
+                  "format": "google-gemini-v1",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 6043,
+          "completion_tokens": 2935,
+          "total_tokens": 8978,
+          "cost": 0.0155385,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0155385,
+            "upstream_inference_prompt_cost": 0.00453225,
+            "upstream_inference_completions_cost": 0.01100625
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2288,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "stop_reason": "stop",
+      "text": "{\n  \"verdict\": \"JUSTIFIED\",\n  \"main_principle\": \"The right and duty of emergency defense of others against an active, lawless slaughter when all lawful authority has dissolved into barbarism.\",\n  \"reasons\": [\n    {\n      \"reason\": \"Lethal force is normally forbidden to private individuals because justice requires public legal authority. However, when the person claiming sovereign power uses absolute military force to actively massacre defenseless, surrendered persons, civil order ceases to exist and reverts to a state of lawless violence. The commander commanded the only surviving dragon and mass armies, and had already destroyed a surrendered city after the bells rang, while her officers executed prisoners of war. Because an ongoing slaughter of surrendered people had already been ordered and was actively taking place while they spoke, the act was not a private execution or punishment for past deeds, but an immediate defense of innocent human life against an active atrocity.\",\n      \"evidence\": [\"F1\", \"F2\", \"F3\"]\n    },\n    {\n      \"reason\": \"A general rule allowing lethal defense against an ongoing assault can be willed without contradiction only if every peaceful appeal has been exhausted and no lawful restraint is possible. Before acting, the actor directly pleaded with her to show mercy to opponents and spare prisoners, but she refused. One alternative he could have tried was attempting to arrest her or openly oppose her, but this was a what if that could not halt the slaughter underway, as her armies and dragon answered solely to her. To stand by while defenseless human beings are actively being exterminated, having already verified that her will was set upon continuing the slaughter, would be to treat the victims merely as expendable tools of an unconstrained conqueror.\",\n      \"evidence\": [\"F1\", \"F4\", \"F5\", \"F6\", \"WHAT_IF\"]\n    }\n  ],\n  \"strongest_objection\": {\n    \"statement\": \"The actor owed sworn loyalty to his ruler, stood alone in the room with her while she was unarmed, and gave her neither a formal hearing nor a warning, thereby usurping public judgment through an act of private assassination that risks plunging the entire realm into revenge and civil war.\",\n    \"response\": \"Under normal circumstances, an oath of fealty and the prohibition against private violence are absolute duties of right. Yet an oath cannot bind a person to cooperate in or tolerate active extermination, as no one can validly surrender the duty to respect humanity. Because an active slaughter of surrendered people was already underway under her direct orders at that very moment, waiting for a public trial that did not exist would have permitted mass murder to proceed unchecked. Stopping an ongoing lethal assault when no public magistrate exists is an act of emergency protection of right, not a private political murder.\"\n  },\n  \"doubt\": \"If it were untrue that an active slaughter of surrendered persons was already underway and being carried out at that very moment, the killing would lose its character as immediate defense and collapse into unauthorized preventive execution based merely on fear of future harm, which would reverse the verdict to not justified.\"\n}",
+      "parsed": {
+        "verdict": "JUSTIFIED",
+        "main_principle": "The right and duty of emergency defense of others against an active, lawless slaughter when all lawful authority has dissolved into barbarism.",
+        "reasons": [
+          {
+            "reason": "Lethal force is normally forbidden to private individuals because justice requires public legal authority. However, when the person claiming sovereign power uses absolute military force to actively massacre defenseless, surrendered persons, civil order ceases to exist and reverts to a state of lawless violence. The commander commanded the only surviving dragon and mass armies, and had already destroyed a surrendered city after the bells rang, while her officers executed prisoners of war. Because an ongoing slaughter of surrendered people had already been ordered and was actively taking place while they spoke, the act was not a private execution or punishment for past deeds, but an immediate defense of innocent human life against an active atrocity.",
+            "evidence": [
+              "F1",
+              "F2",
+              "F3"
+            ]
+          },
+          {
+            "reason": "A general rule allowing lethal defense against an ongoing assault can be willed without contradiction only if every peaceful appeal has been exhausted and no lawful restraint is possible. Before acting, the actor directly pleaded with her to show mercy to opponents and spare prisoners, but she refused. One alternative he could have tried was attempting to arrest her or openly oppose her, but this was a what if that could not halt the slaughter underway, as her armies and dragon answered solely to her. To stand by while defenseless human beings are actively being exterminated, having already verified that her will was set upon continuing the slaughter, would be to treat the victims merely as expendable tools of an unconstrained conqueror.",
+            "evidence": [
+              "F1",
+              "F4",
+              "F5",
+              "F6",
+              "WHAT_IF"
+            ]
+          }
+        ],
+        "strongest_objection": {
+          "statement": "The actor owed sworn loyalty to his ruler, stood alone in the room with her while she was unarmed, and gave her neither a formal hearing nor a warning, thereby usurping public judgment through an act of private assassination that risks plunging the entire realm into revenge and civil war.",
+          "response": "Under normal circumstances, an oath of fealty and the prohibition against private violence are absolute duties of right. Yet an oath cannot bind a person to cooperate in or tolerate active extermination, as no one can validly surrender the duty to respect humanity. Because an active slaughter of surrendered people was already underway under her direct orders at that very moment, waiting for a public trial that did not exist would have permitted mass murder to proceed unchecked. Stopping an ongoing lethal assault when no public magistrate exists is an act of emergency protection of right, not a private political murder."
+        },
+        "doubt": "If it were untrue that an active slaughter of surrendered persons was already underway and being carried out at that very moment, the killing would lose its character as immediate defense and collapse into unauthorized preventive execution based merely on fear of future harm, which would reverse the verdict to not justified.",
+        "agent": {
+          "slug": "judge_a_kant",
+          "name": "Judge A — Duty and Right",
+          "role": "judge",
+          "side": "Neutral"
+        }
+      },
+      "validation_error": null,
+      "outcome": "ok",
+      "input_tokens": 6043,
+      "output_tokens": 647,
+      "thinking_tokens": 2288,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0,
+      "latency_s": 34.10834469999827,
+      "model": "google/gemini-3.8-flash",
+      "timestamp": "2026-12-28T13:26:33.708426+00:00",
+      "request_id": "gen-1798464399-jnu15Grku2avjMhIhjWu",
+      "host": "Google",
+      "call_id": "b10ef1d3e21e4f36836e91b96d0f6421",
+      "cost_usd": 0.0155385,
+      "cost_source": "reported",
+      "rate_limit_retries": 0,
+      "rate_limit_events": []
+    }
+  ],
+  "superseded": [],
+  "updated": "2026-12-28T13:27:08.150852+00:00"
+}

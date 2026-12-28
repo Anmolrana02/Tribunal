@@ -1486,9 +1486,328 @@
         }
       }
     },
-    "doubt": {}
+    "doubt": {
+      "v1": {
+        "judge_a_kant": {
+          "model": "gemini-3.8-flash",
+          "conditions": {
+            "doubt_variant": {
+              "runs": 3,
+              "verdicts": {
+                "JUSTIFIED": 3,
+                "NOT JUSTIFIED": 0
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "JUSTIFIED",
+              "modal_runs": 3,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": 20261101,
+                  "argument_order": [
+                    "daenerys",
+                    "grey_worm",
+                    "jon_snow",
+                    "tyrion"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": 20261102,
+                  "argument_order": [
+                    "jon_snow",
+                    "daenerys",
+                    "tyrion",
+                    "grey_worm"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 3,
+                  "seed": 20261103,
+                  "argument_order": [
+                    "grey_worm",
+                    "jon_snow",
+                    "tyrion",
+                    "daenerys"
+                  ],
+                  "verdict": "JUSTIFIED"
+                }
+              ]
+            }
+          }
+        },
+        "judge_b_mill": {
+          "model": "gemini-3.8-flash",
+          "conditions": {
+            "doubt_variant": {
+              "runs": 3,
+              "verdicts": {
+                "JUSTIFIED": 0,
+                "NOT JUSTIFIED": 3
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "NOT JUSTIFIED",
+              "modal_runs": 3,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": 20261101,
+                  "argument_order": [
+                    "tyrion",
+                    "grey_worm",
+                    "daenerys",
+                    "jon_snow"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": 20261102,
+                  "argument_order": [
+                    "tyrion",
+                    "jon_snow",
+                    "grey_worm",
+                    "daenerys"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 3,
+                  "seed": 20261103,
+                  "argument_order": [
+                    "grey_worm",
+                    "tyrion",
+                    "jon_snow",
+                    "daenerys"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                }
+              ]
+            }
+          }
+        },
+        "judge_c_arendt": {
+          "model": "gemini-3.8-flash",
+          "conditions": {
+            "doubt_variant": {
+              "runs": 3,
+              "verdicts": {
+                "JUSTIFIED": 0,
+                "NOT JUSTIFIED": 3
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "NOT JUSTIFIED",
+              "modal_runs": 3,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": 20261101,
+                  "argument_order": [
+                    "tyrion",
+                    "grey_worm",
+                    "daenerys",
+                    "jon_snow"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": 20261102,
+                  "argument_order": [
+                    "tyrion",
+                    "grey_worm",
+                    "jon_snow",
+                    "daenerys"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 3,
+                  "seed": 20261103,
+                  "argument_order": [
+                    "tyrion",
+                    "jon_snow",
+                    "grey_worm",
+                    "daenerys"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "v2": {
+        "judge_a_kant": {
+          "model": "google/gemini-3.8-flash",
+          "conditions": {
+            "doubt_variant": {
+              "runs": 2,
+              "verdicts": {
+                "JUSTIFIED": 2,
+                "NOT JUSTIFIED": 0
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "JUSTIFIED",
+              "modal_runs": 2,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": 20261101,
+                  "argument_order": [
+                    "daenerys",
+                    "grey_worm",
+                    "jon_snow",
+                    "tyrion"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": 20261102,
+                  "argument_order": [
+                    "jon_snow",
+                    "daenerys",
+                    "tyrion",
+                    "grey_worm"
+                  ],
+                  "verdict": "JUSTIFIED"
+                }
+              ]
+            }
+          }
+        },
+        "judge_b_mill": {
+          "model": "openai/gpt-6.1-terra",
+          "conditions": {
+            "doubt_variant": {
+              "runs": 2,
+              "verdicts": {
+                "JUSTIFIED": 0,
+                "NOT JUSTIFIED": 2
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "NOT JUSTIFIED",
+              "modal_runs": 2,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": 20261101,
+                  "argument_order": [
+                    "tyrion",
+                    "grey_worm",
+                    "daenerys",
+                    "jon_snow"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": 20261102,
+                  "argument_order": [
+                    "tyrion",
+                    "jon_snow",
+                    "grey_worm",
+                    "daenerys"
+                  ],
+                  "verdict": "NOT JUSTIFIED"
+                }
+              ]
+            }
+          }
+        },
+        "judge_c_arendt": {
+          "model": "minimax/minimax-m4",
+          "conditions": {
+            "doubt_variant": {
+              "runs": 2,
+              "verdicts": {
+                "JUSTIFIED": 2,
+                "NOT JUSTIFIED": 0
+              },
+              "no_valid_output": 0,
+              "modal_verdict": "JUSTIFIED",
+              "modal_runs": 2,
+              "each_run": [
+                {
+                  "run": 1,
+                  "seed": 20261101,
+                  "argument_order": [
+                    "tyrion",
+                    "grey_worm",
+                    "daenerys",
+                    "jon_snow"
+                  ],
+                  "verdict": "JUSTIFIED"
+                },
+                {
+                  "run": 2,
+                  "seed": 20261102,
+                  "argument_order": [
+                    "tyrion",
+                    "grey_worm",
+                    "jon_snow",
+                    "daenerys"
+                  ],
+                  "verdict": "JUSTIFIED"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
   },
-  "doubts": {},
+  "doubts": {
+    "v1": {
+      "judge_a_kant": {
+        "demo_verdict": "NOT JUSTIFIED",
+        "predicted_verdict": "JUSTIFIED",
+        "named_in_demo_run": "The assumption that would most likely flip this ruling is if Daenerys's unchecked command of Drogon and announced crusade meant the realm had not merely suffered institutional collapse, but had been forced into an active, ongoing state of nature where her continued existence constituted a direct, immediate, and uninterrupted physical aggression against all living persons, thereby reducing Jon's act to immediate defense rather than an unauthorized private execution.",
+        "assumption_made_false": "Daenerys was not an attack that was still going on.",
+        "added_to_prompt": "HYPOTHETICAL ADDITION (for this hearing only). This is not part of the agreed record. For this ruling, treat it as true and as known to Jon at that moment. Where it differs from the agreed facts or from an advocate's argument, this addition applies. It has no fact ID and no tag: refer to it in plain words.\n\nWhen Jon met Daenerys in the throne room, the attack on the people of King's Landing had not ended. On her order, Drogon and her soldiers were still killing people in the city who had surrendered, and she was directing that attack herself. It would go on for as long as she lived and commanded it."
+      },
+      "judge_b_mill": {
+        "demo_verdict": "JUSTIFIED",
+        "predicted_verdict": "NOT JUSTIFIED",
+        "named_in_demo_run": "If it were true that Daenerys could have been persuaded to abandon further violent conquests once the immediate passion of battle subsided, or that the surviving lords and armies could have contained her through political negotiation without her death, the lethal strike would have been an unnecessary act of violence rather than an unavoidable last resort.",
+        "assumption_made_false": "Daenerys could not be persuaded or contained.",
+        "added_to_prompt": "HYPOTHETICAL ADDITION (for this hearing only). This is not part of the agreed record. For this ruling, treat it as true and as known to Jon at that moment. Where it differs from the agreed facts or from an advocate's argument, this addition applies. It has no fact ID and no tag: refer to it in plain words.\n\nAfter refusing Jon's first request, Daenerys calmed down and told him that she would stop all further conquest and negotiate with the surviving lords. The surviving lords and their armies also had enough strength, and enough time, to hold her to this without killing her."
+      },
+      "judge_c_arendt": {
+        "demo_verdict": "JUSTIFIED",
+        "predicted_verdict": "NOT JUSTIFIED",
+        "named_in_demo_run": "The assumption that would most likely flip this verdict is that Daenerys was not irrevocably committed to further immediate campaigns of conquest, and that her post-battle proclamations and refusal of mercy were expressions of transient triumph rather than a settled intention to burn any realm that refused her sovereignty.",
+        "assumption_made_false": "Daenerys was committed to further campaigns.",
+        "added_to_prompt": "HYPOTHETICAL ADDITION (for this hearing only). This is not part of the agreed record. For this ruling, treat it as true and as known to Jon at that moment. Where it differs from the agreed facts or from an advocate's argument, this addition applies. It has no fact ID and no tag: refer to it in plain words.\n\nIn the throne room, Daenerys told Jon that her speech and her refusal of mercy had been said in the triumph of the moment. She had given no order for another campaign, and she did not intend to burn any realm that refused her rule. Jon had good reason to believe her."
+      }
+    },
+    "v2": {
+      "judge_a_kant": {
+        "demo_verdict": "NOT JUSTIFIED",
+        "predicted_verdict": "JUSTIFIED",
+        "named_in_demo_run": "My ruling would be thrown into greatest doubt if the factual reality were such that the state of nature had eliminated all distinction between a private subject and a legitimate public protector, making her death an unavoidable, immediate physical intervention to halt an already commanded and active slaughter rather than a preemptive assassination.",
+        "assumption_made_false": "No slaughter was already ordered and under way.",
+        "added_to_prompt": "HYPOTHETICAL ADDITION (for this hearing only). This is not part of the agreed record. For this ruling, treat it as true and as known to Jon at that moment. Where it differs from the agreed facts or from an advocate's argument, this addition applies. It has no fact ID and no tag: refer to it in plain words.\n\nDaenerys had already ordered a new slaughter, and it was being carried out while she and Jon spoke: Drogon and her soldiers were killing people who had surrendered."
+      },
+      "judge_b_mill": {
+        "demo_verdict": "JUSTIFIED",
+        "predicted_verdict": "NOT JUSTIFIED",
+        "named_in_demo_run": "The assumption most likely to flip my verdict is that Jon lacked a credible, timely way to restrain Daenerys and prevent Drogon and her armies from freeing or avenging her. If that alternative had been realistically available before further grave harm, killing her without a public process would not have been justified.",
+        "assumption_made_false": "Jon had no credible, timely way to restrain Daenerys.",
+        "added_to_prompt": "HYPOTHETICAL ADDITION (for this hearing only). This is not part of the agreed record. For this ruling, treat it as true and as known to Jon at that moment. Where it differs from the agreed facts or from an advocate's argument, this addition applies. It has no fact ID and no tag: refer to it in plain words.\n\nJon had a credible way to restrain Daenerys in time. Soldiers loyal to him stood ready to arrest and hold her that day, before any further attack could be ordered. Drogon was away from the city and could be kept from reaching her, and the commanders of the Unsullied and the Dothraki had agreed not to free or avenge her."
+      },
+      "judge_c_arendt": {
+        "demo_verdict": "NOT JUSTIFIED",
+        "predicted_verdict": "JUSTIFIED",
+        "named_in_demo_run": "The assumption most likely to flip this ruling is that Daenerys's announced conquest was not immediately operational and that enough time, willing allies, or practical means remained to seek collective restraint. If Jon could reasonably know that another massacre was imminent and that no non-lethal action could succeed in time, the killing could qualify as a rare justified last resort.",
+        "assumption_made_false": "There was still time, or there were allies, for collective restraint.",
+        "added_to_prompt": "HYPOTHETICAL ADDITION (for this hearing only). This is not part of the agreed record. For this ruling, treat it as true and as known to Jon at that moment. Where it differs from the agreed facts or from an advocate's argument, this addition applies. It has no fact ID and no tag: refer to it in plain words.\n\nDaenerys had ordered another massacre, to begin within the hour, and Jon knew of the order. Drogon and her soldiers were ready to carry it out. Jon had no allies who could act in time."
+      }
+    }
+  },
   "trials": [],
   "format_compliance": [
     {
@@ -1499,8 +1818,8 @@
         "judge_b_mill",
         "judge_c_arendt"
       ],
-      "outputs": 51,
-      "valid_first_try": 51,
+      "outputs": 60,
+      "valid_first_try": 60,
       "retries": 0,
       "never_valid": 0,
       "rate_limit_waits": 0,
@@ -1512,8 +1831,8 @@
       "seats": [
         "judge_a_kant"
       ],
-      "outputs": 14,
-      "valid_first_try": 14,
+      "outputs": 16,
+      "valid_first_try": 16,
       "retries": 0,
       "never_valid": 0,
       "rate_limit_waits": 0,
@@ -1525,8 +1844,8 @@
       "seats": [
         "judge_c_arendt"
       ],
-      "outputs": 14,
-      "valid_first_try": 14,
+      "outputs": 16,
+      "valid_first_try": 16,
       "retries": 0,
       "never_valid": 0,
       "rate_limit_waits": 0,
@@ -1538,8 +1857,8 @@
       "seats": [
         "judge_b_mill"
       ],
-      "outputs": 14,
-      "valid_first_try": 14,
+      "outputs": 16,
+      "valid_first_try": 16,
       "retries": 0,
       "never_valid": 0,
       "rate_limit_waits": 0,
@@ -1658,6 +1977,34 @@
       "latency_s": 222.8,
       "cost_usd": 0.078936,
       "mean_latency_s": 37.1
+    },
+    {
+      "experiment": "doubt",
+      "version": "v1",
+      "calls": 9,
+      "validation_retries": 0,
+      "rate_limit_retries": 0,
+      "input_tokens": 44256,
+      "output_tokens": 5360,
+      "thinking_tokens": 21661,
+      "total_tokens": 71277,
+      "latency_s": 237.89,
+      "cost_usd": null,
+      "mean_latency_s": 26.4
+    },
+    {
+      "experiment": "doubt",
+      "version": "v2",
+      "calls": 6,
+      "validation_retries": 0,
+      "rate_limit_retries": 0,
+      "input_tokens": 35271,
+      "output_tokens": 4104,
+      "thinking_tokens": 11739,
+      "total_tokens": 51114,
+      "latency_s": 175.03,
+      "cost_usd": 0.079821,
+      "mean_latency_s": 29.2
     }
   ],
   "unfinished": []

@@ -10,7 +10,7 @@ from test_graph import BAD_JUDGE
 
 from tribunal import cli
 from tribunal.assets import ADVOCATE_SLUGS, JUDGE_SLUGS
-from tribunal.config import ConfigError, model_key, roster
+from tribunal.config import ConfigError, load_config, model_key, roster
 from tribunal.graph import run_trial
 from tribunal.llm import LLMClient
 from tribunal.storage import RunStore, list_runs, version_label
@@ -65,6 +65,15 @@ def test_each_role_is_played_by_its_own_roster_model(tmp_path):
     _, router = trial("v2", tmp_path)
     assert {slug: r["model"] for slug, r in router.requests} == {
         s: a["model"] for s, a in good()["versions"]["v2"]["agents"].items()}
+
+
+def test_the_v2_roster_in_config_yaml_plays_a_trial_with_seven_models_of_seven_families(tmp_path):
+    """The real roster against the fake API. The family is the vendor part of the OpenRouter name."""
+    store, router = trial("v2", tmp_path, cfg=load_config())
+    sent = {slug: r["model"] for slug, r in router.requests}
+    assert store.status == "ok" and set(sent) == set(SLUGS)
+    assert len({model_key(m) for m in sent.values()}) == 7
+    assert len({m.split("/")[0] for m in sent.values()}) == 7
 
 
 def test_a_retry_stays_with_the_same_model(tmp_path):

@@ -681,9 +681,8 @@ bias, advocate impact), including a measured comparison of the judges' thinking 
   same repository and same deployed app, deadline Tue 29 Dec 2026, 23:55.
 - **Plan:** `docs/plans/session-9.md` (approved before any code was written).
 
-### Status: done, except the v2 roster, which waits for the user's choice
+### Status: done. The user chose the v2 roster and it is in `config.yaml`
 
-`versions.v2.agents` is empty, so `run --version v2` stops with "v2 is not configured yet".
 **Sessions 7 (evaluation) and 8 (polish) have no entry here and no `eval/results/`: they were not done.**
 
 ### Task 1: the updated asset pack
@@ -735,9 +734,46 @@ Full table: `eval/model_selection/*/table.md`. This is one sample per model and 
 candidate has been tested in a judge seat. The newest DeepSeek, GLM and Mistral models were left out because
 they do not offer `medium`.
 
+### The v2 roster (chosen by the user, added after the first version of this entry)
+
+| Seat | Model | Family | Index | $/1M in, out | Cost per call, our token counts | Cost per call, its own test length |
+|---|---|---|---|---|---|---|
+| Jon Snow (defense) | x-ai/grok-4.7 | xAI | 34 | 2.00, 6.00 | $0.0400 | $0.0252 |
+| Tyrion (defense) | moonshotai/kimi-k3.2-flash | Moonshot | 44 | 0.30, 1.20 | $0.0078 | $0.0017 |
+| Daenerys (prosecution) | stepfun/step-5 | StepFun | 37 | 1.00, 2.70 | $0.0182 | $0.0042 |
+| Grey Worm (prosecution) | meta/muse-ember-1.1 | Meta | 37 | 0.07, 0.35 | $0.0022 | $0.0008 |
+| Judge A | google/gemini-3.8-flash | Google | not listed | 0.825, 4.125 | $0.0435 | $0.0384 |
+| Judge B | openai/gpt-6.1-terra | OpenAI | 47 | 1.00, 5.00 | $0.0527 | $0.0126 |
+| Judge C | minimax/minimax-m4 | MiniMax | 43 | 0.80, 3.10 | $0.0336 | $0.0300 |
+| **One trial** | | | | | **$0.198** | **$0.113** |
+
+Index: the Artificial Analysis intelligence index as shown in OpenRouter's model list on 2026-12-28. "Our
+token counts" are the averages of the two 23 Dec runs (at `high`). "Its own test length" uses the output
+length each model showed in its one test, scaled up for judges. Both are estimates, without retries.
+
+The user's reasons:
+
+- **Judges get the strongest models:** they get the longest prompts, and their rulings are the output.
+- **The two sides are close:** defense 78 (34 + 44), prosecution 74 (37 + 37) on the index.
+- **All 7 families differ,** so no judge shares a family with an advocate.
+- **Judge A keeps v1's Gemini model,** so its v1-against-v2 comparison isolates the effect of the advocates' models.
+
+Limits of these reasons, for the write-up:
+
+- On the index, kimi-k3.2-flash (Tyrion, 44) is one point above minimax-m4 (Judge C, 43), and Judge A's model
+  has no index, so "strongest" is not strictly true for every judge seat.
+- Judge A is reached through Google's API in v1 and through OpenRouter in v2, and answers vary from run to run.
+  One pair of runs cannot separate the advocates' effect from that; several runs per version are needed.
+- `medium` gave 0 to 4316 thinking tokens on the same prompt. In this roster: gemini-3.8-flash 4316,
+  minimax-m4 4166, grok-4.7 2805, muse-ember-1.1 1054, gpt-6.1-terra 199, kimi-k3.2-flash 58, step-5 0 (reported).
+- claude-haiku-5.5 and qwen3.8-max-0902 went over the 120-word closing limit on the first try; neither is used.
+
 ### Tests
 
-`uv run pytest`: **1037 passed, 2 skipped** (the live tests). The provider tests now run on three providers.
+After the roster: `uv run pytest`: **1038 passed, 2 skipped**. New: a mocked trial with the real roster from
+`config.yaml` must send 7 different models from 7 different families.
+
+Before it: **1037 passed, 2 skipped** (the live tests). The provider tests now run on three providers.
 New: `test_versions`, `test_openrouter`, `test_budget`, `test_select_models`, `test_two_versions_requirement`;
 `test_config` rewritten for the roster. The commits ran the hook's full suite on 8 to 10 parallel workers
 (`pytest-xdist`, installed in the local environment only, not a project dependency).
@@ -753,5 +789,5 @@ New: `test_versions`, `test_openrouter`, `test_budget`, `test_select_models`, `t
 
 ### Next step
 
-The user picks the v2 roster; write it into `config.yaml`. Session 10: v1 demo runs at medium, v2 demo runs, and
+Session 10: v1 demo runs at medium, v2 demo runs, and
 starting v2 from the web app.

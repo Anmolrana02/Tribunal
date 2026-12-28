@@ -872,3 +872,72 @@ pages rendered in a headless browser. No trial was started from the page with re
 ### Next step
 
 The user adds `OPENROUTER_API_KEY` to the app's secrets, redeploys, and checks the hosted app.
+
+## Session 11: the evaluation of v1 and v2
+
+- **Date and time:** 2026-12-28, first commit 18:32, this entry 19:10
+- **Goal:** the evaluation of SPEC section 8, redesigned for two versions. The system was tested as it is: no prompt, model,
+  roster or reasoning setting was changed.
+- **Plan:** `docs/plans/session-11.md` (approved before any code was written; the user edited three doubt variants so that a variant
+  states facts and the judge draws the conclusion).
+
+### What was built
+
+- `src/tribunal/eval.py`: 108 single-judge hearings and 2 full v2 trials. One file per hearing, saved after every call; a re-run skips
+  finished hearings and stops with an error if a saved hearing's prompt or model no longer matches. 4 calls at once.
+- `src/tribunal/eval_report.py`: `eval/results/results.json` and `summary.md` from the records. The readings are in `eval/readings.yaml`.
+- `cli eval` with `--estimate`, `--report`, `--only`, `--match`. The variants are in `eval/doubt_variants.yaml`; `assets/` is unchanged.
+- SPEC section 8 and changelog; the README's Evaluation section.
+- The Session 10 transcript was checked for keys and personal details (none, apart from the Windows user name in file paths) and
+  committed as `docs/sessions/session-10.md`.
+
+### The runs
+
+| | Estimated | Real |
+|---|---|---|
+| OpenRouter cost | $1.00 | **$0.8081** (limit for the session $2.60) |
+| Hearings | 108 | 108 finished, all valid on the first try |
+| Full v2 trials | 2 | 2 ok (`6e08fdfc`, `5275de6f`), 121 s and 160 s |
+
+The key after the session: $1.0232 used of $5.00, equal to the sum of our saved calls. No rate-limit waits, no API errors. The first
+live check was one v2 Judge A hearing; it is run 1 of the stability experiment.
+
+### Results, one seat at a time
+
+The tables and their limits are in `eval/results/summary.md`. The points that matter for the project:
+
+- **v2 Judge C depends on the host.** OpenRouter served MiniMax M4 from Fireworks (thousands of thinking tokens) and from Modal
+  (none), with the same `medium` setting. With v2's arguments and no variant, every Fireworks run gave NOT JUSTIFIED and every Modal
+  run JUSTIFIED. All 3 of its swap runs came from Modal, so that cell cannot be read as an effect of the arguments. This was
+  noticed after the runs, by reading the records; section 8 of the summary was added for it and says so.
+- **Judge A has the same model in both versions**, so its 2x2 does not compare two models.
+- Taking the arguments away changed no seat's modal verdict. Every doubt variant gave the predicted verdict.
+- **Kimi's closing** was over 120 words on the first try in one of the two new trials (129), after the demo run's 126 and 123.
+  Step 5 had one of 129 as well. One retry fixed each.
+
+### Decisions
+
+- Readable reasoning text is kept in the records (user's decision). Thought signatures and encrypted reasoning are replaced by their SHA-256 hash.
+- Order bias searches for seeds that give the order it needs, so the real shuffle code is what is tested.
+- The no-arguments prompt keeps the system prompt unchanged, although it mentions "the four arguments below". Reported as a limit.
+- Evaluation trials are in `eval/runs/trials/`, so they are not demo trials in the app.
+- A hearing with three invalid outputs is a result and is not run again (it did not happen).
+
+### Tests
+
+`uv run pytest`: **1110 passed, 2 skipped** (the live tests). New in `tests/test_eval.py`: end to end with fake APIs, resume, the
+real reorder, each variant only for its own judge, the swap's arguments, no count across judges or versions, no signatures or keys
+in the records, the budget cap. The hook ran the full suite before every commit. In this session it was run in parallel
+(`pytest-xdist`, installed only in the local environment, not added to the project).
+
+### Known issues and limits
+
+- Two to five runs per condition: enough for a very large effect or a very stable judge, not for a rate.
+- The doubt test has no neutral hypothetical as a control.
+- `git_dirty` is true in some evaluation records, because the evaluation's own new files were not committed yet at that moment.
+- The roster cannot name a host, so new v2 trials can still get Judge C with or without thinking.
+- Session 8 (polish) is still not done.
+
+### Next step
+
+The user decides whether to fix the host for v2 Judge C. That changes the roster settings and would need its experiments to be run again.

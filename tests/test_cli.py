@@ -62,7 +62,7 @@ def test_run_without_a_key_stops_before_any_call(kit, tmp_path, monkeypatch, cap
     from tribunal import config
 
     one = {**config.load_config(), "versions": {"reasoning": "high", "v1": {
-        "provider": kit.name, "model": "m", "usd_per_1m": [1, 1]}}}
+        "provider": kit.name, "model": "m", "usd_per_1m": [1, 1], **({"host": "h"} if kit.name == "openrouter" else {})}}}
     monkeypatch.setattr(config, "load_config", lambda path=None: one)
     for name in ("GEMINI_API_KEY", "ANTHROPIC_API_KEY", "OPENROUTER_API_KEY"):
         monkeypatch.delenv(name, raising=False)

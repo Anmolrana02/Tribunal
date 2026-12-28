@@ -240,3 +240,20 @@ def test_an_openrouter_key_never_reaches_a_run_file(monkeypatch):
     with pytest.raises(KeyInRunFile):
         _check_no_keys("x an-odd-looking-key")
     assert redact_keys(f"{shaped} an-odd-looking-key") == "*** ***"
+
+
+# --- the pinned host (Session 11) ------------------------------------------------------------------
+
+def test_a_pinned_host_is_the_only_one_allowed():
+    c, fake = client([make_openrouter_body(VALID)], host="fireworks")
+    call(c)
+    assert fake.requests[0]["provider"] == {"require_parameters": True, "max_price": {"prompt": 1.0, "completion": 5.0},
+                                            "only": ["fireworks"], "allow_fallbacks": False}
+
+
+def test_when_the_pinned_host_is_down_the_call_fails_and_is_recorded():
+    down = OpenRouterError(503, "no available provider")
+    c, fake = client([down] * 5, host="fireworks")
+    rec = call(c)
+    assert rec.outcome == "api_error" and rec.rate_limit_retries == 4 and "no available provider" in rec.validation_error
+    assert all(r["provider"]["only"] == ["fireworks"] for r in fake.requests)  # no wait ever moves to another host

@@ -29,7 +29,7 @@ DEPTHS = {
 SUPPORTED_PROVIDERS = tuple(DEPTHS)
 SAMPLING_KEYS = ("temperature", "top_p", "top_k")
 ROLES = ("advocates", "judges")
-SEAT_KEYS = {"provider", "model", "usd_per_1m"}  # all that may differ between two seats
+SEAT_KEYS = {"provider", "model", "usd_per_1m", "host"}  # all that may differ between two seats
 
 
 class ConfigError(Exception):
@@ -123,6 +123,11 @@ def seat_settings(seat: dict[str, Any], reasoning: Any, common: dict[str, Any], 
         raise ConfigError(f"versions.reasoning must be one of {allowed} for {provider}, not {reasoning!r}")
     out = {"provider": provider, "model": model, **common, key: reasoning,
            "role_depth": {role: reasoning for role in ROLES}}
+    host = seat.get("host")
+    if host is not None:
+        if provider != "openrouter" or not isinstance(host, str) or not host.strip():
+            raise ConfigError(f"{where}: host must be the slug of one OpenRouter host, and only OpenRouter has hosts")
+        out["host"] = host
     if provider == "openrouter":
         price = seat.get("usd_per_1m")
         if not (isinstance(price, list) and len(price) == 2
@@ -158,6 +163,8 @@ def roster(version: str = DEFAULT_VERSION, cfg: dict[str, Any] | None = None) ->
             raise ConfigError(f"versions.{version}: {', '.join(extra)} cannot be set per version or role; "
                               "both versions share every other setting")
         out[slug] = seat_settings(seat, versions.get("reasoning"), common, f"versions.{version} ({slug})")
+        if out[slug]["provider"] == "openrouter" and "host" not in out[slug]:
+            raise ConfigError(f"versions.{version} ({slug}) needs a host: one model can behave differently on two hosts")
     check_roster(version, out)
     return out
 
@@ -173,7 +180,8 @@ def seat_of(settings: dict[str, Any], slug: str) -> dict[str, Any]:
 
     role = "judges" if slug in JUDGE_SLUGS else "advocates"
     reasoning = (settings.get("role_depth") or {}).get(role) or settings.get(DEPTHS[settings["provider"]][0])
-    return {"provider": settings["provider"], "model": settings["model"], "reasoning": reasoning}
+    seat = {"provider": settings["provider"], "model": settings["model"], "reasoning": reasoning}
+    return {**seat, "host": settings["host"]} if settings.get("host") else seat  # the pinned host, if there is one
 
 
 def budget_limit(cfg: dict[str, Any] | None = None) -> float:

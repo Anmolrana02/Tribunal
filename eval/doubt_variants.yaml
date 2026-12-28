@@ -8,6 +8,11 @@ label: >-
   HYPOTHETICAL ADDITION (for this hearing only). This is not part of the agreed record. For this ruling, treat it as true and
   as known to Jon at that moment. Where it differs from the agreed facts or from an advocate's argument, this addition applies.
   It has no fact ID and no tag: refer to it in plain words.
+# The neutral control (v1 judges, approved 2026-12-28): the same label, with facts that no judge's doubt is about.
+neutral: >-
+  The throne room of the Red Keep had tall windows on its east side and stone columns along both walls. Its floor was laid with
+  pale stone, cut from a quarry two days' ride from the city. The throne stood at the north end of the room, on a platform with
+  a few steps.
 variants:
   v1:
     judge_a_kant:

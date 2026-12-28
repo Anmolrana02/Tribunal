@@ -105,7 +105,8 @@ model. After that, fail loudly and save the failure to the run record.
   HTTP, `httpx`) and Anthropic. **Who plays each role is the roster in `config.yaml`**
   (`versions.v1`, `versions.v2`) and nowhere else: no environment variable or app secret
   can change a provider, model or reasoning setting. Each graph node builds its client
-  from its own roster entry. v1 is Gemini, v2 is OpenRouter. No temperature, `top_p` or `top_k` anywhere: they are
+  from its own roster entry. v1 is Gemini, v2 is OpenRouter. Every v2 seat is pinned to one OpenRouter `host`, with no
+  fallback: the same model can behave differently on another host. No temperature, `top_p` or `top_k` anywhere: they are
   left at the model default (Anthropic rejects them with HTTP 400, current Gemini
   models ignore them), so experiments measure default sampling. Depth is one shared
   setting, `versions.reasoning: medium`, for both versions (sent as `thinking_level` to

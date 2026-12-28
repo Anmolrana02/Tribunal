@@ -164,6 +164,14 @@ repo with the first build commits (project setup and assets split out).
 
 ## Changelog
 
+- **2026-12-28 (Session 11): every v2 seat has one pinned host.** `versions.v2.agents.<role>.host` in `config.yaml` names the one
+  OpenRouter host that may serve the model, without fallback: if it is down, the usual waits are made on the same host, then the call
+  fails and is recorded. Reason: the evaluation found that one model with one setting was served by two hosts, one thinking and
+  one not, with opposite verdicts on v2's arguments. Each seat is pinned to a host that honoured the reasoning setting, except Daenerys: step-5
+  did no thinking on Together, the only host tested, and stays there because every evaluated v2 argument came from it. The run
+  record stores the pin. Runs saved earlier, the v2 demo run included, are the unpinned system. Section 8 gains: the reruns of the seats that had
+  two hosts, 10 + 10 order-bias runs for v1 Judge A, and a neutral control for the doubt test (v1).
+
 - **2026-12-28 (Session 11): section 8 redesigned for two versions.** Each judge seat is measured separately in v1 and in v2, and
   verdicts are never added up across seats or versions. New: the argument swap, which separates the effect of the judge's model from
   the effect of the arguments, and two extra v2 trials. The metric is now the **modal verdict** of one judge's repeated runs, with

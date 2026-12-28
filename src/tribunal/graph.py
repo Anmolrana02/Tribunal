@@ -215,10 +215,10 @@ def _check_resume(saved: dict[str, Any], version: str, seats: dict[str, dict[str
         raise ValueError(f"cannot resume run {saved['run_id']}: version changed "
                          f"({run_version(saved)} -> {version}). Start a new run.")
     for slug, before in run_roster(saved).items():
-        for key in ("provider", "model", "reasoning"):
-            if before[key] != seats[slug][key]:
+        for key in ("provider", "model", "reasoning", "host"):  # host: None if the seat was not pinned
+            if before.get(key) != seats[slug].get(key):
                 raise ValueError(f"cannot resume run {saved['run_id']}: {key} changed for {slug} "
-                                 f"({before[key]!r} -> {seats[slug][key]!r}). Start a new run.")
+                                 f"({before.get(key)!r} -> {seats[slug].get(key)!r}). Start a new run.")
 
 
 def run_trial(

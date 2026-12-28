@@ -55,7 +55,7 @@ def test_v1_and_v2_send_identical_prompts_and_differ_only_in_provider_model_and_
 
 def test_both_rosters_have_the_same_settings_apart_from_provider_model_price_and_the_reasoning_field():
     v1, v2 = roster("v1", good()), roster("v2", good())
-    own = {"provider", "model", "price_in", "price_out", "thinking_level", "reasoning_effort"}
+    own = {"provider", "model", "host", "price_in", "price_out", "thinking_level", "reasoning_effort"}
     for slug in SLUGS:
         assert {k: v for k, v in v1[slug].items() if k not in own} == {k: v for k, v in v2[slug].items() if k not in own}
         assert v1[slug]["thinking_level"] == v2[slug]["reasoning_effort"]
@@ -90,7 +90,8 @@ def test_the_record_has_the_version_and_every_agents_provider_and_model(tmp_path
         d = json.loads(store.path.read_text(encoding="utf-8"))
         assert d["version"] == version
         for slug, seat in roster(version, good()).items():
-            assert d["roster"][slug] == {"provider": seat["provider"], "model": seat["model"], "reasoning": "medium"}
+            assert d["roster"][slug] == {"provider": seat["provider"], "model": seat["model"], "reasoning": "medium",
+                                         **({"host": seat["host"]} if version == "v2" else {})}
             assert (d["agents"][slug]["provider"], d["agents"][slug]["model"]) == (seat["provider"], seat["model"])
     assert "model" not in d["settings"] and d["settings"]["max_tokens"] == 16000  # v2: no single model to name
 

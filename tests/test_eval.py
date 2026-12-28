@@ -55,7 +55,9 @@ def test_arguments_and_doubts_come_from_that_versions_demo_run(version, run_file
 def test_the_plan_has_the_agreed_number_of_runs():
     rows = {r["experiment"]: (r["v1"], r["v2"]) for r in ev.estimate()}
     assert rows == {"stability": (15, 15), "swap": (9, 9), "order_bias": (18, 12), "no_arguments": (9, 6),
-                    "doubt": (9, 6), "trials": (0, 2)}
+                    "doubt": (9, 6), "trials": (0, 2), "pinned_stability": (0, 5), "pinned_swap": (0, 3),
+                    "pinned_order_bias": (0, 4), "pinned_no_arguments": (0, 2), "pinned_doubt": (0, 2),
+                    "pinned_grey_worm": (0, 2), "order_bias_10": (20, 0), "neutral_control": (9, 0)}
     assert sum(r["usd"] for r in ev.estimate()) < ev.SESSION_LIMIT_USD
 
 
@@ -134,6 +136,59 @@ def test_the_variants_state_facts_and_not_the_conclusion():
         assert phrase not in texts
 
 
+# --- the follow-ups: pinned hosts, more order bias, the neutral control -------------------------------
+
+def test_the_pinned_runs_ask_judge_c_the_same_questions_as_before():
+    for name in ev.HEARING_EXPERIMENTS:
+        before = {h.id: h.prompt for h in ev.plan_hearings(name) if (h.version, h.judge) == ("v2", "judge_c_arendt")}
+        again = ev.plan_hearings(f"pinned_{name}")
+        assert {h.id: h.prompt for h in again} == before
+        assert not {h.path(Path("x")) for h in again} & {h.path(Path("x")) for h in ev.plan_hearings(name)}  # own files
+
+
+def test_every_pinned_call_allows_one_host_only(tmp_path):
+    e, routers = evaluation(tmp_path)
+    for name in (*ev.PINNED, "pinned_grey_worm"):
+        e.run_hearings(name)
+    hosts = {slug: request["provider"]["only"] for slug, request in routers["v2"].requests}
+    assert hosts == {"judge_c_arendt": ["fireworks"], "grey_worm": ["google-vertex/global"]}
+    assert not any(r["provider"]["allow_fallbacks"] for _, r in routers["v2"].requests) and not routers["v1"].requests
+
+
+def test_grey_worms_pinned_prompt_is_the_one_of_a_trial():
+    from tribunal.prompts import build_advocate_prompt
+
+    trial = build_advocate_prompt("grey_worm")
+    assert [(h.prompt.system, h.prompt.user) for h in ev.plan_hearings("pinned_grey_worm")] == [(trial.system, trial.user)] * 2
+
+
+def test_the_ten_run_order_bias_is_matched_and_uses_every_order_within_the_sides():
+    hearings = ev.plan_hearings("order_bias_10")
+    arms = {c: [h.prompt.order for h in hearings if h.condition == c] for c in ("defense_first", "prosecution_first")}
+    assert [o[2:] + o[:2] for o in arms["defense_first"]] == arms["prosecution_first"]
+    assert len(arms["defense_first"]) == 10 and len(set(arms["defense_first"])) == 4
+    assert all(set(o[:2]) == DEFENSE for o in arms["defense_first"])
+
+
+def test_the_neutral_control_has_the_same_label_place_and_seeds_as_the_doubt_test():
+    label = ev.load_doubt("v1", "judge_a_kant").text.split("\n\n")[0]
+    for h in ev.plan_hearings("neutral_control"):
+        own = hearing("stability", "v1", h.judge, run=h.run).prompt
+        assert h.version == "v1" and h.prompt.system == own.system and h.prompt.user == f"{own.user}\n\n{h.added}"
+        assert h.added.startswith(label) and h.seed == hearing("doubt", "v1", h.judge, run=h.run).seed
+        assert not re.search(r"Daenerys|Drogon|soldier|attack|time|\bair\b|ash", h.added.split("\n\n")[1])
+
+
+def test_the_unpinned_records_are_kept_and_never_mixed_with_pinned_ones(tmp_path):
+    for path in (ROOT / "eval" / "runs").rglob("v2_*.json"):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        assert ("host" in data["seat"]) is path.parent.name.startswith("pinned_"), path
+    e = ev.Evaluation(ROOT / "eval" / "runs", guard=BudgetGuard(1e6, dirs=()), say=lambda s: None)
+    assert e.saved(hearing("stability", "v2", "judge_c_arendt"))["status"] == "ok"  # still accepted as finished
+    with pytest.raises(ev.EvalError):
+        cell([{**saved_hearing(), "seat": {}}, {**saved_hearing(run=2), "seat": {"host": "fireworks"}}])
+
+
 # --- running ---------------------------------------------------------------------------------------------
 
 def test_a_hearing_sends_exactly_what_a_trial_would_send(tmp_path):
@@ -151,7 +206,7 @@ def test_end_to_end_with_fake_apis(tmp_path):
     e, routers = evaluation(tmp_path)
     args = SimpleNamespace(estimate=False, report=False, only=None, match="", results=tmp_path / "results")
     assert cmd_eval(args, e) == 0
-    assert routers["v1"].total_calls() == 60 and routers["v2"].total_calls() == 48 + 2 * 7
+    assert routers["v1"].total_calls() == 60 + 29 and routers["v2"].total_calls() == 48 + 2 * 7 + 16 + 2
     assert max(r.peak for r in routers.values()) <= ev.CONCURRENCY
     results = json.loads((tmp_path / "results" / "results.json").read_text(encoding="utf-8"))
     seat = results["experiments"]["stability"]["v2"]["judge_c_arendt"]
@@ -370,7 +425,7 @@ def check_no_aggregate(results: dict, summary: str):
             assert path[1] in JUDGE_SLUGS and len(path) == 4, path
             continue
         # experiments / name / version / judge / "conditions" / condition: always one seat
-        assert path[0] == "experiments" and path[2] in ("v1", "v2") and path[3] in JUDGE_SLUGS and len(path) == 6, path
+        assert path[0] in ("experiments", "pinned_experiments", "follow_ups") and path[2] in ("v1", "v2") and path[3] in JUDGE_SLUGS and len(path) == 6, path
     assert not MERGED.search(re.sub(r"\n\*\*Reading\.\*\*.*", "", summary)), MERGED.search(summary)
 
 

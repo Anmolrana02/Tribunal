@@ -32,7 +32,8 @@ commit if any test fails. `install_hooks.py` points git at `.githooks/`; run it 
 - Everything else is the same: the prompts, the order of steps, the output formats and the reasoning
   setting (`medium`). `medium` is the name of a setting and may not mean the same amount of thinking
   in two different models.
-- The models are chosen in `config.yaml` under `versions`, and nowhere else.
+- The models are chosen in `config.yaml` under `versions`, and nowhere else. Each v2 model is pinned to one OpenRouter host,
+  without fallback, because the same model behaved differently on two hosts (see Evaluation).
 - One demo trial of each version is in `runs/`, both with seed 20261228, so each judge saw the arguments in the same
   order. It is one pair of runs: it shows how the versions can differ, not how they always do.
 - Trials saved before the two versions existed are labelled "earlier v1 run, thinking high". They are

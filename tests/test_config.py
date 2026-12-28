@@ -14,9 +14,9 @@ def good(provider="gemini"):
         "versions": {
             "reasoning": "medium",
             "v1": {"provider": provider, "model": "model-from-yaml",
-                   **({"usd_per_1m": [1, 5]} if provider == "openrouter" else {})},
+                   **({"usd_per_1m": [1, 5], "host": "host-1"} if provider == "openrouter" else {})},
             "v2": {"provider": "openrouter",
-                   "agents": {s: {"model": f"vendor-{i}/model-{i}", "usd_per_1m": [0.5, 2]} for i, s in enumerate(SLUGS)}},
+                   "agents": {s: {"model": f"vendor-{i}/model-{i}", "host": f"host-{i}", "usd_per_1m": [0.5, 2]} for i, s in enumerate(SLUGS)}},
         },
         "llm": {"max_tokens": 16000},
         "retries": {"max_validation_retries": 2, "max_rate_limit_retries": 4,
@@ -155,6 +155,9 @@ def test_sampling_parameters_are_refused(where, key):
     lambda c: c["versions"]["v2"]["agents"].update(clerk={"model": "x"}),
     lambda c: c["versions"]["v2"]["agents"]["tyrion"].pop("usd_per_1m"),
     lambda c: c["versions"]["v2"]["agents"]["tyrion"].update(usd_per_1m=[1]),
+    lambda c: c["versions"]["v2"]["agents"]["tyrion"].pop("host"),
+    lambda c: c["versions"]["v2"]["agents"]["tyrion"].update(host=["a", "b"]),
+    lambda c: c["versions"]["v2"]["agents"]["tyrion"].update(host=" "),
     lambda c: c["versions"]["v2"]["agents"]["tyrion"].update(usd_per_1m=[0, 1]),
     lambda c: c["versions"].pop("v2"),
 ])
@@ -193,3 +196,18 @@ def test_bad_rate_limit_settings_are_refused(change):
     change(cfg["retries"])
     with pytest.raises(ConfigError):
         llm_settings(cfg)
+
+
+# --- host pins (Session 11) ------------------------------------------------------------------
+
+def test_every_v2_seat_in_config_yaml_is_pinned_to_one_host():
+    assert {slug: seat["host"] for slug, seat in roster("v2").items()} == {
+        "jon_snow": "xai", "tyrion": "moonshotai", "daenerys": "together", "grey_worm": "google-vertex/global",
+        "judge_a_kant": "google-vertex/global", "judge_b_mill": "openai", "judge_c_arendt": "fireworks"}
+
+
+def test_a_host_makes_no_sense_for_a_provider_that_is_not_openrouter():
+    cfg = good("gemini")
+    cfg["versions"]["v1"]["host"] = "somewhere"
+    with pytest.raises(ConfigError, match="host"):
+        roster("v1", cfg)

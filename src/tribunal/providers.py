@@ -517,6 +517,8 @@ class OpenRouterProvider(Provider):
                 "require_parameters": True,  # only hosts that support the schema and the reasoning setting
                 # never a host dearer than the price in config, so the cost estimate holds
                 "max_price": {"prompt": s["price_in"], "completion": s["price_out"]},
+                # the pinned host and no other: if it is down, the call fails and is recorded
+                **({"only": [s["host"]], "allow_fallbacks": False} if s.get("host") else {}),
             },
         }
 

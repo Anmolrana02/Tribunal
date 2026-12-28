@@ -47,3 +47,16 @@ SHA-256 hash, and the record says so. Readable reasoning text is kept.
 ## Order of work
 Plan and SPEC; hearings, storage, cap and CLI with tests; results and summary with tests; one live check call; experiments 1 to 6 with
 a commit after each; readings, README, audit log, push.
+
+# Follow-up: pinned hosts and two extras (approved 2026-12-28)
+
+- **Finding:** in the first round OpenRouter served two v2 seats from two hosts. Judge C: Fireworks (thinking) and Modal (no thinking). Grey Worm:
+  Google and Meta (both thinking).
+- **Pins, no fallback:** Jon `xai`, Tyrion `moonshotai`, Daenerys `together`, Grey Worm and Judge A `google-vertex/global`, Judge B `openai`,
+  Judge C `fireworks`. Daenerys stays on Together (user's decision): step-5 did no thinking there, but every evaluated v2 argument came
+  from it, so the deployed system stays the evaluated one. StepFun's own host was not tested.
+- **Reruns:** Judge C, its 16 hearings; Grey Worm, 2 calls of its own (advocates are isolated, so no whole trial is needed). About $0.39, under the
+  same $2.60 cap. The first records stay as the "unpinned system"; pinned results are reported apart.
+- **v1 extras (Gemini key):** order bias for Judge A, 10 + 10 new runs, all four within-side orders matched across the arms; a neutral control
+  for the doubt test, 3 runs per judge, same label, place and seeds.
+- **Tentative observation to report:** on Modal, Judge C ruled JUSTIFIED with arguments and NOT JUSTIFIED without them.

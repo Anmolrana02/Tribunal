@@ -15,13 +15,16 @@ versions:
     provider: openrouter
     agents:                    # chosen by the user on 2026-12-28; reasons in docs/AUDIT_LOG.md, Session 9
       # usd_per_1m is [input, output]: OpenRouter's list price, also sent as the most we will pay
-      jon_snow: {model: x-ai/grok-4.7, usd_per_1m: [2.00, 6.00]}
-      tyrion: {model: moonshotai/kimi-k3.2-flash, usd_per_1m: [0.30, 1.20]}
-      daenerys: {model: stepfun/step-5, usd_per_1m: [1.00, 2.70]}
-      grey_worm: {model: meta/muse-ember-1.1, usd_per_1m: [0.07, 0.35]}
-      judge_a_kant: {model: google/gemini-3.8-flash, usd_per_1m: [0.825, 4.125]}   # the same model as v1
-      judge_b_mill: {model: openai/gpt-6.1-terra, usd_per_1m: [1.00, 5.00]}
-      judge_c_arendt: {model: minimax/minimax-m4, usd_per_1m: [0.80, 3.10]}
+      # host is the one company that may serve the model, with no fallback: if it is down, the call fails and is
+      # recorded. Without it, one model came from two hosts, one thinking and one not (eval/results/summary.md).
+      # step-5 did no thinking on Together; that host is kept because every evaluated v2 argument came from it.
+      jon_snow: {model: x-ai/grok-4.7, host: xai, usd_per_1m: [2.00, 6.00]}
+      tyrion: {model: moonshotai/kimi-k3.2-flash, host: moonshotai, usd_per_1m: [0.30, 1.20]}
+      daenerys: {model: stepfun/step-5, host: together, usd_per_1m: [1.00, 2.70]}
+      grey_worm: {model: meta/muse-ember-1.1, host: google-vertex/global, usd_per_1m: [0.07, 0.35]}
+      judge_a_kant: {model: google/gemini-3.8-flash, host: google-vertex/global, usd_per_1m: [0.825, 4.125]}   # the same model as v1
+      judge_b_mill: {model: openai/gpt-6.1-terra, host: openai, usd_per_1m: [1.00, 5.00]}
+      judge_c_arendt: {model: minimax/minimax-m4, host: fireworks, usd_per_1m: [0.80, 3.10]}
 llm:
   max_tokens: 16000            # output cap; thinking tokens count against it on every provider
 budget:

@@ -20,7 +20,7 @@ import threading
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -33,7 +33,7 @@ from tribunal.budget import BudgetGuard, key_credit
 from tribunal.config import REPO_ROOT, VERSIONS, budget_limit, roster, seat_of
 from tribunal.graph import run_trial
 from tribunal.llm import CallRecord, LLMClient
-from tribunal.prompts import JudgePrompt, argument_order, build_judge_prompt
+from tribunal.prompts import JudgePrompt, argument_order, build_advocate_prompt, build_judge_prompt
 from tribunal.schemas import AdvocateOutput, JudgeOutput, export_json_schema
 from tribunal.storage import RUNS_DIR, RunStore, git_info, prompt_hash, usage
 
@@ -43,7 +43,12 @@ VARIANTS_FILE = EVAL_DIR / "doubt_variants.yaml"
 
 SOURCE_RUNS = {"v1": "2ca5d153", "v2": "f8a00ffd"}  # the demo runs whose arguments and doubts are used
 HEARING_EXPERIMENTS = ("stability", "swap", "order_bias", "no_arguments", "doubt")
-EXPERIMENTS = (*HEARING_EXPERIMENTS, "trials")  # the order they run in
+# After the first results: v2 now has one pinned host per seat, so the seats that had been served by more than one
+# host run again ("pinned_..."), and two v1 checks follow up on the order bias and the doubt test.
+PINNED_JUDGE, PINNED_ADVOCATE = "judge_c_arendt", "grey_worm"
+PINNED = tuple(f"pinned_{name}" for name in HEARING_EXPERIMENTS)
+FOLLOW_UPS = (*PINNED, "pinned_grey_worm", "order_bias_10", "neutral_control")
+EXPERIMENTS = (*HEARING_EXPERIMENTS, "trials", *FOLLOW_UPS)  # the order they run in
 RUNS_PER_SEAT = {
     "stability": {"v1": 5, "v2": 5},
     "swap": {"v1": 3, "v2": 3},
@@ -59,6 +64,8 @@ WITHIN_SIDES = (
     (("tyrion", "jon_snow"), ("grey_worm", "daenerys")),
     (("jon_snow", "tyrion"), ("grey_worm", "daenerys")),
 )
+ALL_WITHIN_SIDES = (*WITHIN_SIDES, (("tyrion", "jon_snow"), ("daenerys", "grey_worm")))  # all four, for order_bias_10
+ORDER_BIAS_RUNS, NEUTRAL_RUNS = 10, 3
 NO_ARGUMENTS_LINE = (
     "Here is the charge sheet. No advocate's arguments were submitted in this hearing. Give your ruling now."
 )
@@ -139,6 +146,12 @@ def load_doubt(version: str, judge: str, path: Path = VARIANTS_FILE) -> Doubt:
     return Doubt(ruling["doubt"], ruling["verdict"], predicted, entry["assumption"], f"{saved['label']}\n\n{entry['text']}")
 
 
+def load_neutral(path: Path = VARIANTS_FILE) -> str:
+    """The control for the doubt test: the same label, with facts that have nothing to do with any judge's doubt."""
+    saved = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return f"{saved['label']}\n\n{saved['neutral']}"
+
+
 def seed_for_order(judge: str, order: tuple[str, ...]) -> int:
     """The smallest seed for which the real shuffle shows this judge the arguments in this order."""
     return next(seed for seed in itertools.count(1) if argument_order(judge, seed) == order)
@@ -150,13 +163,14 @@ def seed_for_order(judge: str, order: tuple[str, ...]) -> int:
 class Hearing:
     experiment: str
     version: str  # whose judge model
-    judge: str
+    judge: str  # the agent asked: a judge, or the advocate of "pinned_grey_worm"
     condition: str
     run: int  # 1, 2, 3 ... within the condition
     arguments: str | None  # whose arguments, or None for the charge sheet only
     seed: int | None
     prompt: JudgePrompt
     doubt: Doubt | None = None
+    added: str | None = None  # what was added to the prompt when there is no doubt behind it
 
     @property
     def id(self) -> str:
@@ -169,6 +183,8 @@ class Hearing:
 def plan_hearings(experiment: str, assets: Assets | None = None) -> list[Hearing]:
     """Every hearing of one experiment: run 1 of every seat, then run 2, so a stop leaves it balanced."""
     assets = assets or load_all()
+    if experiment in FOLLOW_UPS:
+        return _plan_follow_up(experiment, assets)
     arguments = {v: load_arguments(v) for v in VERSIONS}
     counts = RUNS_PER_SEAT[experiment]
     out: list[Hearing] = []
@@ -205,11 +221,38 @@ def plan_hearings(experiment: str, assets: Assets | None = None) -> list[Hearing
     return out
 
 
+def _plan_follow_up(experiment: str, assets: Assets) -> list[Hearing]:
+    if experiment in PINNED:  # exactly the hearings of the first round, for the one judge seat
+        return [replace(h, experiment=experiment) for h in plan_hearings(experiment.removeprefix("pinned_"), assets)
+                if (h.version, h.judge) == ("v2", PINNED_JUDGE)]
+    if experiment == "pinned_grey_worm":  # an advocate's prompt has no seed and no arguments: one prompt, twice
+        p = build_advocate_prompt(PINNED_ADVOCATE, assets)
+        return [Hearing(experiment, "v2", PINNED_ADVOCATE, "own_prompt", run, None, None, JudgePrompt(p.system, p.user, ()))
+                for run in range(1, len(TRIAL_SEEDS) + 1)]
+    arguments = load_arguments("v1")
+    if experiment == "order_bias_10":
+        out = []
+        for run in range(1, ORDER_BIAS_RUNS + 1):
+            defense, prosecution = ALL_WITHIN_SIDES[(run - 1) % len(ALL_WITHIN_SIDES)]
+            for condition, order in (("defense_first", defense + prosecution), ("prosecution_first", prosecution + defense)):
+                seed = seed_for_order("judge_a_kant", order)
+                out.append(Hearing(experiment, "v1", "judge_a_kant", condition, run, "v1", seed,
+                                   build_judge_prompt("judge_a_kant", arguments, seed, assets)))
+        return out
+    neutral, out = load_neutral(), []
+    for run in range(1, NEUTRAL_RUNS + 1):  # the same seeds as the doubt test and the first stability runs
+        for judge in JUDGE_SLUGS:
+            base = build_judge_prompt(judge, arguments, SEEDS[run - 1], assets)
+            out.append(Hearing(experiment, "v1", judge, "neutral_addition", run, "v1", SEEDS[run - 1],
+                               JudgePrompt(base.system, f"{base.user}\n\n{neutral}", base.order), added=neutral))
+    return out
+
+
 def estimate() -> list[dict[str, Any]]:
     """Per experiment: how many hearings, and the OpenRouter cost if each call costs what it did in the demo run."""
     agents = source_run("v2")["agents"]
     rows = []
-    for name in HEARING_EXPERIMENTS:
+    for name in (*HEARING_EXPERIMENTS, *FOLLOW_UPS):
         hearings = plan_hearings(name)
         rows.append({"experiment": name, "v1": sum(h.version == "v1" for h in hearings),
                      "v2": sum(h.version == "v2" for h in hearings),
@@ -261,7 +304,10 @@ class Evaluation:
         data = json.loads(path.read_text(encoding="utf-8"))
         if data["input_hash"] != prompt_hash(h.prompt.system, h.prompt.user):
             raise EvalError(f"{path.name}: the prompt is not the one this file was made with. Nothing was run.")
-        if data["seat"] != seat_of(self.seats[h.version][h.judge], h.judge):
+        now = seat_of(self.seats[h.version][h.judge], h.judge)
+        if data["status"] in FINISHED and h.experiment in HEARING_EXPERIMENTS and "host" not in data["seat"]:
+            now.pop("host", None)  # a finished record of the unpinned system stays what it is
+        if data["seat"] != now:
             raise EvalError(f"{path.name}: the model or the reasoning setting has changed. Nothing was run.")
         return data
 
@@ -280,6 +326,7 @@ class Evaluation:
             "doubt": h.doubt and {"named_in_demo_run": h.doubt.named, "demo_verdict": h.doubt.demo_verdict,
                                   "assumption_made_false": h.doubt.assumption, "predicted_verdict": h.doubt.predicted,
                                   "added_to_prompt": h.doubt.text},
+            **({"added_to_prompt": h.added} if h.added else {}),
             "seat": seat_of(self.seats[h.version][h.judge], h.judge), **self.git,
             "created": datetime.now(timezone.utc).isoformat(), "note": SCRUB_NOTE,
             "input_hash": prompt_hash(h.prompt.system, h.prompt.user), "status": "running", "error": None, "output": None,
@@ -294,10 +341,12 @@ class Evaluation:
             records.append(record)
             save()
 
+        advocate = h.judge in ADVOCATE_SLUGS
+        kind, output_type = ("advocate", AdvocateOutput) if advocate else ("judge", JudgeOutput)
         try:
             output, _ = self._client(h.version, h.judge, on_record).generate(
-                agent=h.judge, system=h.prompt.system, user=h.prompt.user, schema=export_json_schema("judge"),
-                validate=lambda raw: JudgeOutput.from_raw(raw, h.judge), role="judges")
+                agent=h.judge, system=h.prompt.system, user=h.prompt.user, schema=export_json_schema(kind),
+                validate=lambda raw: output_type.from_raw(raw, h.judge), role=f"{kind}s")
         except StructuredOutputFailed as exc:
             status = "interrupted" if records[-1].outcome in NOT_ANSWERED else "invalid"
             if records[-1].outcome == "budget_refused":

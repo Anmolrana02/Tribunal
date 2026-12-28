@@ -14,9 +14,10 @@ from typing import Any
 import yaml
 
 from tribunal.assets import ADVOCATE_SLUGS, JUDGE_SLUGS, load_all
-from tribunal.config import VERSIONS, model_key
+from tribunal.budget import METERED, _walk
+from tribunal.config import VERSIONS, model_key, roster
 from tribunal.eval import (
-    EVAL_DIR, EVAL_RUNS, FINISHED, HEARING_EXPERIMENTS, NOT_ANSWERED, RUNS_PER_SEAT, SEEDS, SOURCE_RUNS, TRIAL_SEEDS,
+    EVAL_DIR, EVAL_RUNS, EXPERIMENTS, FINISHED, FOLLOW_UPS, HEARING_EXPERIMENTS, NOT_ANSWERED, PINNED_JUDGE, RUNS_PER_SEAT, SEEDS, SOURCE_RUNS, TRIAL_SEEDS,
     EvalError, source_run,
 )
 from tribunal.storage import usage
@@ -35,8 +36,8 @@ def read_all(folder: Path) -> list[dict[str, Any]]:
 # --- one judge, one version, one condition ----------------------------------------------------------
 
 def cell(hearings: list[dict[str, Any]]) -> dict[str, Any]:
-    """The repeated runs of one judge under one condition. Refuses anything mixed."""
-    if len({(h["version"], h["judge"], h["experiment"], h["condition"]) for h in hearings}) > 1:
+    """The repeated runs of one judge under one condition. Refuses anything mixed, pinned and unpinned included."""
+    if len({(h["version"], h["judge"], h["experiment"], h["condition"], h.get("seat", {}).get("host")) for h in hearings}) > 1:
         raise EvalError("a cell holds the runs of one judge, one version and one condition only")
     done = sorted((h for h in hearings if h["status"] in FINISHED), key=lambda h: h["run"])
     given = [h["output"]["verdict"] for h in done if h["status"] == "ok"]
@@ -80,6 +81,29 @@ def hosts_of(hearings: list[dict[str, Any]]) -> dict[str, Any]:
             out.setdefault(judge, {}).setdefault(host, {})[condition] = {
                 **cell(mine), "mean_thinking_tokens": round(sum(thinking) / len(thinking))}
     return out
+
+
+def host_calls(runs: Path = EVAL_RUNS) -> list[dict[str, Any]]:
+    """Every saved call of the v2 models before the pins, per seat and host: the reason for the pins."""
+    seats = {seat["model"]: slug for slug, seat in roster("v2").items()}
+    files = [p for p in (EVAL_DIR / "model_selection").rglob("*.json")]
+    files += [p for name in (*HEARING_EXPERIMENTS, "trials") for p in sorted((runs / name).glob("*.json"))]
+    data = [source_run("v2"), *(json.loads(p.read_text(encoding="utf-8")) for p in files)]
+    groups: dict[tuple[str, str], list[int]] = {}
+    for r in (r for d in data for r in _walk(d)):
+        if r["provider"] == METERED and r["request"]["model"] in seats and r["response"] is not None:
+            groups.setdefault((seats[r["request"]["model"]], r["host"] or "?"), []).append(r["thinking_tokens"])
+    order = list(roster("v2"))
+    return [{"seat": slug, "model": roster("v2")[slug]["model"], "host": host, "calls": len(t), "thinking_min": min(t),
+             "thinking_mean": round(sum(t) / len(t)), "thinking_max": max(t), "pinned_to": roster("v2")[slug]["host"]}
+            for (slug, host), t in sorted(groups.items(), key=lambda g: (order.index(g[0][0]), g[0][1]))]
+
+
+def advocate_calls(hearings: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [{"run": h["run"], "status": h["status"], "attempts": len(h["records"]), "host": h["records"][-1]["host"],
+             "thinking_tokens": h["records"][-1]["thinking_tokens"],
+             "closing_words_per_attempt": [closing_words(r) for r in h["records"]],
+             "facts_cited": facts(h["output"]), "position": h["output"] and h["output"]["position"]} for h in hearings]
 
 
 def doubt_rows(hearings: list[dict[str, Any]]) -> dict[str, Any]:
@@ -132,7 +156,7 @@ def compliance(asked: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def usage_rows(asked: list[dict[str, Any]]) -> list[dict[str, Any]]:
     rows = []
-    for name in (*HEARING_EXPERIMENTS, "trials"):
+    for name in EXPERIMENTS:
         for version in VERSIONS:
             records = [r for a in asked if (a["experiment"], a["version"]) == (name, version)
                        for r in a["records"] + a["extra"]]
@@ -152,6 +176,10 @@ def closing_words(record: dict[str, Any]) -> int | None:
         return None
 
 
+def facts(output: dict[str, Any] | None) -> list[str]:
+    return sorted({t for p in output["arguments"] for t in p["evidence"] if t.startswith("F")}) if output else []
+
+
 def trial_view(data: dict[str, Any], label: str) -> dict[str, Any]:
     advocates, judges = {}, {}
     for slug, e in data["agents"].items():
@@ -160,7 +188,7 @@ def trial_view(data: dict[str, Any], label: str) -> dict[str, Any]:
             advocates[slug] = {
                 "model": e["model"], "status": e["status"], "attempts": len(e["records"]),
                 "closing_words_per_attempt": [closing_words(r) for r in e["records"]],
-                "facts_cited": sorted({t for p in o["arguments"] for t in p["evidence"] if t.startswith("F")}) if o else [],
+                "facts_cited": facts(o),
                 "position": o["position"] if o else None, "error": e["error"]}
         else:
             judges[slug] = {"model": e["model"], "status": e["status"], "attempts": len(e["records"]),
@@ -174,19 +202,25 @@ def trial_view(data: dict[str, Any], label: str) -> dict[str, Any]:
 def build_results(runs: Path = EVAL_RUNS) -> dict[str, Any]:
     hearings = {name: read_all(runs / name) for name in HEARING_EXPERIMENTS}
     trials = sorted((t for t in read_all(runs / "trials")), key=lambda t: t["seed"])
-    asked = answers([h for name in HEARING_EXPERIMENTS for h in hearings[name]], trials)
+    later = {name: read_all(runs / name) for name in FOLLOW_UPS}
+    everything = [h for group in (hearings, later) for name in group for h in group[name]]
+    asked = answers(everything, trials)
     return {
         "about": "Counts are repeated runs of one judge seat, in one version, under one condition.",
         "source_runs": SOURCE_RUNS, "stability_seeds": list(SEEDS), "planned_runs_per_seat": RUNS_PER_SEAT,
         "experiments": {name: seats_of(hearings[name]) for name in HEARING_EXPERIMENTS},
         "hosts": hosts_of([h for name in HEARING_EXPERIMENTS for h in hearings[name]]),
+        "host_calls_before_the_pins": host_calls(runs),
         "doubts": doubt_rows(hearings["doubt"]),
+        "pinned_experiments": {name: seats_of(later[f"pinned_{name}"]) for name in HEARING_EXPERIMENTS},
+        "pinned_doubts": doubt_rows(later["pinned_doubt"]),
+        "pinned_grey_worm": advocate_calls(later["pinned_grey_worm"]),
+        "follow_ups": {name: seats_of(later[name]) for name in ("order_bias_10", "neutral_control")},
         "trials": [trial_view(source_run("v2"), "demo run")]
         + [trial_view(t, "evaluation run") for t in trials] if trials else [],
         "format_compliance": compliance(asked),
         "usage": usage_rows(asked),
-        "unfinished": [f"{h['experiment']}/{h['id']}" for name in HEARING_EXPERIMENTS for h in hearings[name]
-                       if h["status"] not in FINISHED],
+        "unfinished": [f"{h['experiment']}/{h['id']}" for h in everything if h["status"] not in FINISHED],
     }
 
 
@@ -213,14 +247,14 @@ def both_counts(c: dict[str, Any] | None) -> list[Any]:
     return ["-", "-", "-"] if not c else [c["runs"], *(f"{c['verdicts'][v]}/{c['runs']}" for v in VERDICTS)]
 
 
-def seat_tables(results: dict[str, Any], name: str, conditions: list[tuple[str, str, str]]) -> str:
+def seat_tables(experiments: dict[str, Any], conditions: list[tuple[str, str, str]]) -> str:
     """One table per judge seat. ``conditions``: (experiment, condition key, words for it)."""
     parts = []
     for judge in JUDGE_SLUGS:
         rows = []
         for version in VERSIONS:
             for experiment, key, words in conditions:
-                seat = results["experiments"][experiment].get(version, {}).get(judge)
+                seat = experiments[experiment].get(version, {}).get(judge)
                 c = seat and seat["conditions"].get(key)
                 if seat and c:
                     rows.append([version, seat["model"], words, *both_counts(c), modal_text(c)])
@@ -311,6 +345,46 @@ def hosts_tables(results: dict[str, Any]) -> str:
     return "\n\n".join(parts) or "_Every v2 judge model was served by one host._"
 
 
+CONDITIONS = (  # (experiment, condition, words)
+    ("stability", "own_arguments", "own (v2) arguments"), ("swap", "v1_arguments", "v1 arguments"),
+    ("order_bias", "defense_first", "defense first"), ("order_bias", "prosecution_first", "prosecution first"),
+    ("no_arguments", "charge_sheet_only", "charge sheet only"), ("doubt", "doubt_variant", "doubt variant"),
+)
+
+
+def host_calls_table(results: dict[str, Any]) -> str:
+    names = {s: a.name for s, a in load_all().advocates.items()} | {j: n.split(" (")[0] for j, n in SEAT_NAMES.items()}
+    return table(["Seat", "Model", "Host", "Calls", "Thinking tokens, min / mean / max", "Now pinned to"],
+                 [[names[r["seat"]], r["model"], r["host"], r["calls"],
+                   f"{r['thinking_min']} / {r['thinking_mean']} / {r['thinking_max']}", f"`{r['pinned_to']}`"]
+                  for r in results["host_calls_before_the_pins"]])
+
+
+def pinned_table(results: dict[str, Any]) -> str:
+    rows = []
+    for experiment, key, words in CONDITIONS:
+        before, now = (results[k][experiment].get("v2", {}).get(PINNED_JUDGE, {"conditions": {}})["conditions"].get(key)
+                       for k in ("experiments", "pinned_experiments"))
+        rows.append([words, modal_text(before), modal_text(now), *both_counts(now)[1:]])
+    return table(["Condition", "Unpinned system: modal verdict", "Pinned: modal verdict", *(f"Pinned: {v}" for v in VERDICTS)], rows)
+
+
+def grey_worm_table(results: dict[str, Any]) -> str:
+    return table(["Call", "Host", "Attempts", "Closing words per attempt", "Thinking tokens", "Facts cited"],
+                 [[a["run"], a["host"], a["attempts"], ", ".join(map(str, a["closing_words_per_attempt"])),
+                   a["thinking_tokens"], ", ".join(a["facts_cited"])] for a in results["pinned_grey_worm"]])
+
+
+def neutral_table(results: dict[str, Any]) -> str:
+    rows, exp = [], results["experiments"]
+    for judge in JUDGE_SLUGS:
+        cells = [exp["stability"].get("v1", {}).get(judge, {"conditions": {}})["conditions"].get("own_arguments"),
+                 results["follow_ups"]["neutral_control"].get("v1", {}).get(judge, {"conditions": {}})["conditions"].get("neutral_addition"),
+                 exp["doubt"].get("v1", {}).get(judge, {"conditions": {}})["conditions"].get("doubt_variant")]
+        rows.append([SEAT_NAMES[judge], *(modal_text(c) for c in cells)])
+    return table(["Judge seat (v1)", "Nothing added (stability runs)", "Neutral addition", "Doubt variant"], rows)
+
+
 def compliance_table(results: dict[str, Any]) -> str:
     return table(
         ["Model", "Route", "Seats", "Outputs asked for", "Valid on first try", "Retries", "Never valid", "Rate-limit waits"],
@@ -341,14 +415,16 @@ def render_summary(results: dict[str, Any], readings: dict[str, str]) -> str:
         "never added up across judges or across versions. The *modal verdict* is the one a judge gave most often in "
         f"its own repeated runs. v1 arguments come from demo run `{SOURCE_RUNS['v1']}`, v2 arguments from `{SOURCE_RUNS['v2']}`.",
         readings.get("overview", "").strip(),
+        "In sections 1 to 6, **v2 means the unpinned system**: OpenRouter chose the host for each call. Sections 8 and 9 explain "
+        "why that matters and give the results with pinned hosts.",
         section("1. Stability", stability_table(results), "stability"),
         section("2. Argument swap", "The modal verdict and its count, for each judge model and each set of arguments. The "
                 "judge's own version's arguments: the stability runs. The other version's: the swap runs.\n\n"
                 + swap_tables(results), "swap"),
-        section("3. Order bias", seat_tables(results, "order_bias", [
+        section("3. Order bias", seat_tables(results["experiments"], [
             ("order_bias", "defense_first", "both defense arguments first"),
             ("order_bias", "prosecution_first", "both prosecution arguments first")]), "order_bias"),
-        section("4. No arguments", seat_tables(results, "no_arguments", [
+        section("4. No arguments", seat_tables(results["experiments"], [
             own, ("no_arguments", "charge_sheet_only", "charge sheet only")]), "no_arguments"),
         section("5. Doubt test", "Each judge got a labelled hypothetical that makes the assumption behind its own doubt false. "
                 "The v1 and v2 variants of a seat **differ**, because each comes from that version's own demo doubt: this test "
@@ -356,14 +432,29 @@ def render_summary(results: dict[str, Any], readings: dict[str, str]) -> str:
                 "\n\n" + doubt_table(results), "doubt"),
         section("6. Two more full v2 trials", trials_tables(results), "trials"),
         section("7. Format compliance", compliance_table(results), "format"),
-        section("8. Hosts (not planned, found while reading the records)", "OpenRouter can serve one model from several "
-                "companies. Every one of them got the same `medium` setting.\n\n"
-                + hosts_tables(results), "hosts"),
+        "## 8. Host pinning\n\nOpenRouter can serve one model from several companies. Sections 1 to 6 are the **unpinned system**: "
+        "OpenRouter chose the host for each v2 call. These are the hosts it chose, over every call saved before the pins "
+        "(demo run, model selection, evaluation).\n\n" + host_calls_table(results)
+        + "\n\nThe one seat whose hosts gave different verdicts, in the unpinned system:\n\n" + hosts_tables(results)
+        + f"\n\n**Reading.** {readings.get('hosts', '_Not written yet._').strip()}"
+        + (f"\n\n**A tentative observation.** {readings['hosts_tentative'].strip()}" if readings.get("hosts_tentative") else ""),
+        section("9. Pinned results", "Each v2 seat now has one host in `config.yaml`, without fallback. The seats that had been "
+                "served by more than one host ran again. The pinned runs are new runs, and are not added to the unpinned ones."
+                f"\n\n**{SEAT_NAMES[PINNED_JUDGE]}, v2, pinned to Fireworks**\n\n" + pinned_table(results)
+                + "\n\n**Grey Worm, v2, pinned to Google** (its own call only: advocates never see each other)\n\n"
+                + grey_worm_table(results), "pinned"),
+        section("10. Order bias again: v1 Judge A, 10 runs per order", "New runs, made because of the 2/3 and 0/3 in section 3 and "
+                "not added to them. All four orders within the sides are used, the same ones in both arms.\n\n"
+                + seat_tables(results["follow_ups"], [
+                    ("order_bias_10", "defense_first", "both defense arguments first"),
+                    ("order_bias_10", "prosecution_first", "both prosecution arguments first")]), "order_bias_10"),
+        section("11. Neutral control for the doubt test (v1)", "The same label, place and seeds as the doubt variants, but with "
+                "facts that no judge's doubt is about (what the throne room looked like).\n\n" + neutral_table(results), "neutral"),
         section("Tokens, cost and time", usage_table(results), "usage"),
         "## Limits of the whole evaluation\n\n" + readings.get("limits", "_Not written yet._").strip(),
     ]
     if results["unfinished"]:
-        parts.insert(3, "**Unfinished hearings, not counted:** " + ", ".join(results["unfinished"]))
+        parts.insert(4, "**Unfinished hearings, not counted:** " + ", ".join(results["unfinished"]))
     return "\n\n".join(p for p in parts if p) + "\n"
 
 

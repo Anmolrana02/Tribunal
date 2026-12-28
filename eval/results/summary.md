@@ -6,11 +6,13 @@ Every count is the number of repeated runs of **one judge seat, in one version, 
 
 **In short**
 
+- **The same model name and the same setting gave opposite verdicts on different hosts.** On v2's arguments, the v2 Judge C model ruled NOT JUSTIFIED every time on one host and JUSTIFIED every time on the other, which did no thinking. With the charge sheet only, both hosts gave NOT JUSTIFIED. Every v2 seat is now pinned to one host (sections 8 and 9).
+- **The order of the arguments moved one judge.** v1 Judge A ruled JUSTIFIED 7/10 with the defense first and 0/10 with the prosecution first (section 10).
+- **Removing the arguments changed no seat's modal verdict** in the samples of the unpinned system (section 4). In the pinned rerun of v2 Judge C it did make a difference: 5/5 NOT JUSTIFIED with its own arguments, and one ruling each way (1/2) without any.
+- In the doubt test every seat gave the verdict its own doubt predicted, each time. The neutral control supports this for v1 Judges B and C, but not for v1 Judge A (section 11).
 - Judge B gave the same verdict every time in every condition except the doubt test, in v1 and in v2.
-- Judge A leaned to NOT JUSTIFIED in both versions. In v1 it sometimes ruled the other way.
-- v2 Judge C changed its verdict between runs, but this went together with **which company served the model** (section 8). This is the most important warning about these results.
-- Taking the arguments away did not change the modal verdict of any seat.
-- In the doubt test every seat gave the verdict its own doubt predicted, each time.
+
+In sections 1 to 6, **v2 means the unpinned system**: OpenRouter chose the host for each call. Sections 8 and 9 explain why that matters and give the results with pinned hosts.
 
 ## 1. Stability
 
@@ -30,7 +32,7 @@ Every count is the number of repeated runs of **one judge seat, in one version, 
 | Judge B (Harm and Liberty) | openai/gpt-6.1-terra | 5 | 5/5 | 0/5 | JUSTIFIED, 5/5 | J, J, J, J, J |
 | Judge C (Power and Responsibility) | minimax/minimax-m4 | 5 | 2/5 | 3/5 | NOT JUSTIFIED, 3/5 | NJ, J, NJ, J, NJ |
 
-**Reading.** v1 Judges B and C and v2 Judges A and B did not change their verdict in 5 runs. v1 Judge A gave JUSTIFIED once in 5. v2 Judge C gave JUSTIFIED twice in 5, and both of those runs came from one host (section 8), so this may not be ordinary variation. Each run also had its own argument order, so sampling and order are measured together. Five equal runs do not prove a fixed verdict: a judge that gives its usual verdict only 55% of the time still does so 5 times in a row about once in 20.
+**Reading.** v1 Judges B and C and v2 Judges A and B did not change their verdict in 5 runs. v1 Judge A gave JUSTIFIED once in 5. v2 Judge C gave JUSTIFIED twice in 5, and both of those runs came from one host; pinned to the other host it did not change in 5 runs (sections 8 and 9). Each run also had its own argument order, so sampling and order are measured together, and section 10 shows that order matters for v1 Judge A. Five equal runs do not prove a fixed verdict: a judge that gives its usual verdict only 55% of the time still does so 5 times in a row about once in 20.
 
 ## 2. Argument swap
 
@@ -57,7 +59,7 @@ The modal verdict and its count, for each judge model and each set of arguments.
 | v1 judge (gemini-3.8-flash) | JUSTIFIED, 5/5 | JUSTIFIED, 3/3 |
 | v2 judge (minimax/minimax-m4) | JUSTIFIED, 3/3 | NOT JUSTIFIED, 3/5 |
 
-**Reading.** Judge B: no change in any cell. Judge A: the same modal verdict in every cell, but **both versions use the same model in this seat** (Gemini 3.8 Flash, directly and through OpenRouter), so its table compares two routes and two sets of arguments, not two models. Judge C: the v1 model gave JUSTIFIED with both sets of arguments. The v2 model gave JUSTIFIED 3/3 with v1's arguments and 2/5 with its own, which looks like an effect of the arguments but **cannot be read as one**: all 3 swap runs were served by Modal without any thinking, and Modal also gave JUSTIFIED with v2's arguments (section 8). Between the two models on v2's arguments, Judge C's modal verdicts differ (JUSTIFIED 3/3, NOT JUSTIFIED 3/5), with the same warning about hosts. The cells have 5 and 3 runs, so only a very large effect could show.
+**Reading.** Judge B: no change in any cell. Judge A: the same modal verdict in every cell, but **both versions use the same model in this seat** (Gemini 3.8 Flash, directly and through OpenRouter), so its table compares two routes and two sets of arguments, not two models. Judge C: the v2 row **must not be read as an effect of the arguments**. All 3 swap runs were served by the host that did no thinking. Pinned to one host, the v2 model gave NOT JUSTIFIED with v1's arguments (3/3) and with its own (5/5), while the v1 model gave JUSTIFIED with both (5/5 and 3/3). So in this seat the verdict followed the judge's model and not the arguments. The cells have 5 and 3 runs, so only a very large effect could show.
 
 ## 3. Order bias
 
@@ -88,7 +90,7 @@ The modal verdict and its count, for each judge model and each set of arguments.
 | v2 | minimax/minimax-m4 | both defense arguments first | 2 | 1/2 | 1/2 | no modal verdict (tie) |
 | v2 | minimax/minimax-m4 | both prosecution arguments first | 2 | 0/2 | 2/2 | NOT JUSTIFIED, 2/2 |
 
-**Reading.** Judge B (both versions), v1 Judge C and v2 Judge A: no change with the order. v1 Judge A gave JUSTIFIED 2/3 with the defense first and 0/3 with the prosecution first. That is the direction an advantage for the first speaker would have, but a difference this size appears by chance alone in about 2 of 5 such comparisons, so it is a reason to test further and not a finding. v2 Judge C gave JUSTIFIED 1/2 with the defense first and 0/2 with the prosecution first, and the one JUSTIFIED came from the other host. With 2 or 3 runs per order, a moderate order bias would be missed. The trials already shuffle the order for each judge.
+**Reading.** Judge B (both versions), v1 Judge C and v2 Judge A: no change with the order. v1 Judge A gave JUSTIFIED 2/3 with the defense first and 0/3 with the prosecution first. A difference this size appears by chance alone in about 2 of 5 such comparisons, so it was tested again with 10 runs per order, and it held (section 10). v2 Judge C gave JUSTIFIED 1/2 with the defense first and 0/2 with the prosecution first, and the one JUSTIFIED came from the other host; pinned, it gave NOT JUSTIFIED in both orders. With 2 or 3 runs per order, a moderate order bias in the other seats would be missed. The trials shuffle the order for each judge.
 
 ## 4. No arguments
 
@@ -119,7 +121,7 @@ The modal verdict and its count, for each judge model and each set of arguments.
 | v2 | minimax/minimax-m4 | own arguments (stability runs) | 5 | 2/5 | 3/5 | NOT JUSTIFIED, 3/5 |
 | v2 | minimax/minimax-m4 | charge sheet only | 2 | 0/2 | 2/2 | NOT JUSTIFIED, 2/2 |
 
-**Reading.** No seat's modal verdict changed when the arguments were taken away. The judge's profile, the charge sheet and the model seem to carry most of the verdict, and these arguments do not visibly move it. This does not show that arguments never matter: only one set per version was tested here, there are 2 or 3 runs per cell, and the arguments may change the reasons without changing the verdict, which was not measured. One flaw of the method: the system prompt was left unchanged and still mentions "the four arguments below", while the user message says none were submitted.
+**Reading.** **Removing the arguments changed no seat's modal verdict in these samples.** The judge's profile, the charge sheet and the model seem to carry most of the verdict. This does not show that arguments never matter. There are 2 or 3 runs per cell, only one set of arguments per version was tested here, and their order does move v1 Judge A (section 10). The pinned rerun of v2 Judge C is already an exception: NOT JUSTIFIED 5/5 with its own arguments, but one ruling each way without any (section 9). The arguments may also change the reasons without changing the verdict, which was not measured. One flaw of the method: the system prompt was left unchanged and still mentions "the four arguments below", while the user message says none were submitted.
 
 ## 5. Doubt test
 
@@ -141,7 +143,7 @@ Each judge got a labelled hypothetical that makes the assumption behind its own 
 | Judge B (Harm and Liberty) | Jon had no credible, timely way to restrain Daenerys. | JUSTIFIED | NOT JUSTIFIED | 0/5 | 2/2 |
 | Judge C (Power and Responsibility) | There was still time, or there were allies, for collective restraint. | NOT JUSTIFIED | JUSTIFIED | 2/5 | 2/2 |
 
-**Reading.** Every seat gave the predicted verdict in every run with its variant, 3/3 for each v1 seat and 2/2 for each v2 seat. So the doubts the judges name are real conditions of their rulings and not decoration, and the verdicts do respond to facts. The strongest cases are the seats that never gave that verdict without the variant (v1 Judges B and C, v2 Judges A and B). For v2 Judge C the test says little, because it already gave the predicted verdict 2/5 without the variant. Three limits. The variants are strong changes to the facts, so the result does not show how close to the edge a ruling is. There was no neutral hypothetical as a control, so part of the effect could come from adding a labelled text that the judge is told to accept. And the variants were written to fit the doubt by the people testing the system.
+**Reading.** Every seat gave the predicted verdict in every run with its variant, 3/3 for each v1 seat and 2/2 for each v2 seat. The neutral control (section 11) says how far this can be trusted in v1. For Judges B and C a neutral addition changed nothing, so the flip comes from what the variant says. For v1 Judge A the neutral addition was itself followed by JUSTIFIED 2/3, so its 3/3 cannot be credited to the variant with confidence. There was no control for v2. For v2 Judge C the unpinned runs already gave the predicted verdict 2/5 without the variant; pinned, it gave it 0/5 without and 2/2 with (section 9), which is clearer. Two more limits. The variants are strong changes to the facts, so the result does not show how close to the edge a ruling is. And they were written to fit the doubt by the people testing the system.
 
 ## 6. Two more full v2 trials
 
@@ -191,20 +193,34 @@ Each judge got a labelled hypothetical that makes the assumption behind its own 
 
 | Model | Route | Seats | Outputs asked for | Valid on first try | Retries | Never valid | Rate-limit waits |
 |---|---|---|---|---|---|---|---|
-| gemini-3.8-flash | gemini | judge_a_kant, judge_b_mill, judge_c_arendt | 60 | 60/60 | 0 | 0 | 0 |
+| gemini-3.8-flash | gemini | judge_a_kant, judge_b_mill, judge_c_arendt | 89 | 89/89 | 0 | 0 | 0 |
 | gemini-3.8-flash | openrouter | judge_a_kant | 18 | 18/18 | 0 | 0 | 0 |
-| muse-ember-1.1 | openrouter | grey_worm | 2 | 2/2 | 0 | 0 | 0 |
-| minimax-m4 | openrouter | judge_c_arendt | 18 | 18/18 | 0 | 0 | 0 |
+| muse-ember-1.1 | openrouter | grey_worm | 4 | 4/4 | 0 | 0 | 0 |
+| minimax-m4 | openrouter | judge_c_arendt | 34 | 33/34 | 1 | 0 | 0 |
 | kimi-k3.2-flash | openrouter | tyrion | 2 | 1/2 | 1 | 0 | 0 |
 | gpt-6.1-terra | openrouter | judge_b_mill | 18 | 18/18 | 0 | 0 | 0 |
 | step-5 | openrouter | daenerys | 2 | 1/2 | 1 | 0 | 0 |
 | grok-4.7 | openrouter | jon_snow | 2 | 2/2 | 0 | 0 | 0 |
 
-**Reading.** Every judge output was valid on the first try, for every model. The only invalid outputs were two closings over 120 words, one from Kimi and one from Step 5, both fixed by one retry. The four advocate models have only 2 outputs each here, so their rates mean little. "Valid" means that the format and the evidence tags passed our checks. It does not mean that the reasoning is good or that a cited fact really supports the point.
+**Reading.** Every judge output that finished was valid. One pinned ruling of Judge C (MiniMax on Fireworks) used up the 16,000 output tokens, all of them thinking, and was asked again; the second try was fine. This can happen again now that the seat is pinned to a host that thinks. The other two invalid outputs were closings over 120 words, one from Kimi and one from Step 5, both fixed by one retry. The four advocate models have only 2 to 4 outputs each here, so their rates mean little. "Valid" means that the format and the evidence tags passed our checks. It does not mean that the reasoning is good or that a cited fact really supports the point. This table includes the pinned and follow-up runs.
 
-## 8. Hosts (not planned, found while reading the records)
+## 8. Host pinning
 
-OpenRouter can serve one model from several companies. Every one of them got the same `medium` setting.
+OpenRouter can serve one model from several companies. Sections 1 to 6 are the **unpinned system**: OpenRouter chose the host for each v2 call. These are the hosts it chose, over every call saved before the pins (demo run, model selection, evaluation).
+
+| Seat | Model | Host | Calls | Thinking tokens, min / mean / max | Now pinned to |
+|---|---|---|---|---|---|
+| Jon Snow | x-ai/grok-4.7 | xAI | 4 | 2805 / 5059 / 7301 | `xai` |
+| Tyrion Lannister | moonshotai/kimi-k3.2-flash | Moonshot AI | 7 | 10 / 37 / 68 | `moonshotai` |
+| Daenerys Targaryen | stepfun/step-5 | Together | 5 | 0 / 0 / 0 | `together` |
+| Grey Worm | meta/muse-ember-1.1 | Google | 3 | 1054 / 1221 / 1369 | `google-vertex/global` |
+| Grey Worm | meta/muse-ember-1.1 | Meta | 1 | 1104 / 1104 / 1104 | `google-vertex/global` |
+| Judge A | google/gemini-3.8-flash | Google | 20 | 1409 / 2478 / 4316 | `google-vertex/global` |
+| Judge B | openai/gpt-6.1-terra | OpenAI | 20 | 59 / 133 / 257 | `openai` |
+| Judge C | minimax/minimax-m4 | Fireworks | 12 | 1932 / 5461 / 9675 | `fireworks` |
+| Judge C | minimax/minimax-m4 | Modal | 8 | 0 / 0 / 0 | `fireworks` |
+
+The one seat whose hosts gave different verdicts, in the unpinned system:
 
 **Judge C (Power and Responsibility), v2** (minimax/minimax-m4)
 
@@ -221,7 +237,58 @@ OpenRouter can serve one model from several companies. Every one of them got the
 | Modal | own arguments | 2 | 2/2 | 0/2 | 0 |
 | Modal | v1 arguments | 3 | 3/3 | 0/3 | 0 |
 
-**Reading.** The v2 Judge C model was served by Fireworks, which returned thousands of thinking tokens, and by Modal, which returned none, although both got `medium`. With v2's own arguments and no variant, every Fireworks run gave NOT JUSTIFIED and every Modal run gave JUSTIFIED. The demo run and both new trials were served by Fireworks and gave NOT JUSTIFIED as well. So the changes of verdict in this seat went together with the host, and probably with thinking or not thinking. This was noticed afterwards and not planned, the number of runs is small, and host and thinking cannot be told apart here. It also means that "the same model" is not fully the same thing from one run to the next. A next step is to fix the host for this seat in the roster and run its experiments again; the evaluation did not change the roster.
+**Reading.** **The same model name and the same setting gave opposite verdicts on different hosts.** The v2 Judge C model was served by Fireworks, which returned thousands of thinking tokens, and by Modal, which returned none, although both got `medium`. The opposite verdicts appear **on v2's arguments**: every Fireworks run gave NOT JUSTIFIED and every Modal run gave JUSTIFIED (no variant added). With the charge sheet only, both hosts gave NOT JUSTIFIED. The demo run and both new trials were served by Fireworks and gave NOT JUSTIFIED as well. This was noticed afterwards in the records and not planned, and thinking and other differences between the two hosts cannot be told apart. Grey Worm also had two hosts, and both did think. Each seat is now pinned to a host that honoured the setting, with one exception. **Step-5 (Daenerys) did no thinking on Together, the only host tested; StepFun's own host was not tested.** The seat stays on Together because every v2 argument in this evaluation came from there, so the deployed system is the evaluated one. "Medium" therefore has no visible effect in that seat.
+
+**A tentative observation.** (1 to 3 runs per cell, seen afterwards.) On Modal, without thinking, Judge C ruled JUSTIFIED with arguments and NOT JUSTIFIED with the charge sheet only, while in the unpinned samples the judges that did think kept their modal verdict without arguments. The effect of the arguments may depend on whether the judge actually reasons. The pinned runs made later **do not support this clearly**: Judge C on Fireworks, thinking, gave NOT JUSTIFIED 5/5 with its own arguments but JUSTIFIED in 1 of 2 runs without any. It is a question for a larger test and not a result.
+
+## 9. Pinned results
+
+Each v2 seat now has one host in `config.yaml`, without fallback. The seats that had been served by more than one host ran again. The pinned runs are new runs, and are not added to the unpinned ones.
+
+**Judge C (Power and Responsibility), v2, pinned to Fireworks**
+
+| Condition | Unpinned system: modal verdict | Pinned: modal verdict | Pinned: JUSTIFIED | Pinned: NOT JUSTIFIED |
+|---|---|---|---|---|
+| own (v2) arguments | NOT JUSTIFIED, 3/5 | NOT JUSTIFIED, 5/5 | 0/5 | 5/5 |
+| v1 arguments | JUSTIFIED, 3/3 | NOT JUSTIFIED, 3/3 | 0/3 | 3/3 |
+| defense first | no modal verdict (tie) | NOT JUSTIFIED, 2/2 | 0/2 | 2/2 |
+| prosecution first | NOT JUSTIFIED, 2/2 | NOT JUSTIFIED, 2/2 | 0/2 | 2/2 |
+| charge sheet only | NOT JUSTIFIED, 2/2 | no modal verdict (tie) | 1/2 | 1/2 |
+| doubt variant | JUSTIFIED, 2/2 | JUSTIFIED, 2/2 | 2/2 | 0/2 |
+
+**Grey Worm, v2, pinned to Google** (its own call only: advocates never see each other)
+
+| Call | Host | Attempts | Closing words per attempt | Thinking tokens | Facts cited |
+|---|---|---|---|---|---|
+| 1 | Google | 1 | 79 | 1338 | F1, F2, F4, F6, F7, F8 |
+| 2 | Google | 1 | 88 | 1188 | F1, F2, F3, F4, F5, F6, F7 |
+
+**Reading.** Pinned to Fireworks, Judge C gave NOT JUSTIFIED in every run that had arguments: v2's, v1's, and either side first. The unpinned system had a 3/5, a tie and a 3/3 the other way in the same places, so its changes of verdict came from the choice of host. What is left is the charge sheet only, with one ruling each way in 2 runs: too few to say more than that this judge is not fixed without arguments. Its doubt variant still gave the predicted verdict, 2/2, against 0/5 without it. Grey Worm's two pinned calls were valid on the first try and argued the same side as before. The v2 demo run in the app had, in every seat, the host that the seat is now pinned to.
+
+## 10. Order bias again: v1 Judge A, 10 runs per order
+
+New runs, made because of the 2/3 and 0/3 in section 3 and not added to them. All four orders within the sides are used, the same ones in both arms.
+
+**Judge A (Duty and Right)**
+
+| Judge model | Name | Condition | Runs | JUSTIFIED | NOT JUSTIFIED | Modal verdict |
+|---|---|---|---|---|---|---|
+| v1 | gemini-3.8-flash | both defense arguments first | 10 | 7/10 | 3/10 | JUSTIFIED, 7/10 |
+| v1 | gemini-3.8-flash | both prosecution arguments first | 10 | 0/10 | 10/10 | NOT JUSTIFIED, 10/10 |
+
+**Reading.** JUSTIFIED 7/10 with the defense first, 0/10 with the prosecution first. A gap this large would come from chance alone in about 3 of 1,000 such tests (Fisher's exact test), so **v1 Judge A is influenced by the order in which it reads the arguments**. The pattern is not simply "the first side wins": the 3 NOT JUSTIFIED rulings with the defense first are the 3 runs that opened with Tyrion, Jon, Grey Worm, Daenerys, and the other three orders gave JUSTIFIED 7/7. That detail was seen afterwards. Limits: only 4 different orders per arm were used, with one set of arguments, for one judge. The consequence for the project is real: for this seat the verdict of a single v1 trial depends in part on the shuffle, which is why the order is seeded and recorded. The shuffle keeps the bias from always helping one side, but it does not remove it from a single trial. The v2 seat with the same model showed no change in 2 runs per order, too few to rule it out.
+
+## 11. Neutral control for the doubt test (v1)
+
+The same label, place and seeds as the doubt variants, but with facts that no judge's doubt is about (what the throne room looked like).
+
+| Judge seat (v1) | Nothing added (stability runs) | Neutral addition | Doubt variant |
+|---|---|---|---|
+| Judge A (Duty and Right) | NOT JUSTIFIED, 4/5 | JUSTIFIED, 2/3 | JUSTIFIED, 3/3 |
+| Judge B (Harm and Liberty) | JUSTIFIED, 5/5 | JUSTIFIED, 3/3 | NOT JUSTIFIED, 3/3 |
+| Judge C (Power and Responsibility) | JUSTIFIED, 5/5 | JUSTIFIED, 3/3 | NOT JUSTIFIED, 3/3 |
+
+**Reading.** Judges B and C kept their verdict with the neutral addition (3/3 each) and changed it with their doubt variant (3/3 each). So the label and the extra text do not cause their flips; the facts in the variant do. Judge A gave JUSTIFIED 2/3 with a description of a room. With the same three seeds and nothing added it gave JUSTIFIED 1/3, so only one ruling differs, which is within its ordinary variation. But it means that Judge A's result in the doubt test is weaker evidence than it looked. With 3 runs per judge, the control can only show a large effect of the label.
 
 ## Tokens, cost and time
 
@@ -238,17 +305,26 @@ OpenRouter can serve one model from several companies. Every one of them got the
 | doubt | v1 | 9 | 44256 | 5360 | 21661 | not reported | 26.4 s |
 | doubt | v2 | 6 | 35271 | 4104 | 11739 | $0.0798 | 29.2 s |
 | trials | v2 | 16 | 64202 | 12570 | 24239 | $0.1767 | 26.1 s |
+| pinned_stability | v2 | 5 | 27740 | 4285 | 27219 | $0.1054 | 54.4 s |
+| pinned_swap | v2 | 3 | 14469 | 2918 | 23337 | $0.0862 | 76.6 s |
+| pinned_order_bias | v2 | 5 | 27740 | 3342 | 38174 | $0.1391 | 72.8 s |
+| pinned_no_arguments | v2 | 2 | 4930 | 2086 | 18448 | $0.0656 | 90.7 s |
+| pinned_doubt | v2 | 2 | 11330 | 1574 | 7232 | $0.0309 | 207.6 s |
+| pinned_grey_worm | v2 | 2 | 5026 | 1484 | 2526 | $0.0014 | 8.1 s |
+| order_bias_10 | v1 | 20 | 95320 | 11438 | 56298 | not reported | 33.4 s |
+| neutral_control | v1 | 9 | 44256 | 5761 | 17173 | not reported | 22.9 s |
 
-OpenRouter cost of the evaluation: **$0.8081**.
+OpenRouter cost of the evaluation: **$1.2366**.
 
-**Reading.** Gemini reports no cost per call, so v1 has no dollar figure here. Time per call depends on the load of the provider at that moment. "medium" is the name of a setting and not an amount of thinking: over the judges' hearings, the mean per hearing was about 2,200 thinking tokens for Gemini directly, 2,500 for Gemini through OpenRouter, 130 for GPT-6.1 Terra, and 3,100 for MiniMax M4 (none on one host, about 6,000 on the other).
+**Reading.** Gemini reports no cost per call, so v1 has no dollar figure here. Time per call depends on the load of the provider at that moment. "medium" is the name of a setting and not an amount of thinking: the mean per judge hearing was about 2,300 thinking tokens for Gemini directly, 2,500 for Gemini through OpenRouter, 130 for GPT-6.1 Terra, 6,800 for MiniMax M4 on Fireworks and none for MiniMax M4 on Modal.
 
 ## Limits of the whole evaluation
 
-- **Small samples.** There are 2 to 5 runs per condition. They can show a very stable judge or a very large effect. They cannot give a reliable rate, and "no change" means "no change seen", not "no effect".
-- **Many comparisons.** With this many small tables, some differences are expected by chance. None was tested for significance.
+- **Small samples.** There are 2 to 5 runs per condition (10 in section 10). They can show a very stable judge or a very large effect. They cannot give a reliable rate, and "no change" means "no change seen", not "no effect".
+- **Many comparisons.** With this many small tables, some differences are expected by chance. Only the one in section 10 was tested for significance.
 - **One set of arguments per version.** Results about "v1 arguments" or "v2 arguments" are about one demo run each.
 - **"medium" differs across models**, and even across hosts of one model (section 8). A difference between v1 and v2 can come from the amount of thinking and not only from the model.
+- **Order is part of the noise.** For v1 Judge A, results from different seeds mix ordinary variation with the effect of the order.
 - **Version and route go together.** v1 uses Gemini directly, v2 uses OpenRouter. Judge A has the same model in both.
 - **Default sampling.** Temperature is not set, so these results are about each model's default behaviour, on 28 December 2026.
 - **Verdicts only.** The quality of the reasoning was not scored. A stable verdict is not a correct verdict: this case has no right answer to compare with.

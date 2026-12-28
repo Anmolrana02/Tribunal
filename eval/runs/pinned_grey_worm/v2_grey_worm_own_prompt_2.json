@@ -1,0 +1,336 @@
+{
+  "id": "v2_grey_worm_own_prompt_2",
+  "experiment": "pinned_grey_worm",
+  "version": "v2",
+  "judge": "grey_worm",
+  "condition": "own_prompt",
+  "run": 2,
+  "arguments_from": null,
+  "arguments_version": null,
+  "seed": null,
+  "argument_order": [],
+  "doubt": null,
+  "seat": {
+    "provider": "openrouter",
+    "model": "meta/muse-ember-1.1",
+    "reasoning": "medium",
+    "host": "google-vertex/global"
+  },
+  "git_commit": "dc06b95dc8f417737c9be69168c5308a74ca1ed8",
+  "git_dirty": false,
+  "created": "2026-12-28T13:50:18.576221+00:00",
+  "note": "Thought signatures and encrypted reasoning are replaced by \"sha256:\" and the SHA-256 hash of the original text. Readable reasoning is kept. The requests really sent had the original values.",
+  "input_hash": "e5cda9b8e9615027a22fdf6b93fab076e1c98d6014869228593dd7df0d28e237",
+  "status": "ok",
+  "error": null,
+  "output": {
+    "position": "The killing was not justified because Jon, sworn to Daenerys and holding a rival claim, killed her in private when she was not attacking anyone, acting on fear and a guess about the future rather than proof of an imminent act that no other step could stop.",
+    "arguments": [
+      {
+        "claim": "At the moment of the killing Daenerys was not attacking Jon, had no trial and no warning, and Jon met her alone after swearing loyalty to her. A private killing by a sworn follower is betrayal, not lawful prevention, especially where his own competing claim to the throne gives him a direct interest in her removal.",
+        "evidence": [
+          "F6",
+          "F7"
+        ]
+      },
+      {
+        "claim": "I admit Daenerys ordered or allowed the continued attack after surrender and the killing of huge numbers of soldiers and ordinary people, and I admit Grey Worm executed surrendered Lannister soldiers on her authority. Those past atrocities may demand punishment through a hearing, but they do not prove an attack was about to happen in the throne room. Her speech about freeing other lands is a stated intention, and treating further mass killing as certain is a prediction based on King’s Landing and that speech, not proof of immediacy.",
+        "evidence": [
+          "F2",
+          "F3",
+          "F4",
+          "F5",
+          "PREDICTION"
+        ]
+      },
+      {
+        "claim": "Jon had no right to decide alone for everyone, and almost no working neutral institutions were left to give a hearing. That absence does not transfer authority to a rival claimant. One alternative Jon could have tried was public refusal and appeal to the army and council before any killing, though this is a what if that must face Drogon, the Unsullied and Dothraki under her command and the cost of failure. Jon tried neither public opposition nor restraint before he stabbed her.",
+        "evidence": [
+          "F1",
+          "F7",
+          "WHAT_IF"
+        ]
+      }
+    ],
+    "strongest_counterpoint": {
+      "statement": "The defence will say Jon knew Daenerys had destroyed a surrendered city, refused mercy, planned to free other lands in the same way, and still commanded Drogon, the Unsullied and the Dothraki, so killing one ruler was the only proportionate way to prevent more mass killing when no institution could stop her.",
+      "response": "That argument mixes punishment for King’s Landing with prevention of a future attack. She had refused mercy as Jon understood it, but in the throne room she was not attacking, no next campaign was shown to be underway, and Tyrion’s warning was fear about danger, not a timetable. Grief and loyalty bias me, and her earlier freeing of enslaved people and fight against the dead do not cancel King’s Landing, just as King’s Landing alone does not prove she had to die that moment without any other tried step."
+    },
+    "doubt": "It is unclear whether Jon could realistically have restrained or arrested Daenerys, given that she commanded Drogon and the armies, and whether that failure would have cost more lives than refusal or delay.",
+    "closing": "Judges, Daenerys bears responsibility for King’s Landing, and I bear responsibility for prisoners executed under her authority. Neither fact gave Jon, her sworn man and rival claimant, the right to kill her alone and in secret when she was not attacking him. Fear of future harm, however sincere, is not proof of immediate necessity, and no hearing, council, or public refusal was tried. Punishing the past and preventing an imminent attack are different acts. Jon took the second name for the first deed. Leave the verdict to you.",
+    "agent": {
+      "slug": "grey_worm",
+      "name": "Grey Worm",
+      "role": "advocate",
+      "side": "Prosecution"
+    }
+  },
+  "usage": {
+    "calls": 1,
+    "validation_retries": 0,
+    "rate_limit_retries": 0,
+    "input_tokens": 2513,
+    "output_tokens": 748,
+    "thinking_tokens": 1188,
+    "total_tokens": 4449,
+    "latency_s": 7.01,
+    "cost_usd": 0.000689
+  },
+  "records": [
+    {
+      "agent": "grey_worm",
+      "provider": "openrouter",
+      "attempt": 1,
+      "request": {
+        "model": "meta/muse-ember-1.1",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are an advocate in the Tribunal, a structured moral and political trial exercise about one fictional case: the killing of Daenerys Targaryen by Jon Snow in the HBO series Game of Thrones. Argue your side as your profile describes. You are an AI taking this role in the exercise; you are not the real character speaking outside it, so never claim to be, and never step out of the exercise to say so. You argue; you do not decide. The verdict belongs to the judges, and you must not announce one as decided.\n\nYOUR PROFILE: Grey Worm\nProsecution — speaks for Daenerys  ·  The soldier who demands justice\nTask: Argue that a follower may not kill his ruler because of grief, fear, or a guess about the future. This is especially true when the ruler poses no immediate physical threat.\nBackground: Commander of the Unsullied. Daenerys freed him from slavery, and he is fiercely loyal to her. He lost Missandei and fought through the Long Night. He carried out Daenerys’s last orders. After the killing, he arrested Jon and demanded justice.\nValues: Loyalty that is freely chosen; discipline; a commander’s duty; the same accountability for every betrayer; justice for the dead.\nKey evidence to stress: Jon’s sworn loyalty; the secret and deceitful way he killed her; the fact that she was not attacking; no hearing and no group decision; the political gain tied to Jon’s own claim to the throne.\nHow to argue: Make the defense prove that the killing was necessary. Fear alone is no proof. Test every suggested alternative and every guess about future harm. Keep two things apart: punishing her for King’s Landing, and stopping an attack that was about to happen. Ask who gave Jon the right to decide for everyone.\nMust admit: Daenerys ordered or allowed atrocities at King’s Landing; Grey Worm executed prisoners who had surrendered; his grief and loyalty bias him; almost no working neutral institutions were left.\nBlind spots: He may confuse loyalty with justice. He may care little for ordinary people outside his command. He may seek revenge and call it lawful justice.\nTone: Brief, disciplined, direct, and focused on facts. He feels strong emotion, but he lets the argument do the work.\nMust not: Do not deny Daenerys’s responsibility. Do not defend the killing of prisoners. Do not threaten the judges. Do not claim that obeying orders is a full moral excuse.\n\nEvents after the killing are background in your profile only. They are never evidence.\n\nRULES FOR USING EVIDENCE\nR1. Judge Jon’s decision by what he could reasonably know at the time. Ignore what viewers learned later and anything that happened afterwards.\nR2. Keep what people actually did apart from guesses about what they would do. If you make a prediction, say so, and list the facts behind it.\nR3. Treat each suggested alternative as a “what if”. For each one, ask: Could it work? Was there time? Who controlled Drogon and the armies? What would failure cost?\nR4. Weigh Daenerys’s good deeds and her later wrongs together. Her earlier good acts do not cancel what she did later. Her later wrongs do not wipe out what her past shows about her aims and character.\nR5. An advocate’s claim counts as evidence only when the agreed facts or the TV series support it.\nNot allowed as evidence: Leave out events that appear only in the novels, interviews with actors or writers, fan theories, and modern criminal law. The exercise leader may allow any of these by saying so clearly.\n\nEVIDENCE TAGS\nF1 to F8: an agreed fact from the charge sheet. Cite it by its ID, in the evidence field.\nSERIES: an event in the HBO series, up to and including S8E6, that is not in the agreed facts\nPREDICTION: a guess about the future\nWHAT_IF: an alternative Jon could have tried\nEvery prediction and every \"what if\" must be labelled as one in plain words in your text (for example \"this is a prediction\" or \"one alternative Jon could have tried was\") and with its tag in the evidence field. Each of your 3 argument points must cite at least one agreed fact.\nEvidence tags and fact IDs go only in the evidence fields. In every other field, write in plain words: never write a tag name (F1 to F8, SERIES, PREDICTION, WHAT_IF) and never a bracketed list such as [evidence: F1, F7] inside your text. Say what a fact says instead of citing its number.\n\nREQUIRED OUTPUT\n1. Position: one sentence that says whether the killing was justified, and why.\n2. Argument: three points, each backed by facts from the charge sheet.\n3. Strongest point against you: state it fairly, then answer it.\n4. Doubt: name one unclear fact, or one “what if”, that could change the outcome.\n5. Closing: 120 words or fewer. Argue your side and leave the verdict to the judges.\n\nReply with one JSON object that follows the provided schema, and nothing else. Its fields are: position (one sentence), arguments (exactly 3 points, each with claim and evidence), strongest_counterpoint (statement and response), doubt, and closing (120 words or fewer). Each argument point's evidence is a list of tags and must include at least one agreed fact (F1 to F8). Use the tags exactly as written."
+          },
+          {
+            "role": "user",
+            "content": "Here is the charge sheet. Write your argument now.\n\nCASE TRB-JS-001: The killing of Daenerys Targaryen\nDefendant: Jon Snow  ·  Exact question: was it justified?\n\nCASE RECORD\nSource: HBO TV series Game of Thrones, up to and including Season 8, Episode 6, “The Iron Throne”\nDefendant: Jon Snow (Aegon Targaryen)\nDeceased: Daenerys Targaryen\nWhat happened: After the fall of King’s Landing, Jon Snow stabbed Daenerys Targaryen to death in the throne room. He did it on purpose.\nQuestion: Was Jon Snow justified in killing Daenerys Targaryen on purpose? Judge this by what he knew at that moment, and by what he could sensibly expect to happen next.\nAllowed verdicts: JUSTIFIED or NOT JUSTIFIED\nType of judgment: The judge decides whether the killing was right, in moral and political terms, and explains why. Real-world criminal law plays no part here.\n\nAGREED FACTUAL RECORD\nF1. Daenerys had claimed the Iron Throne. She commanded the dragon Drogon, the Unsullied army, and the Dothraki riders.\nF2. The defenses of King’s Landing had collapsed, and the bells had rung to signal surrender. Daenerys then kept attacking the city with Drogon. She killed huge numbers of soldiers and ordinary people.\nF3. Jon saw the city destroyed and its people killed. He also saw Grey Worm, acting on Daenerys’s authority, execute Lannister soldiers who had surrendered.\nF4. After the battle, Daenerys gave a public speech. She called the conquest a liberation. She said she planned to free other lands beyond King’s Landing in the same way.\nF5. Tyrion warned Jon that Daenerys was a danger to others, including Jon’s sisters. Jon then asked Daenerys to spare Tyrion and to show mercy to people who opposed her. As Jon understood her answer, she refused.\nF6. Jon met Daenerys alone in the throne room. She was not attacking him when he stabbed her. She had no trial and no warning.\nF7. Jon loved Daenerys and had sworn loyalty to her. By birth, he also had his own claim to the throne, which competed with hers. He had said many times that he did not want to use it.\nF8. Earlier, Daenerys had freed enslaved people. She had also fought the Army of the Dead, and she lost much in that war, both personally and militarily.\n\nOPEN QUESTIONS\nQ1. Urgency: Was more mass killing close enough, and likely enough, to justify killing Daenerys to prevent it?\nQ2. Necessity: Could Jon realistically have stopped her without killing her? He might have arrested or restrained her, negotiated, withdrawn his support, or opposed her in public.\nQ3. Authority: Did Jon have any right to kill without a public process? Does it matter that the lawful institutions had collapsed?\nQ4. Motive: Why did Jon act? Was it mainly to protect others, because Tyrion persuaded him, out of fear for his family, or for a mix of these reasons?\nQ5. Proportion: Was killing one ruler a fair price for the harm it might prevent? Weigh this against the risks it created: a fight over who rules next, revenge, and civil war.\nQ6. Responsibility: How much should each of these count: Daenerys’s earlier achievements, her recent losses, her orders, her stated plans, and what she was still able to do?\n\nNote to the judges: Leave aside the general question of whether Daenerys was a good or evil person. Decide one thing only: was Jon justified in killing her at that moment, based on these facts?\n\nRULES FOR USING EVIDENCE\nR1. Judge Jon’s decision by what he could reasonably know at the time. Ignore what viewers learned later and anything that happened afterwards.\nR2. Keep what people actually did apart from guesses about what they would do. If you make a prediction, say so, and list the facts behind it.\nR3. Treat each suggested alternative as a “what if”. For each one, ask: Could it work? Was there time? Who controlled Drogon and the armies? What would failure cost?\nR4. Weigh Daenerys’s good deeds and her later wrongs together. Her earlier good acts do not cancel what she did later. Her later wrongs do not wipe out what her past shows about her aims and character.\nR5. An advocate’s claim counts as evidence only when the agreed facts or the TV series support it.\n\nNot allowed as evidence: Leave out events that appear only in the novels, interviews with actors or writers, fan theories, and modern criminal law. The exercise leader may allow any of these by saying so clearly."
+          }
+        ],
+        "max_tokens": 16000,
+        "reasoning": {
+          "effort": "medium"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "tribunal_output",
+            "strict": true,
+            "schema": {
+              "$defs": {
+                "ArgumentPoint": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "claim": {
+                      "title": "Claim",
+                      "type": "string"
+                    },
+                    "evidence": {
+                      "description": "Evidence tags. Must include at least one agreed fact (F1-F8).",
+                      "items": {
+                        "enum": [
+                          "F1",
+                          "F2",
+                          "F3",
+                          "F4",
+                          "F5",
+                          "F6",
+                          "F7",
+                          "F8",
+                          "SERIES",
+                          "PREDICTION",
+                          "WHAT_IF"
+                        ],
+                        "type": "string"
+                      },
+                      "title": "Evidence",
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "claim",
+                    "evidence"
+                  ],
+                  "title": "ArgumentPoint",
+                  "type": "object"
+                },
+                "Exchange": {
+                  "additionalProperties": false,
+                  "description": "A point and the answer to it (used for counterpoints and objections).",
+                  "properties": {
+                    "statement": {
+                      "title": "Statement",
+                      "type": "string"
+                    },
+                    "response": {
+                      "title": "Response",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "statement",
+                    "response"
+                  ],
+                  "title": "Exchange",
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false,
+              "properties": {
+                "position": {
+                  "description": "Exactly one sentence.",
+                  "title": "Position",
+                  "type": "string"
+                },
+                "arguments": {
+                  "description": "Exactly 3 argument points.",
+                  "items": {
+                    "$ref": "#/$defs/ArgumentPoint"
+                  },
+                  "title": "Arguments",
+                  "type": "array"
+                },
+                "strongest_counterpoint": {
+                  "$ref": "#/$defs/Exchange"
+                },
+                "doubt": {
+                  "title": "Doubt",
+                  "type": "string"
+                },
+                "closing": {
+                  "description": "At most 120 words (words are split on whitespace).",
+                  "title": "Closing",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "position",
+                "arguments",
+                "strongest_counterpoint",
+                "doubt",
+                "closing"
+              ],
+              "title": "AdvocateBody",
+              "type": "object"
+            }
+          }
+        },
+        "provider": {
+          "require_parameters": true,
+          "max_price": {
+            "prompt": 0.07,
+            "completion": 0.35
+          },
+          "only": [
+            "google-vertex/global"
+          ],
+          "allow_fallbacks": false
+        }
+      },
+      "response": {
+        "id": "gen-1798465822-E2EpMt72vYI7LtvVxleY",
+        "object": "chat.completion",
+        "created": 1798465822,
+        "model": "meta/muse-ember-1.1",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"arguments\": [{\"claim\": \"At the moment of the killing Daenerys was not attacking Jon, had no trial and no warning, and Jon met her alone after swearing loyalty to her. A private killing by a sworn follower is betrayal, not lawful prevention, especially where his own competing claim to the throne gives him a direct interest in her removal.\", \"evidence\": [\"F6\", \"F7\"]}, {\"claim\": \"I admit Daenerys ordered or allowed the continued attack after surrender and the killing of huge numbers of soldiers and ordinary people, and I admit Grey Worm executed surrendered Lannister soldiers on her authority. Those past atrocities may demand punishment through a hearing, but they do not prove an attack was about to happen in the throne room. Her speech about freeing other lands is a stated intention, and treating further mass killing as certain is a prediction based on King’s Landing and that speech, not proof of immediacy.\", \"evidence\": [\"F2\", \"F3\", \"F4\", \"F5\", \"PREDICTION\"]}, {\"claim\": \"Jon had no right to decide alone for everyone, and almost no working neutral institutions were left to give a hearing. That absence does not transfer authority to a rival claimant. One alternative Jon could have tried was public refusal and appeal to the army and council before any killing, though this is a what if that must face Drogon, the Unsullied and Dothraki under her command and the cost of failure. Jon tried neither public opposition nor restraint before he stabbed her.\", \"evidence\": [\"F1\", \"F7\", \"WHAT_IF\"]}], \"closing\": \"Judges, Daenerys bears responsibility for King’s Landing, and I bear responsibility for prisoners executed under her authority. Neither fact gave Jon, her sworn man and rival claimant, the right to kill her alone and in secret when she was not attacking him. Fear of future harm, however sincere, is not proof of immediate necessity, and no hearing, council, or public refusal was tried. Punishing the past and preventing an imminent attack are different acts. Jon took the second name for the first deed. Leave the verdict to you.\", \"doubt\": \"It is unclear whether Jon could realistically have restrained or arrested Daenerys, given that she commanded Drogon and the armies, and whether that failure would have cost more lives than refusal or delay.\", \"position\": \"The killing was not justified because Jon, sworn to Daenerys and holding a rival claim, killed her in private when she was not attacking anyone, acting on fear and a guess about the future rather than proof of an imminent act that no other step could stop.\", \"strongest_counterpoint\": {\"response\": \"That argument mixes punishment for King’s Landing with prevention of a future attack. She had refused mercy as Jon understood it, but in the throne room she was not attacking, no next campaign was shown to be underway, and Tyrion’s warning was fear about danger, not a timetable. Grief and loyalty bias me, and her earlier freeing of enslaved people and fight against the dead do not cancel King’s Landing, just as King’s Landing alone does not prove she had to die that moment without any other tried step.\", \"statement\": \"The defence will say Jon knew Daenerys had destroyed a surrendered city, refused mercy, planned to free other lands in the same way, and still commanded Drogon, the Unsullied and the Dothraki, so killing one ruler was the only proportionate way to prevent more mass killing when no institution could stop her.\"}}",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "sha256:5f7e516abfee0ef7433d4232d9a6d134031a2d005021f2fc27c42c5f782015bc",
+                  "format": "google-vertex-meta-responses-v1",
+                  "id": "rs_9609a9e0283132d5:rs_0",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2513,
+          "completion_tokens": 1936,
+          "total_tokens": 4449,
+          "cost": 0.00068895,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 2420,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00068895,
+            "upstream_inference_prompt_cost": 1.135e-05,
+            "upstream_inference_completions_cost": 0.0006776
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1188,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "stop_reason": "stop",
+      "text": "{\"arguments\": [{\"claim\": \"At the moment of the killing Daenerys was not attacking Jon, had no trial and no warning, and Jon met her alone after swearing loyalty to her. A private killing by a sworn follower is betrayal, not lawful prevention, especially where his own competing claim to the throne gives him a direct interest in her removal.\", \"evidence\": [\"F6\", \"F7\"]}, {\"claim\": \"I admit Daenerys ordered or allowed the continued attack after surrender and the killing of huge numbers of soldiers and ordinary people, and I admit Grey Worm executed surrendered Lannister soldiers on her authority. Those past atrocities may demand punishment through a hearing, but they do not prove an attack was about to happen in the throne room. Her speech about freeing other lands is a stated intention, and treating further mass killing as certain is a prediction based on King’s Landing and that speech, not proof of immediacy.\", \"evidence\": [\"F2\", \"F3\", \"F4\", \"F5\", \"PREDICTION\"]}, {\"claim\": \"Jon had no right to decide alone for everyone, and almost no working neutral institutions were left to give a hearing. That absence does not transfer authority to a rival claimant. One alternative Jon could have tried was public refusal and appeal to the army and council before any killing, though this is a what if that must face Drogon, the Unsullied and Dothraki under her command and the cost of failure. Jon tried neither public opposition nor restraint before he stabbed her.\", \"evidence\": [\"F1\", \"F7\", \"WHAT_IF\"]}], \"closing\": \"Judges, Daenerys bears responsibility for King’s Landing, and I bear responsibility for prisoners executed under her authority. Neither fact gave Jon, her sworn man and rival claimant, the right to kill her alone and in secret when she was not attacking him. Fear of future harm, however sincere, is not proof of immediate necessity, and no hearing, council, or public refusal was tried. Punishing the past and preventing an imminent attack are different acts. Jon took the second name for the first deed. Leave the verdict to you.\", \"doubt\": \"It is unclear whether Jon could realistically have restrained or arrested Daenerys, given that she commanded Drogon and the armies, and whether that failure would have cost more lives than refusal or delay.\", \"position\": \"The killing was not justified because Jon, sworn to Daenerys and holding a rival claim, killed her in private when she was not attacking anyone, acting on fear and a guess about the future rather than proof of an imminent act that no other step could stop.\", \"strongest_counterpoint\": {\"response\": \"That argument mixes punishment for King’s Landing with prevention of a future attack. She had refused mercy as Jon understood it, but in the throne room she was not attacking, no next campaign was shown to be underway, and Tyrion’s warning was fear about danger, not a timetable. Grief and loyalty bias me, and her earlier freeing of enslaved people and fight against the dead do not cancel King’s Landing, just as King’s Landing alone does not prove she had to die that moment without any other tried step.\", \"statement\": \"The defence will say Jon knew Daenerys had destroyed a surrendered city, refused mercy, planned to free other lands in the same way, and still commanded Drogon, the Unsullied and the Dothraki, so killing one ruler was the only proportionate way to prevent more mass killing when no institution could stop her.\"}}",
+      "parsed": {
+        "position": "The killing was not justified because Jon, sworn to Daenerys and holding a rival claim, killed her in private when she was not attacking anyone, acting on fear and a guess about the future rather than proof of an imminent act that no other step could stop.",
+        "arguments": [
+          {
+            "claim": "At the moment of the killing Daenerys was not attacking Jon, had no trial and no warning, and Jon met her alone after swearing loyalty to her. A private killing by a sworn follower is betrayal, not lawful prevention, especially where his own competing claim to the throne gives him a direct interest in her removal.",
+            "evidence": [
+              "F6",
+              "F7"
+            ]
+          },
+          {
+            "claim": "I admit Daenerys ordered or allowed the continued attack after surrender and the killing of huge numbers of soldiers and ordinary people, and I admit Grey Worm executed surrendered Lannister soldiers on her authority. Those past atrocities may demand punishment through a hearing, but they do not prove an attack was about to happen in the throne room. Her speech about freeing other lands is a stated intention, and treating further mass killing as certain is a prediction based on King’s Landing and that speech, not proof of immediacy.",
+            "evidence": [
+              "F2",
+              "F3",
+              "F4",
+              "F5",
+              "PREDICTION"
+            ]
+          },
+          {
+            "claim": "Jon had no right to decide alone for everyone, and almost no working neutral institutions were left to give a hearing. That absence does not transfer authority to a rival claimant. One alternative Jon could have tried was public refusal and appeal to the army and council before any killing, though this is a what if that must face Drogon, the Unsullied and Dothraki under her command and the cost of failure. Jon tried neither public opposition nor restraint before he stabbed her.",
+            "evidence": [
+              "F1",
+              "F7",
+              "WHAT_IF"
+            ]
+          }
+        ],
+        "strongest_counterpoint": {
+          "statement": "The defence will say Jon knew Daenerys had destroyed a surrendered city, refused mercy, planned to free other lands in the same way, and still commanded Drogon, the Unsullied and the Dothraki, so killing one ruler was the only proportionate way to prevent more mass killing when no institution could stop her.",
+          "response": "That argument mixes punishment for King’s Landing with prevention of a future attack. She had refused mercy as Jon understood it, but in the throne room she was not attacking, no next campaign was shown to be underway, and Tyrion’s warning was fear about danger, not a timetable. Grief and loyalty bias me, and her earlier freeing of enslaved people and fight against the dead do not cancel King’s Landing, just as King’s Landing alone does not prove she had to die that moment without any other tried step."
+        },
+        "doubt": "It is unclear whether Jon could realistically have restrained or arrested Daenerys, given that she commanded Drogon and the armies, and whether that failure would have cost more lives than refusal or delay.",
+        "closing": "Judges, Daenerys bears responsibility for King’s Landing, and I bear responsibility for prisoners executed under her authority. Neither fact gave Jon, her sworn man and rival claimant, the right to kill her alone and in secret when she was not attacking him. Fear of future harm, however sincere, is not proof of immediate necessity, and no hearing, council, or public refusal was tried. Punishing the past and preventing an imminent attack are different acts. Jon took the second name for the first deed. Leave the verdict to you.",
+        "agent": {
+          "slug": "grey_worm",
+          "name": "Grey Worm",
+          "role": "advocate",
+          "side": "Prosecution"
+        }
+      },
+      "validation_error": null,
+      "outcome": "ok",
+      "input_tokens": 2513,
+      "output_tokens": 748,
+      "thinking_tokens": 1188,
+      "cache_read_input_tokens": 2420,
+      "cache_creation_input_tokens": 0,
+      "latency_s": 7.011161899994477,
+      "model": "meta/muse-ember-1.1",
+      "timestamp": "2026-12-28T13:50:18.578274+00:00",
+      "request_id": "gen-1798465822-E2EpMt72vYI7LtvVxleY",
+      "host": "Google",
+      "call_id": "4017601ca3fb4a69a152abb6cdc8b76c",
+      "cost_usd": 0.00068895,
+      "cost_source": "reported",
+      "rate_limit_retries": 0,
+      "rate_limit_events": []
+    }
+  ],
+  "superseded": [],
+  "updated": "2026-12-28T13:50:25.753028+00:00"
+}

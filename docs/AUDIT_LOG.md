@@ -941,3 +941,56 @@ in the records, the budget cap. The hook ran the full suite before every commit.
 ### Next step
 
 The user decides whether to fix the host for v2 Judge C. That changes the roster settings and would need its experiments to be run again.
+
+## Session 11, follow-up: pinned hosts, order bias, neutral control
+
+- **Date and time:** 2026-12-28, this entry 19:34
+- **Goal:** pin every v2 seat to one OpenRouter host, rerun the seats that had been served by two, and run two free v1 checks.
+- **Plan:** the follow-up part of `docs/plans/session-11.md` (host list, pins and control text approved by the user before anything ran).
+
+### What was built
+
+- `config.yaml`: a `host` for every v2 seat. The request allows only that host, with fallbacks off. If it is down, the usual waits are made on
+  the same host, then the call fails and is recorded. A v2 seat without a host is a config error. The run record stores the pin, and a run
+  cannot be resumed with another one.
+- `eval.py`, `eval_report.py`: the pinned reruns, the 10 + 10 order test, the neutral control, and sections 8 to 11 of the summary. The first records were
+  not edited; `eval/runs/README.md` labels them as the unpinned system, and the code refuses to count them together with pinned ones.
+
+### Correction to the entry above
+
+It named only Judge C as served by two hosts. **Grey Worm was too** (Google 3 calls, Meta 1). Both hosts did think.
+
+### Results
+
+- **Hosts.** On v2's arguments, Judge C's model gave NOT JUSTIFIED on Fireworks and JUSTIFIED on Modal, every time; with the charge sheet only, both
+  gave NOT JUSTIFIED. Pinned to Fireworks it gave NOT JUSTIFIED in every run with arguments (own 5/5, v1's 3/3, both orders 2/2). Its earlier swap
+  result (JUSTIFIED 3/3) was the host, not the arguments.
+- **Step-5 did no thinking on Together, the only host tested. StepFun's own host was not tested.** The seat is pinned to Together (user's decision), because the
+  v2 demo run and every v2 argument in the evaluation came from there.
+- **Order.** v1 Judge A: JUSTIFIED 7/10 with the defense first, 0/10 with the prosecution first (Fisher's exact test, p = 0.003). A single v1 trial's
+  verdict in this seat depends in part on the seeded shuffle.
+- **Neutral control (v1).** Judges B and C unchanged, 3/3 each. Judge A gave JUSTIFIED 2/3, so its doubt-test result is weaker evidence.
+- **No arguments.** No seat's modal verdict changed in the unpinned samples. The pinned Judge C gave one ruling each way (1/2) without arguments, so
+  the statement does not hold for the pinned rerun, and the tentative idea that arguments matter only to a judge that does not think is not
+  clearly supported. Both are in the summary.
+- One pinned Judge C ruling spent all 16,000 output tokens on thinking and was asked again; the second try was valid.
+
+### Cost
+
+Judge C 16 hearings and Grey Worm 2 calls: $0.4285 (estimated $0.36). The evaluation in all: **$1.2366** of the $2.60 limit. The 29 v1 hearings used the Gemini key.
+
+### Tests
+
+New: every v2 seat in `config.yaml` has its pin, the request allows one host only, a host that is down fails and is recorded, the pinned runs ask the same
+questions, the matched orders, the control's label and seeds, no mixing of pinned and unpinned records. `uv run pytest`: **1123 passed, 2 skipped**.
+
+### Known issues and limits
+
+- v1 Judge A's order effect is measured, not fixed: that would change the method of the trial.
+- The app's Run page does not show the pinned host; the run record does.
+- A pinned host that is down makes a v2 trial fail, by design.
+- Session 8 (polish) is still not done.
+
+### Next step
+
+Session 8. The deployed app needs a redeploy to use the pinned roster.

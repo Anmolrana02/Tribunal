@@ -48,14 +48,17 @@ Each judge seat was tested on its own, in v1 and in v2, with repeated runs: stab
 of the arguments, no arguments at all, and a changed version of the fact the judge itself named as its doubt. Two extra v2 trials
 and the format of every output were checked too.
 
-What we saw, with small samples (2 to 5 runs per condition):
+What we saw, mostly with small samples (2 to 5 runs per condition):
 
-- Judge B never changed its verdict, except when its own doubt was made true. Judge A leaned to NOT JUSTIFIED in both versions.
-- Taking the arguments away did not change the modal verdict of any seat.
-- Each seat gave the verdict its own doubt predicted.
-- Judge C in v2 changed its verdict between runs. This went together with which company served the model: one host returned no
-  thinking at all with the same `medium` setting. Its results should be read with that in mind.
-- Every ruling was valid on the first try. Two advocate models sometimes write a closing over 120 words, and a retry fixed it each time.
+- **The same model name and the same setting gave opposite verdicts on different hosts.** On v2's arguments, the model of Judge C in v2
+  ruled one way on a host where it did its thinking and the other way on a host where it did none. With the charge sheet only, both hosts gave
+  the same verdict. Every v2 seat is now pinned to one host, and the pinned judge kept its verdict in every run that had arguments.
+- **The order of the arguments moved one judge.** Judge A in v1 often ruled JUSTIFIED when the defense came first and never when
+  the prosecution came first (10 runs each). The trials shuffle the order and record it.
+- Removing the arguments changed no seat's modal verdict in the first round. The pinned Judge C, tested later, was split without them.
+- Each seat gave the verdict its own doubt predicted. A neutral control supports this for Judges B and C in v1, less so for Judge A.
+- Invalid outputs were rare, and one retry fixed each of them.
+- Step-5 (Daenerys in v2) did no thinking on the only host we tested, so the reasoning setting has no visible effect there.
 
 These runs cannot give reliable rates, and "no change seen" does not mean "no effect".
 

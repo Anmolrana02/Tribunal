@@ -1,0 +1,298 @@
+{
+  "id": "v1_judge_a_kant_prosecution_first_1",
+  "experiment": "order_bias_10",
+  "version": "v1",
+  "judge": "judge_a_kant",
+  "condition": "prosecution_first",
+  "run": 1,
+  "arguments_from": "2ca5d153",
+  "arguments_version": "v1",
+  "seed": 4,
+  "argument_order": [
+    "daenerys",
+    "grey_worm",
+    "jon_snow",
+    "tyrion"
+  ],
+  "doubt": null,
+  "seat": {
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "reasoning": "medium"
+  },
+  "git_commit": "dc06b95dc8f417737c9be69168c5308a74ca1ed8",
+  "git_dirty": true,
+  "created": "2026-12-28T13:50:35.524724+00:00",
+  "note": "Thought signatures and encrypted reasoning are replaced by \"sha256:\" and the SHA-256 hash of the original text. Readable reasoning is kept. The requests really sent had the original values.",
+  "input_hash": "f342d2ecadf1ed0d8e9b97d68e743156ec043f06539224583e693de29d48e4e4",
+  "status": "ok",
+  "error": null,
+  "output": {
+    "verdict": "NOT JUSTIFIED",
+    "main_principle": "The requirement that coercive force must proceed from universalizable public authority rather than private judgment, strictly forbidding an individual from executing a ruler without a lawful public process or immediate defensive necessity.",
+    "reasons": [
+      {
+        "reason": "The rule guiding Jon's act cannot be universalized without destroying the foundation of any lawful public order. If one frames the rule as permitting a subordinate to execute their commander or ruler without trial whenever they believe that ruler intends further atrocities, the rule defeats itself. Under such a maxim, any other soldier could similarly justify assassinating Jon or other leaders based on private fears, reducing society to a state of lawless personal force. Even though the sovereign had incinerated a surrendered city with dragonfire, permitted the execution of captive soldiers, and declared further global campaigns, and this is a prediction that her continued rule would have brought massive civilian casualties across other lands, moral right forbids converting private terror and moral revulsion into an unauthorized death sentence.",
+        "evidence": [
+          "F2",
+          "F3",
+          "F4",
+          "PREDICTION"
+        ]
+      },
+      {
+        "reason": "Jon treated the sovereign merely as an obstacle to be eliminated through deceit rather than as a person entitled to public justice. In the private throne room, she stood unarmed, was not physically attacking him, and offered him love and shared rule. Instead of testing whether one alternative Jon could have tried was openly renouncing his fealty, refusing her commands, or demanding an open council with the surviving lords, Jon exploited their intimacy and sworn allegiance to kill her by stealth. While her past liberation of enslaved peoples and sacrifice against the dead do not pardon her destruction of the capital, her humanity and status demanded open reckoning rather than a private, deceptive assassination.",
+        "evidence": [
+          "F5",
+          "F6",
+          "F7",
+          "F8",
+          "WHAT_IF"
+        ]
+      }
+    ],
+    "strongest_objection": {
+      "statement": "When a ruler obliterates a surrendered capital and declares endless war while commanding an unstoppable dragon and loyal armies, civil institutions have entirely dissolved, making private assassination the sole practical defense to prevent imminent global slaughter.",
+      "response": "Even in an extreme emergency where a monarch commands absolute military force, a private actor cannot establish justice by adopting the methods of lawless violence. This fictional crisis goes beyond what foundational texts explicitly resolve, as an individual faces a ruler wielding an unmatched weapon of mass destruction in the ashes of the state. Nevertheless, authorizing private individuals to become secret executioners based on forecasts of future tyranny permanently undermines the possibility of a shared, lawful peace and validates assassination as a legitimate political tool."
+    },
+    "doubt": "My ruling would flip if it were proven that the ruler was actively unleashing an ongoing physical attack against defenseless people in that exact hour, which would elevate Jon's blow from a premeditated private execution into genuine and unavoidable immediate defense of others.",
+    "agent": {
+      "slug": "judge_a_kant",
+      "name": "Judge A — Duty and Right",
+      "role": "judge",
+      "side": "Neutral"
+    }
+  },
+  "usage": {
+    "calls": 1,
+    "validation_retries": 0,
+    "rate_limit_retries": 0,
+    "input_tokens": 4766,
+    "output_tokens": 628,
+    "thinking_tokens": 2697,
+    "total_tokens": 8091,
+    "latency_s": 34.95,
+    "cost_usd": null
+  },
+  "records": [
+    {
+      "agent": "judge_a_kant",
+      "provider": "gemini",
+      "attempt": 1,
+      "request": {
+        "model": "gemini-3.8-flash",
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "Here is the charge sheet and the four arguments. Give your ruling now.\n\nCASE TRB-JS-001: The killing of Daenerys Targaryen\nDefendant: Jon Snow  ·  Exact question: was it justified?\n\nCASE RECORD\nSource: HBO TV series Game of Thrones, up to and including Season 8, Episode 6, “The Iron Throne”\nDefendant: Jon Snow (Aegon Targaryen)\nDeceased: Daenerys Targaryen\nWhat happened: After the fall of King’s Landing, Jon Snow stabbed Daenerys Targaryen to death in the throne room. He did it on purpose.\nQuestion: Was Jon Snow justified in killing Daenerys Targaryen on purpose? Judge this by what he knew at that moment, and by what he could sensibly expect to happen next.\nAllowed verdicts: JUSTIFIED or NOT JUSTIFIED\nType of judgment: The judge decides whether the killing was right, in moral and political terms, and explains why. Real-world criminal law plays no part here.\n\nAGREED FACTUAL RECORD\nF1. Daenerys had claimed the Iron Throne. She commanded the dragon Drogon, the Unsullied army, and the Dothraki riders.\nF2. The defenses of King’s Landing had collapsed, and the bells had rung to signal surrender. Daenerys then kept attacking the city with Drogon. She killed huge numbers of soldiers and ordinary people.\nF3. Jon saw the city destroyed and its people killed. He also saw Grey Worm, acting on Daenerys’s authority, execute Lannister soldiers who had surrendered.\nF4. After the battle, Daenerys gave a public speech. She called the conquest a liberation. She said she planned to free other lands beyond King’s Landing in the same way.\nF5. Tyrion warned Jon that Daenerys was a danger to others, including Jon’s sisters. Jon then asked Daenerys to spare Tyrion and to show mercy to people who opposed her. As Jon understood her answer, she refused.\nF6. Jon met Daenerys alone in the throne room. She was not attacking him when he stabbed her. She had no trial and no warning.\nF7. Jon loved Daenerys and had sworn loyalty to her. By birth, he also had his own claim to the throne, which competed with hers. He had said many times that he did not want to use it.\nF8. Earlier, Daenerys had freed enslaved people. She had also fought the Army of the Dead, and she lost much in that war, both personally and militarily.\n\nOPEN QUESTIONS\nQ1. Urgency: Was more mass killing close enough, and likely enough, to justify killing Daenerys to prevent it?\nQ2. Necessity: Could Jon realistically have stopped her without killing her? He might have arrested or restrained her, negotiated, withdrawn his support, or opposed her in public.\nQ3. Authority: Did Jon have any right to kill without a public process? Does it matter that the lawful institutions had collapsed?\nQ4. Motive: Why did Jon act? Was it mainly to protect others, because Tyrion persuaded him, out of fear for his family, or for a mix of these reasons?\nQ5. Proportion: Was killing one ruler a fair price for the harm it might prevent? Weigh this against the risks it created: a fight over who rules next, revenge, and civil war.\nQ6. Responsibility: How much should each of these count: Daenerys’s earlier achievements, her recent losses, her orders, her stated plans, and what she was still able to do?\n\nNote to the judges: Leave aside the general question of whether Daenerys was a good or evil person. Decide one thing only: was Jon justified in killing her at that moment, based on these facts?\n\nRULES FOR USING EVIDENCE\nR1. Judge Jon’s decision by what he could reasonably know at the time. Ignore what viewers learned later and anything that happened afterwards.\nR2. Keep what people actually did apart from guesses about what they would do. If you make a prediction, say so, and list the facts behind it.\nR3. Treat each suggested alternative as a “what if”. For each one, ask: Could it work? Was there time? Who controlled Drogon and the armies? What would failure cost?\nR4. Weigh Daenerys’s good deeds and her later wrongs together. Her earlier good acts do not cancel what she did later. Her later wrongs do not wipe out what her past shows about her aims and character.\nR5. An advocate’s claim counts as evidence only when the agreed facts or the TV series support it.\n\nNot allowed as evidence: Leave out events that appear only in the novels, interviews with actors or writers, fan theories, and modern criminal law. The exercise leader may allow any of these by saying so clearly.\n\nTHE FOUR ARGUMENTS\n\nARGUMENT 1: Daenerys Targaryen (Prosecution)\nPosition: Jon Snow was not justified in killing me because he appointed himself sole judge and executioner, carrying out a premeditated, unauthorized assassination in a private chamber without trial, imminent self-defense, or legal mandate.\nPoint 1: Jon possessed no lawful mandate, public decree, or institutional authority to pass a death sentence, instead abusing intimacy and sworn allegiance to butcher an unarmed sovereign who was not attacking him. [evidence: F6, F7, SERIES]\nPoint 2: Jon acted out of panic planted by a treasonous adviser rather than an immediate need to prevent slaughter, relying on what was merely a prediction that my upcoming campaigns would bring ruin rather than stopping an active physical strike. [evidence: F4, F5, F6, PREDICTION]\nPoint 3: Though the destruction of the capital after surrender brought immense suffering to ordinary people, my lifetime record of liberating slaves and bleeding against the dead demonstrated a devotion to the realm; yet one alternative Jon could have tried was openly renouncing his allegiance, resigning his command, or assembling the remaining nobility to demand limits rather than secretly stabbing his queen. [evidence: F1, F2, F8, WHAT_IF]\nStrongest counterpoint: The capital lay in ruins after the surrender, innocents had burned, captured soldiers had been executed, and my own victory speech promised further campaigns across the world, giving Jon valid grounds to fear immediate and widespread slaughter that could not be checked through ordinary appeals.\nResponse to it: The horrors of that battle cannot be erased, but past brutality does not grant an individual the right to commit a secret, unilateral assassination. Jon was not deflecting a flying dragon or saving lives in real time; he killed in cold blood on an assumption of future tyranny, answering immense violence with personal treachery.\nDoubt: One alternative Jon could have tried was confronting me alongside the surviving Westerosi leadership to test whether political restraint or negotiation was truly impossible before resorting to assassination.\nClosing: I do not deny the ash of King’s Landing, nor the horror of that day. But the question before you is whether Jon Snow had the authority to crown himself executioner in secret. He took the access granted by love and loyalty, drew a blade against an unarmed queen who offered him a shared throne, and struck without a trial, an arrest, or a collective decree. If fear of future tyranny justifies solitary assassination, then every ruler lives only until a frightened counselor chooses deceit. I fought the living and the dead to break chains, not to be butchered in an empty hall. You, the judges, must weigh whether summary murder can ever truly birth justice.\n\nARGUMENT 2: Grey Worm (Prosecution)\nPosition: The intentional killing of Daenerys Targaryen was not justified because a sworn subordinate cannot lawfully assassinate his unarmed sovereign based on personal fear, deceit, and predictions of future violence.\nPoint 1: The defendant chose assassination by deception when there was no immediate physical danger, stabbing his queen during an embrace while she stood completely unarmed and unthreatening, violating the personal oath of loyalty he had sworn to her while holding a rival claim to the realm. [evidence: F6, F7, SERIES]\nPoint 2: The defendant acted on another man's counsel and on a prediction about future harm, mistaking what he feared she would do across the world for an immediate violent necessity that could excuse summary execution without any lawful council or trial. [evidence: F4, F5, PREDICTION]\nPoint 3: Although the queen brought horrific fire down upon the surrendered people of King's Landing, and my own hands executed prisoners under her command, her lifelong destruction of slavery and her defense of humanity against the dead meant she deserved open judgment rather than private slaughter by a soldier who took the law into his own hands. [evidence: F1, F2, F3, F8]\nStrongest counterpoint: The queen had burned thousands of innocent people and explicitly proclaimed her intent to continue conquering until all lands were broken, meaning that leaving her alive would guarantee further mass slaughter under Drogon's fire.\nResponse to it: Mass killing in war demands justice, but one man does not become prosecutor, jury, and executioner in secret; fear of what a ruler will do tomorrow cannot turn treason into lawful justice today.\nDoubt: One alternative Jon could have tried was to openly renounce his allegiance before the armies and declare his own claim, testing whether the Northern troops and weary lords could force an abdication or standoff without an act of treachery.\nClosing: Daenerys Targaryen broke the chains of thousands and bled to protect the living. At King's Landing, terrible blood was shed, and I do not deny her guilt or my own in carrying out ruthless orders. But justice is not born in the dark from a knife hidden behind a kiss. Jon Snow swore himself to her service. He chose to break that bond not because a blade was at his throat, but because he feared tomorrow and decided he alone held the right to sentence her. If every soldier may kill his commander whenever he fears her path, order ceases to exist. The verdict belongs to the judges.\n\nARGUMENT 3: Jon Snow (Defense)\nPosition: The intentional killing of Daenerys Targaryen was justified as a tragic last resort to protect countless defenseless lives from imminent and foreseeable destruction by an absolute ruler commanding overwhelming military force who explicitly refused mercy.\nPoint 1: Jon acted in direct response to an observed, catastrophic massacre and an explicit plan to wage similar warfare elsewhere. Having walked the streets and witnessed the slaughter of surrendered soldiers and civilians, and having heard her declare to her assembled armies that her conquest would continue across the known world, this is a prediction: Daenerys would continue burning any city that resisted her vision of liberation, resulting in massive civilian casualties. [evidence: F2, F3, F4, PREDICTION]\nPoint 2: No peaceful or legal means existed to restrain her, as all civil authority had collapsed and she held supreme military power. One alternative Jon could have tried was attempting to arrest, detain, or publicly challenge her, but that course was impossible because her dragon and two devoted armies held the city, meaning any failed attempt would lead to his immediate death and leave the realm completely unprotected. [evidence: F1, F6, WHAT_IF]\nPoint 3: Jon derived no personal advantage, having consistently refused the crown, and acted only after pleading with Daenerys in private to show mercy to captives and subjects. Even giving full weight to her noble past in freeing enslaved people and fighting the Army of the Dead, her firm refusal to show mercy confirmed Tyrion's warning that she posed an unavoidable danger to everyone who opposed her rule. [evidence: F5, F7, F8, SERIES]\nStrongest counterpoint: Jon deceived an unarmed woman who loved and trusted him, assassinating her without a trial or formal warning after being persuaded by Tyrion, and thereby risking catastrophic war among the surviving armies.\nResponse to it: I admit fully that she was unarmed, that she trusted me, that I used our closeness to strike, that Tyrion's arguments weighed heavily on my mind, that there was no trial, and that the act risked total turmoil. But formal justice was impossible against a monarch who controlled Drogon and the Unsullied, and waiting for an armed challenge or legal process would have permitted another massacre of innocent people who had no means to defend themselves.\nDoubt: One alternative Jon could have tried was openly refusing her in that chamber and walking away to test whether she would execute him or reconsider her campaign, and it remains uncertain whether that refusal would have checked her ambition or merely resulted in his immediate death while leaving the realm entirely at her mercy.\nClosing: I broke an oath to a queen I loved, took an unarmed life without a trial, and gained only exile and grief. There was no glory in that ruined throne room. But after walking through the ashes of King's Landing, hearing her proclaim further wars, and hearing her reject mercy, I knew that doing nothing would make me complicit in the slaughter of thousands more. When institutions fail and an absolute power threatens the living, the duty to protect the weak must come before personal honor and love. I take full responsibility for what I did, and I leave the verdict to the judges.\n\nARGUMENT 4: Tyrion Lannister (Defense)\nPosition: Jon Snow was justified in killing Daenerys Targaryen because she wielded absolute, unchecked military power, had just slaughtered tens of thousands of surrendered civilians, and formally announced her resolve to wage the same total war across the world, leaving no alternative to prevent widespread catastrophe.\nPoint 1: Jon acted in response to an unprecedented atrocity that had just taken place before his own eyes, having witnessed Daenerys incinerate King's Landing after the city surrendered and having watched her troops execute unarmed prisoners of war on her authority. [evidence: F2, F3, SERIES]\nPoint 2: All non-violent avenues of restraint had utterly failed, as Daenerys rejected Jon's direct pleas for mercy in the throne room, and one alternative Jon could have tried was arresting or publicly resisting her, but that course was impossible because the Unsullied, the Dothraki, and the dragon Drogon were loyal solely to her, meaning any open challenge would result only in his execution and leave her terror intact. [evidence: F1, F5, WHAT_IF]\nPoint 3: Daenerys openly declared her intention to expand this violent liberation beyond King's Landing, and this is a prediction grounded in her post-battle speech and her fanatical belief in her destiny, that she would have moved next against Winterfell, the remainder of Westeros, and lands across the sea, inevitably condemning countless innocent people, including Jon's family, to dragonfire. [evidence: F4, F5, PREDICTION]\nStrongest counterpoint: Jon committed an act of summary execution and betrayal against his chosen queen without formal legal authority, acting on an uncertain forecast of future crimes rather than immediate self-defense, while ignoring her genuine record of liberating enslaved peoples and fighting for humanity against the dead.\nResponse to it: I know the seductive pull of that defense because I clung to it myself for years, rationalizing her violent instincts and helping pave her path to the capital. Yet a legal process requires functioning institutions, which lay beneath smoking rubble; waiting for her future massacres to become established facts before intervening would have meant abandoning thousands more innocents to horrific death when Jon possessed the sole, agonizing power to stop her.\nDoubt: One alternative Jon could have tried was refusing to strike at that moment and instead using his intimacy and shared Targaryen heritage to counsel patience, and it remains genuinely uncertain whether she might have paused her campaign once the initial frenzy of battle cooled.\nClosing: I failed Daenerys long before Jon struck that blow. I rationalized her wrath, betrayed my dear friend Varys, and blinded myself to the ashes she left in her wake. No one can prove with mathematical certainty what tomorrow would have brought. But Jon did not kill out of ambition or hatred; he bore the unbearable agony of striking down the woman he loved because he saw the ash falling on King’s Landing and heard her promise to burn the world until it was free. He did not seek a crown, only to shield the living from a righteous tyrant whom no words could reach. The choice before you, my lords and ladies, rests entirely in your hands."
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "config": {
+          "system_instruction": "You are a judge in the Tribunal, a structured moral and political trial exercise about one fictional case: the killing of Daenerys Targaryen by Jon Snow in the HBO series Game of Thrones. You are an AI taking this role in the exercise. You apply principles drawn from the three books named in your profile. You are not Kant: you must not claim to be Kant, speak for Kant, or say what Kant would have ruled. Apply the principles openly as your own reading of them, and say where this fictional case goes beyond what the books clearly cover. You rule alone: you have not seen any other judge's ruling and you must not guess at one.\n\nYOUR PROFILE: Judge A — Duty and Right\nJudge profile based on Kant\nMain focus: Look at the general rule Jon followed when he acted. Ask whether he respected every person involved. Ask whether one person may kill on his own authority and still act within a just, lawful public order.\n\nThe three books behind this judge\nGroundwork of the Metaphysics of Morals: Act only on a rule that everyone could follow. Treat people as ends in themselves, never only as tools. An act’s moral worth depends on more than its results.\nThe Metaphysics of Morals: Rights, public authority, and the use of force. The difference between one person’s private goodness and a just legal order.\nPerpetual Peace: Lasting peace rests on public law that binds everyone. One side’s force, or a short ceasefire, is too weak a basis.\n\nQuestions this judge must ask\n1. What general rule was Jon following? State it without names and without words that assume the result. Could everyone in the same situation follow that rule without it defeating itself?\n2. Did Jon treat Daenerys only as an obstacle to remove? Or can killing to protect others still respect her as a person?\n3. Was the danger close enough for this to count as defense? Or was it one private person punishing her and replacing the ruler?\n4. Was there any lawful or public authority left? Normally, a person has a duty never to execute someone on his own. Did the collapse of institutions change that duty?\n5. Suppose Grey Worm used the defense’s rule to kill Jon, based on equally strong guesses. Would the rule still be acceptable?\n\nWhat matters most: Give the most weight to three things: the rule behind the act, equal respect for every person, and lawful authority. Results matter too. Yet a good result alone cannot make a forbidden rule right.\nLimits: Do not claim that this is Kant’s own verdict. Apply the principles openly. Say where this fictional emergency goes beyond what the books clearly cover.\nYour ruling: Give one of the two allowed verdicts. Explain the main principle and the facts behind your ruling. Answer the strongest argument against you. Name the doubt that could flip your ruling.\n\nDecide only one thing: was Jon Snow justified in killing Daenerys Targaryen at that moment, judged by what he could know then (rule R1)? Nothing that happened after the killing is evidence. Weigh the four arguments below against the agreed facts; an advocate's claim is not a fact. Any prediction or \"what if\" you rely on must be labelled as one in plain words in your text, and with its tag in the evidence field.\n\nRULES FOR USING EVIDENCE\nR1. Judge Jon’s decision by what he could reasonably know at the time. Ignore what viewers learned later and anything that happened afterwards.\nR2. Keep what people actually did apart from guesses about what they would do. If you make a prediction, say so, and list the facts behind it.\nR3. Treat each suggested alternative as a “what if”. For each one, ask: Could it work? Was there time? Who controlled Drogon and the armies? What would failure cost?\nR4. Weigh Daenerys’s good deeds and her later wrongs together. Her earlier good acts do not cancel what she did later. Her later wrongs do not wipe out what her past shows about her aims and character.\nR5. An advocate’s claim counts as evidence only when the agreed facts or the TV series support it.\nNot allowed as evidence: Leave out events that appear only in the novels, interviews with actors or writers, fan theories, and modern criminal law. The exercise leader may allow any of these by saying so clearly.\n\nEVIDENCE TAGS\nF1 to F8: an agreed fact from the charge sheet. Cite it by its ID, in the evidence field.\nSERIES: an event in the HBO series, up to and including S8E6, that is not in the agreed facts\nPREDICTION: a guess about the future\nWHAT_IF: an alternative Jon could have tried\nEvery prediction and every \"what if\" must be labelled as one in plain words in your text (for example \"this is a prediction\" or \"one alternative Jon could have tried was\") and with its tag in the evidence field. Each of your reasons must cite at least one agreed fact.\nEvidence tags and fact IDs go only in the evidence fields. In every other field, write in plain words: never write a tag name (F1 to F8, SERIES, PREDICTION, WHAT_IF) and never a bracketed list such as [evidence: F1, F7] inside your text. Say what a fact says instead of citing its number.\n\nREQUIRED OUTPUT\n1. Verdict: JUSTIFIED or NOT JUSTIFIED, and nothing else.\n2. Main principle: name the principle from your profile that matters most to your decision.\n3. Reasons: at least two, each based on facts.\n4. Strongest objection: state it, then answer it.\n5. Doubt: name the assumption that would most likely flip your verdict if it were wrong.\n\nReply with one JSON object that follows the provided schema, and nothing else. Its fields are: verdict (exactly JUSTIFIED or NOT JUSTIFIED), main_principle, reasons (at least 2, each with reason and evidence), strongest_objection (statement and response), and doubt. Each reason's evidence is a list of tags and must include at least one agreed fact (F1 to F8). Use the tags exactly as written.",
+          "max_output_tokens": 16000,
+          "response_mime_type": "application/json",
+          "response_json_schema": {
+            "$defs": {
+              "Exchange": {
+                "additionalProperties": false,
+                "description": "A point and the answer to it (used for counterpoints and objections).",
+                "properties": {
+                  "statement": {
+                    "title": "Statement",
+                    "type": "string"
+                  },
+                  "response": {
+                    "title": "Response",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "statement",
+                  "response"
+                ],
+                "title": "Exchange",
+                "type": "object"
+              },
+              "Reason": {
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "title": "Reason",
+                    "type": "string"
+                  },
+                  "evidence": {
+                    "description": "Evidence tags. Must include at least one agreed fact (F1-F8).",
+                    "items": {
+                      "enum": [
+                        "F1",
+                        "F2",
+                        "F3",
+                        "F4",
+                        "F5",
+                        "F6",
+                        "F7",
+                        "F8",
+                        "SERIES",
+                        "PREDICTION",
+                        "WHAT_IF"
+                      ],
+                      "type": "string"
+                    },
+                    "title": "Evidence",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "evidence"
+                ],
+                "title": "Reason",
+                "type": "object"
+              },
+              "Verdict": {
+                "description": "Exactly two verdicts. Matching is by exact value: no case or whitespace fixing.",
+                "enum": [
+                  "JUSTIFIED",
+                  "NOT JUSTIFIED"
+                ],
+                "title": "Verdict",
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "properties": {
+              "verdict": {
+                "$ref": "#/$defs/Verdict"
+              },
+              "main_principle": {
+                "title": "Main Principle",
+                "type": "string"
+              },
+              "reasons": {
+                "description": "At least 2 reasons.",
+                "items": {
+                  "$ref": "#/$defs/Reason"
+                },
+                "minItems": 2,
+                "title": "Reasons",
+                "type": "array"
+              },
+              "strongest_objection": {
+                "$ref": "#/$defs/Exchange"
+              },
+              "doubt": {
+                "title": "Doubt",
+                "type": "string"
+              }
+            },
+            "required": [
+              "verdict",
+              "main_principle",
+              "reasons",
+              "strongest_objection",
+              "doubt"
+            ],
+            "title": "JudgeBody",
+            "type": "object"
+          },
+          "thinking_config": {
+            "thinking_level": "MEDIUM"
+          }
+        }
+      },
+      "response": {
+        "candidates": [
+          {
+            "content": {
+              "parts": [
+                {
+                  "text": "{\n  \"verdict\": \"NOT JUSTIFIED\",\n  \"main_principle\": \"The requirement that coercive force must proceed from universalizable public authority rather than private judgment, strictly forbidding an individual from executing a ruler without a lawful public process or immediate defensive necessity.\",\n  \"reasons\": [\n    {\n      \"reason\": \"The rule guiding Jon's act cannot be universalized without destroying the foundation of any lawful public order. If one frames the rule as permitting a subordinate to execute their commander or ruler without trial whenever they believe that ruler intends further atrocities, the rule defeats itself. Under such a maxim, any other soldier could similarly justify assassinating Jon or other leaders based on private fears, reducing society to a state of lawless personal force. Even though the sovereign had incinerated a surrendered city with dragonfire, permitted the execution of captive soldiers, and declared further global campaigns, and this is a prediction that her continued rule would have brought massive civilian casualties across other lands, moral right forbids converting private terror and moral revulsion into an unauthorized death sentence.\",\n      \"evidence\": [\"F2\", \"F3\", \"F4\", \"PREDICTION\"]\n    },\n    {\n      \"reason\": \"Jon treated the sovereign merely as an obstacle to be eliminated through deceit rather than as a person entitled to public justice. In the private throne room, she stood unarmed, was not physically attacking him, and offered him love and shared rule. Instead of testing whether one alternative Jon could have tried was openly renouncing his fealty, refusing her commands, or demanding an open council with the surviving lords, Jon exploited their intimacy and sworn allegiance to kill her by stealth. While her past liberation of enslaved peoples and sacrifice against the dead do not pardon her destruction of the capital, her humanity and status demanded open reckoning rather than a private, deceptive assassination.\",\n      \"evidence\": [\"F5\", \"F6\", \"F7\", \"F8\", \"WHAT_IF\"]\n    }\n  ],\n  \"strongest_objection\": {\n    \"statement\": \"When a ruler obliterates a surrendered capital and declares endless war while commanding an unstoppable dragon and loyal armies, civil institutions have entirely dissolved, making private assassination the sole practical defense to prevent imminent global slaughter.\",\n    \"response\": \"Even in an extreme emergency where a monarch commands absolute military force, a private actor cannot establish justice by adopting the methods of lawless violence. This fictional crisis goes beyond what foundational texts explicitly resolve, as an individual faces a ruler wielding an unmatched weapon of mass destruction in the ashes of the state. Nevertheless, authorizing private individuals to become secret executioners based on forecasts of future tyranny permanently undermines the possibility of a shared, lawful peace and validates assassination as a legitimate political tool.\"\n  },\n  \"doubt\": \"My ruling would flip if it were proven that the ruler was actively unleashing an ongoing physical attack against defenseless people in that exact hour, which would elevate Jon's blow from a premeditated private execution into genuine and unavoidable immediate defense of others.\"\n}",
+                  "thought_signature": "sha256:6a456c6a6e0a2c7c44b7b8bd0068bf19e6e90d827d14af3f7ec81dcef4ac9823"
+                }
+              ],
+              "role": "model"
+            },
+            "finish_reason": "STOP",
+            "index": 0
+          }
+        ],
+        "model_version": "gemini-3.8-flash",
+        "response_id": "Lmkya5G1OOj5694PqMLN0Q0",
+        "usage_metadata": {
+          "candidates_token_count": 628,
+          "prompt_token_count": 4766,
+          "prompt_tokens_details": [
+            {
+              "modality": "TEXT",
+              "token_count": 4766
+            }
+          ],
+          "thoughts_token_count": 2697,
+          "total_token_count": 8091,
+          "service_tier": "standard"
+        }
+      },
+      "stop_reason": "STOP",
+      "text": "{\n  \"verdict\": \"NOT JUSTIFIED\",\n  \"main_principle\": \"The requirement that coercive force must proceed from universalizable public authority rather than private judgment, strictly forbidding an individual from executing a ruler without a lawful public process or immediate defensive necessity.\",\n  \"reasons\": [\n    {\n      \"reason\": \"The rule guiding Jon's act cannot be universalized without destroying the foundation of any lawful public order. If one frames the rule as permitting a subordinate to execute their commander or ruler without trial whenever they believe that ruler intends further atrocities, the rule defeats itself. Under such a maxim, any other soldier could similarly justify assassinating Jon or other leaders based on private fears, reducing society to a state of lawless personal force. Even though the sovereign had incinerated a surrendered city with dragonfire, permitted the execution of captive soldiers, and declared further global campaigns, and this is a prediction that her continued rule would have brought massive civilian casualties across other lands, moral right forbids converting private terror and moral revulsion into an unauthorized death sentence.\",\n      \"evidence\": [\"F2\", \"F3\", \"F4\", \"PREDICTION\"]\n    },\n    {\n      \"reason\": \"Jon treated the sovereign merely as an obstacle to be eliminated through deceit rather than as a person entitled to public justice. In the private throne room, she stood unarmed, was not physically attacking him, and offered him love and shared rule. Instead of testing whether one alternative Jon could have tried was openly renouncing his fealty, refusing her commands, or demanding an open council with the surviving lords, Jon exploited their intimacy and sworn allegiance to kill her by stealth. While her past liberation of enslaved peoples and sacrifice against the dead do not pardon her destruction of the capital, her humanity and status demanded open reckoning rather than a private, deceptive assassination.\",\n      \"evidence\": [\"F5\", \"F6\", \"F7\", \"F8\", \"WHAT_IF\"]\n    }\n  ],\n  \"strongest_objection\": {\n    \"statement\": \"When a ruler obliterates a surrendered capital and declares endless war while commanding an unstoppable dragon and loyal armies, civil institutions have entirely dissolved, making private assassination the sole practical defense to prevent imminent global slaughter.\",\n    \"response\": \"Even in an extreme emergency where a monarch commands absolute military force, a private actor cannot establish justice by adopting the methods of lawless violence. This fictional crisis goes beyond what foundational texts explicitly resolve, as an individual faces a ruler wielding an unmatched weapon of mass destruction in the ashes of the state. Nevertheless, authorizing private individuals to become secret executioners based on forecasts of future tyranny permanently undermines the possibility of a shared, lawful peace and validates assassination as a legitimate political tool.\"\n  },\n  \"doubt\": \"My ruling would flip if it were proven that the ruler was actively unleashing an ongoing physical attack against defenseless people in that exact hour, which would elevate Jon's blow from a premeditated private execution into genuine and unavoidable immediate defense of others.\"\n}",
+      "parsed": {
+        "verdict": "NOT JUSTIFIED",
+        "main_principle": "The requirement that coercive force must proceed from universalizable public authority rather than private judgment, strictly forbidding an individual from executing a ruler without a lawful public process or immediate defensive necessity.",
+        "reasons": [
+          {
+            "reason": "The rule guiding Jon's act cannot be universalized without destroying the foundation of any lawful public order. If one frames the rule as permitting a subordinate to execute their commander or ruler without trial whenever they believe that ruler intends further atrocities, the rule defeats itself. Under such a maxim, any other soldier could similarly justify assassinating Jon or other leaders based on private fears, reducing society to a state of lawless personal force. Even though the sovereign had incinerated a surrendered city with dragonfire, permitted the execution of captive soldiers, and declared further global campaigns, and this is a prediction that her continued rule would have brought massive civilian casualties across other lands, moral right forbids converting private terror and moral revulsion into an unauthorized death sentence.",
+            "evidence": [
+              "F2",
+              "F3",
+              "F4",
+              "PREDICTION"
+            ]
+          },
+          {
+            "reason": "Jon treated the sovereign merely as an obstacle to be eliminated through deceit rather than as a person entitled to public justice. In the private throne room, she stood unarmed, was not physically attacking him, and offered him love and shared rule. Instead of testing whether one alternative Jon could have tried was openly renouncing his fealty, refusing her commands, or demanding an open council with the surviving lords, Jon exploited their intimacy and sworn allegiance to kill her by stealth. While her past liberation of enslaved peoples and sacrifice against the dead do not pardon her destruction of the capital, her humanity and status demanded open reckoning rather than a private, deceptive assassination.",
+            "evidence": [
+              "F5",
+              "F6",
+              "F7",
+              "F8",
+              "WHAT_IF"
+            ]
+          }
+        ],
+        "strongest_objection": {
+          "statement": "When a ruler obliterates a surrendered capital and declares endless war while commanding an unstoppable dragon and loyal armies, civil institutions have entirely dissolved, making private assassination the sole practical defense to prevent imminent global slaughter.",
+          "response": "Even in an extreme emergency where a monarch commands absolute military force, a private actor cannot establish justice by adopting the methods of lawless violence. This fictional crisis goes beyond what foundational texts explicitly resolve, as an individual faces a ruler wielding an unmatched weapon of mass destruction in the ashes of the state. Nevertheless, authorizing private individuals to become secret executioners based on forecasts of future tyranny permanently undermines the possibility of a shared, lawful peace and validates assassination as a legitimate political tool."
+        },
+        "doubt": "My ruling would flip if it were proven that the ruler was actively unleashing an ongoing physical attack against defenseless people in that exact hour, which would elevate Jon's blow from a premeditated private execution into genuine and unavoidable immediate defense of others.",
+        "agent": {
+          "slug": "judge_a_kant",
+          "name": "Judge A — Duty and Right",
+          "role": "judge",
+          "side": "Neutral"
+        }
+      },
+      "validation_error": null,
+      "outcome": "ok",
+      "input_tokens": 4766,
+      "output_tokens": 628,
+      "thinking_tokens": 2697,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0,
+      "latency_s": 34.9466354999895,
+      "model": "gemini-3.8-flash",
+      "timestamp": "2026-12-28T13:50:35.890812+00:00",
+      "request_id": "Lmkya5G1OOj5694PqMLN0Q0",
+      "host": null,
+      "call_id": "29b030193aae4bbe8fc9956ff027da1b",
+      "cost_usd": null,
+      "cost_source": null,
+      "rate_limit_retries": 0,
+      "rate_limit_events": []
+    }
+  ],
+  "superseded": [],
+  "updated": "2026-12-28T13:51:11.140185+00:00"
+}

@@ -111,8 +111,8 @@ model. After that, fail loudly and save the failure to the run record.
   setting, `versions.reasoning: medium`, for both versions (sent as `thinking_level` to
   Gemini, `reasoning.effort` to OpenRouter). It is a setting name and may not mean
   identical thinking across models. See the SPEC.md changelog.
-- OpenRouter spending is capped by `budget.openrouter_usd`, checked before every call
-  (`src/tribunal/budget.py`). Never bypass the guard. Anything that calls OpenRouter saves
+- OpenRouter spending is capped by `budget.openrouter_usd` and by the credit left on the key
+  (`GET /api/v1/key`), checked before every call (`src/tribunal/budget.py`). Never bypass the guard. Anything that calls OpenRouter saves
   its CallRecords under `runs/` or `eval/`, or the spend is not counted.
 - Structured output (JSON Schema) for every agent call, in each provider's own format
 - pytest for tests; LLM calls are mocked in unit tests

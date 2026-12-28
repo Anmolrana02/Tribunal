@@ -93,7 +93,7 @@ fact ID that does not exist fails validation.
 | FR9 | The web app shows saved trials and can start a new trial |
 | FR10 | No code path computes or displays a majority or combined verdict |
 | FR11 | A trial runs as v1 (one model for all 7 roles) or v2 (7 different models). Both get identical prompts and the same reasoning setting, and the run record stores the version and every agent's provider and model |
-| FR12 | OpenRouter spending is limited by a budget checked before every call, and every call's cost is recorded |
+| FR12 | OpenRouter spending is limited by our own budget and by the credit OpenRouter reports for the key, both checked before every call, and every call's cost is recorded |
 
 ## 7. Non-functional requirements
 
@@ -155,6 +155,10 @@ repo with the first build commits (project setup and assets split out).
 
 ## Changelog
 
+- **2026-12-28 (Session 10): the budget guard asks OpenRouter.** Before a call it uses the key's
+  usage and remaining credit from `GET /api/v1/key` as the source of truth, with reservations for
+  calls in flight. If the endpoint cannot be reached it adds up our saved calls, as before.
+  `budget.openrouter_usd` (4.50) stays as our own lower ceiling.
 - **2026-12-28 (Session 9): two versions required.** The professor published an updated asset
   pack (SHA-256 `d3e4d486cb9e06a751cda38d5153975ec6bbb15522809c1d8783901e3bb3d916`, replacing
   `ff1af5391fb35dd5c4d53f330e1485a8aa0fc34d9c0fbc2f9863e8835c5c6ab4`). The only change is the "Two

@@ -150,9 +150,9 @@ def cmd_show(args: argparse.Namespace, runs_dir: Path = RUNS_DIR) -> int:
     return 0
 
 
-def cmd_spend(args: argparse.Namespace, dirs=None) -> int:
+def cmd_spend(args: argparse.Namespace, dirs=None, credit=None) -> int:
     """What every saved call cost, per model, and what is left of the OpenRouter budget."""
-    from tribunal.budget import METERED, SPEND_DIRS, spend_by_model
+    from tribunal.budget import METERED, SPEND_DIRS, key_credit, spend_by_model
     from tribunal.config import budget_limit
 
     rows = spend_by_model(dirs or SPEND_DIRS)
@@ -162,7 +162,15 @@ def cmd_spend(args: argparse.Namespace, dirs=None) -> int:
         note = f"  ({r['estimated_calls']} estimated)" if r["estimated_calls"] else ""
         print(f"{r['provider'] + ' / ' + r['model']:<46}{r['calls']:>6}{r['tokens_in']:>11}{r['tokens_out']:>12}{cost:>14}{note}")
     spent, limit = sum(r["cost_usd"] or 0.0 for r in rows if r["provider"] == METERED), budget_limit()
-    print(f"\nOpenRouter: ${spent:.4f} spent of ${limit:.2f}, ${limit - spent:.4f} left")
+    print(f"\nOpenRouter, from our saved calls: ${spent:.4f} spent of our own limit of ${limit:.2f}, ${limit - spent:.4f} left")
+    key = (credit or key_credit)()
+    if key is None:
+        print("OpenRouter's own report on the key: not available")
+    elif key.remaining is None:
+        print(f"OpenRouter's own report on the key: ${key.used:.4f} used, no limit on the key")
+    else:
+        cap = "no key limit" if key.limit is None else f"limit ${key.limit:.2f}"
+        print(f"OpenRouter's own report on the key: ${key.used:.4f} used, {cap}, ${key.remaining:.4f} left")
     print("Tokens out include thinking. Gemini does not report a cost per call.")
     return 0
 

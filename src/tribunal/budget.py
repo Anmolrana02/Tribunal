@@ -2,28 +2,34 @@
 
 Before a call, this must fit inside ``budget.openrouter_usd`` (config.yaml):
 
-    cost recorded in the files of runs/ and eval/
-  + cost of calls that finished but are not in a file yet (an agent is saved when it is done)
+    what the key has used, as OpenRouter reports it (``GET /api/v1/key``)
+  + calls this process finished in the last minute (the report may not have them yet)
   + a reservation for every call in flight right now (advocates run at the same time)
   + a cautious estimate of the next call
 
-If it does not fit, the call is refused and nothing is sent. The guard sees only this machine's
-files and this process's calls; the credit limit on the OpenRouter key is the outer limit.
+and the last three must also fit in the credit the key has left. OpenRouter's report is the source
+of truth: it knows about every machine that uses the key. If it cannot be reached, the spend is
+added up from the files of runs/ and eval/ plus this process's calls, which is all we can know.
+If the next call does not fit, it is refused and nothing is sent.
 """
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from tribunal.config import REPO_ROOT, budget_limit
 
 SPEND_DIRS = (REPO_ROOT / "runs", REPO_ROOT / "eval")
 METERED = "openrouter"
 SAFETY_FACTOR = 1.25
+KEY_URL = "https://openrouter.ai/api/v1/key"
+REPORT_MAX_AGE_S = 5  # one report serves the calls that start together
+REPORT_LAG_S = 60  # a call finished more recently than this may be missing from the report
 _RECORD_KEYS = {"provider", "attempt", "request", "outcome", "latency_s"}  # what makes a dict a CallRecord
 
 
@@ -35,6 +41,36 @@ def estimate_usd(prompt_bytes: int, max_tokens: int, price_in: float, price_out:
     """A cautious ceiling for one call: 2 bytes per input token (English is nearer 4), the whole
     output allowance used, and 25% on top. Prices are US dollars per million tokens."""
     return (prompt_bytes / 2 * price_in + max_tokens * price_out) / 1e6 * SAFETY_FACTOR
+
+
+# --- what OpenRouter says about the key --------------------------------------------------------------
+
+class KeyCredit(NamedTuple):
+    """US dollars. ``limit`` and ``remaining`` are None for a key without a limit."""
+
+    used: float
+    limit: float | None
+    remaining: float | None
+
+
+def key_credit(transport: Any = None) -> KeyCredit | None:
+    """The key's usage and credit from OpenRouter, or None if that cannot be had (no key, no
+    network, an error, an answer we do not understand). Free, and never raises or shows the key."""
+    key = os.environ.get("OPENROUTER_API_KEY")
+    if not key:
+        return None
+    try:
+        import httpx
+
+        with httpx.Client(timeout=5, transport=transport) as http:
+            data = http.get(KEY_URL, headers={"Authorization": f"Bearer {key}"}).raise_for_status().json()["data"]
+        # an account can set other budgets on the key: the tightest one is what is really left
+        left = [data["limit_remaining"], *(b["remaining_usd"] for b in data.get("budgets") or [])]
+        left = [float(x) for x in left if x is not None]
+        return KeyCredit(float(data["usage"]), None if data["limit"] is None else float(data["limit"]),
+                         min(left) if left else None)
+    except Exception:  # noqa: BLE001 - whatever went wrong, the caller falls back to our own files
+        return None
 
 
 # --- reading the saved files ------------------------------------------------------------------------
@@ -97,8 +133,12 @@ class SpendFiles:
 class BudgetGuard:
     """One per process, shared by all clients. Thread-safe."""
 
-    def __init__(self, limit_usd: float, dirs: Iterable[Path] = SPEND_DIRS):
+    def __init__(self, limit_usd: float, dirs: Iterable[Path] = SPEND_DIRS,
+                 credit: Callable[[], KeyCredit | None] | None = None, clock: Callable[[], float] = time.monotonic):
         self.limit_usd = limit_usd
+        self._credit, self._clock = credit, clock
+        self._report: tuple[float, KeyCredit | None] | None = None  # (when, what), None if it failed
+        self._recent: list[tuple[float, float]] = []  # (when, cost) of the calls this process finished
         self._files = SpendFiles(dirs)
         self._settled: dict[str, float] = {}  # call id -> cost, for calls made by this process
         self._reserved: dict[int, float] = {}
@@ -117,15 +157,47 @@ class BudgetGuard:
         with self._lock:
             return self._spent()
 
+    def _key_report(self) -> KeyCredit | None:
+        if self._credit is None:
+            return None
+        now = self._clock()
+        if self._report is None or now - self._report[0] > REPORT_MAX_AGE_S:
+            self._report = (now, self._credit())
+        return self._report[1]
+
+    def _check(self, estimate: float, what: str) -> None:
+        held, report = sum(self._reserved.values()), self._key_report()
+        if report is None:
+            spent, source = self._spent(), "saved in our files"
+        else:
+            now = self._clock()
+            self._recent = [(t, c) for t, c in self._recent if now - t <= REPORT_LAG_S]
+            recent = sum(c for _, c in self._recent)
+            spent, source = report.used + recent, "reported by OpenRouter"
+            if report.remaining is not None and recent + held + estimate > report.remaining:
+                raise BudgetExceeded(
+                    f"OpenRouter budget: {what} could cost up to ${estimate:.4f}, and the key has "
+                    f"${report.remaining:.4f} of credit left, of which ${recent + held:.4f} is held for calls in "
+                    "flight or just finished. No call was made.")
+        if spent + held + estimate > self.limit_usd:
+            raise BudgetExceeded(
+                f"OpenRouter budget: {what} could cost up to ${estimate:.4f}, and ${spent:.4f} is spent ({source}) plus "
+                f"${held:.4f} held for calls in flight, of a limit of ${self.limit_usd:.2f} "
+                "(budget.openrouter_usd in config.yaml). No call was made.")
+
+    def refusal(self, estimate: float, what: str = "this call") -> str | None:
+        """Why ``estimate`` dollars would not fit right now, or None if they would. Holds nothing."""
+        with self._lock:
+            try:
+                self._check(estimate, what)
+            except BudgetExceeded as exc:
+                return str(exc)
+            return None
+
     def reserve(self, estimate: float) -> int:
         """Hold ``estimate`` dollars for one call, or raise ``BudgetExceeded``."""
         with self._lock:
-            spent, held = self._spent(), sum(self._reserved.values())
-            if spent + held + estimate > self.limit_usd:
-                raise BudgetExceeded(
-                    f"OpenRouter budget: this call could cost up to ${estimate:.4f}, and ${spent:.4f} is spent plus "
-                    f"${held:.4f} held for calls in flight, of a limit of ${self.limit_usd:.2f} "
-                    "(budget.openrouter_usd in config.yaml). No call was made.")
+            self._check(estimate, "this call")
             self._next += 1
             self._reserved[self._next] = estimate
             return self._next
@@ -135,6 +207,7 @@ class BudgetGuard:
         with self._lock:
             del self._reserved[reservation]
             self._settled[call_id] = self._settled.get(call_id, 0.0) + cost
+            self._recent.append((self._clock(), cost))
 
 
 _default: BudgetGuard | None = None
@@ -145,7 +218,7 @@ def default_guard() -> BudgetGuard:
     global _default
     with _default_lock:
         if _default is None:
-            _default = BudgetGuard(budget_limit())
+            _default = BudgetGuard(budget_limit(), credit=key_credit)
         return _default
 
 

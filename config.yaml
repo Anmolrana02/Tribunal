@@ -25,7 +25,7 @@ versions:
 llm:
   max_tokens: 16000            # output cap; thinking tokens count against it on every provider
 budget:
-  openrouter_usd: 4.50         # checked before every OpenRouter call, against the spend saved in runs/ and eval/
+  openrouter_usd: 4.50         # our own ceiling; the credit left on the key (asked from OpenRouter) is checked too
 retries:
   max_validation_retries: 2   # invalid output: ask the model again, with the error
   max_rate_limit_retries: 4    # 429 / 408 / 5xx / connection errors: wait and send the same request

@@ -11,7 +11,7 @@ from test_config import good
 from tribunal import budget, cli
 from tribunal.agents import AdvocateFailed, run_advocate
 from tribunal.assets import ADVOCATE_SLUGS
-from tribunal.budget import BudgetExceeded, BudgetGuard, estimate_usd, spend_by_model
+from tribunal.budget import BudgetExceeded, BudgetGuard, KeyCredit, estimate_usd, key_credit, spend_by_model
 from tribunal.config import REPO_ROOT, ConfigError, budget_limit, load_config, roster
 from tribunal.graph import run_trial
 from tribunal.llm import LLMClient
@@ -181,6 +181,124 @@ def test_an_unreadable_file_stops_the_spending(tmp_path):
     assert rec.outcome == "budget_refused" and "could not be read" in rec.validation_error and not fake.requests
 
 
+# --- the key's credit, as OpenRouter reports it ----------------------------------------------------------------
+
+FAKE_KEY = "sk-or-v1-" + "f" * 24
+
+
+def report(**data):
+    return {"data": {"usage": 0.1, "limit": 5, "limit_remaining": 4.9, "budgets": [], **data}}
+
+
+def ask(monkeypatch, answer):
+    monkeypatch.setenv("OPENROUTER_API_KEY", FAKE_KEY)
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    return key_credit(httpx.MockTransport(handler)), seen
+
+
+def test_the_key_report_is_read_from_the_current_endpoint(monkeypatch):
+    got, [request] = ask(monkeypatch, httpx.Response(200, json=report()))
+    assert got == KeyCredit(used=0.1, limit=5.0, remaining=4.9)
+    assert request.method == "GET" and str(request.url) == "https://openrouter.ai/api/v1/key"
+    assert request.headers["authorization"] == f"Bearer {FAKE_KEY}"
+
+
+def test_the_tightest_budget_on_the_key_is_what_is_left(monkeypatch):
+    budgets = [{"remaining_usd": 4.9}, {"remaining_usd": 1.5}]
+    assert ask(monkeypatch, httpx.Response(200, json=report(budgets=budgets)))[0].remaining == 1.5
+    assert ask(monkeypatch, httpx.Response(200, json=report(limit=None, limit_remaining=None)))[0] == KeyCredit(0.1, None, None)
+
+
+@pytest.mark.parametrize("answer", [
+    httpx.ConnectError("x"), httpx.ReadTimeout("x"), httpx.Response(401, json={}), httpx.Response(500, text="oops"),
+    httpx.Response(200, text="not json"), httpx.Response(200, json={"data": {}}), httpx.Response(200, json=[]),
+])
+def test_a_report_that_cannot_be_had_is_none(monkeypatch, capsys, answer):
+    assert ask(monkeypatch, answer)[0] is None
+    assert FAKE_KEY not in "".join(capsys.readouterr())
+
+
+def test_without_a_key_nothing_is_asked():
+    assert key_credit(httpx.MockTransport(lambda r: pytest.fail("asked without a key"))) is None
+
+
+def test_openrouters_report_wins_over_our_own_files(tmp_path):
+    c, _ = client([make_openrouter_body(VALID, cost=4.4)], BudgetGuard(99, ()))
+    save(tmp_path, call(c))
+    assert BudgetGuard(4.5, (tmp_path,)).refusal(0.2)  # our files say 4.40 is gone
+    assert BudgetGuard(4.5, (tmp_path,), credit=lambda: KeyCredit(0.1, 5, 4.9)).refusal(0.2) is None
+    used_elsewhere = BudgetGuard(4.5, (), credit=lambda: KeyCredit(4.4, 5, 0.6))  # our files know nothing
+    assert "$4.4000 is spent (reported by OpenRouter)" in used_elsewhere.refusal(0.2)
+
+
+def test_the_credit_left_on_the_key_stops_a_call_below_our_own_ceiling():
+    guard = BudgetGuard(4.5, (), credit=lambda: KeyCredit(0.1, 0.15, 0.05))
+    c, fake = client([make_openrouter_body(VALID)], guard)
+    rec = call(c)
+    assert rec.outcome == "budget_refused" and "$0.0500 of credit left" in rec.validation_error and not fake.requests
+
+
+def test_our_own_ceiling_still_holds_when_the_key_has_more():
+    guard = BudgetGuard(4.5, (), credit=lambda: KeyCredit(4.45, 100, 95.55))
+    assert "limit of $4.50" in guard.refusal(0.1) and guard.refusal(0.04) is None
+
+
+def test_a_key_without_a_limit_leaves_only_our_ceiling():
+    guard = BudgetGuard(4.5, (), credit=lambda: KeyCredit(1.0, None, None))
+    assert guard.refusal(3.4) is None and guard.refusal(3.6)
+
+
+def test_when_the_report_fails_the_local_total_is_used(tmp_path):
+    c, _ = client([make_openrouter_body(VALID, cost=4.4)], BudgetGuard(99, ()))
+    save(tmp_path, call(c))
+    guard = BudgetGuard(4.5, (tmp_path,), credit=lambda: None)
+    assert "$4.4000 is spent (saved in our files)" in guard.refusal(0.2) and guard.refusal(0.05) is None
+
+
+def test_reservations_count_against_the_credit_left():
+    guard = BudgetGuard(4.5, (), credit=lambda: KeyCredit(0, 5, 0.25))
+    guard.reserve(0.1), guard.reserve(0.1)
+    with pytest.raises(BudgetExceeded, match="credit left"):
+        guard.reserve(0.1)
+
+
+def test_a_call_just_finished_counts_until_the_report_must_have_it():
+    now, asked = [0.0], []
+
+    def credit():
+        asked.append(now[0])
+        return KeyCredit(1.0, 5, 4.0)  # a report that lags behind
+
+    guard = BudgetGuard(1.5, (), credit=credit, clock=lambda: now[0])
+    guard.settle(guard.reserve(0.4), "a", 0.3)
+    assert guard.refusal(0.3) and guard.refusal(0.1) is None and asked == [0.0]  # one report for calls close together
+    now[0] = 61.0
+    assert guard.refusal(0.3) is None and asked == [0.0, 61.0]
+
+
+def test_asking_whether_it_fits_holds_nothing():
+    guard = BudgetGuard(1, ())
+    assert guard.refusal(0.9) is None and guard.refusal(0.9) is None and "a v2 trial could cost" in guard.refusal(2, "a v2 trial")
+
+
+def test_the_projects_guard_asks_openrouter(monkeypatch):
+    import importlib.util
+
+    # a fresh copy of the module: the test setup replaces default_guard in the shared one
+    spec = importlib.util.spec_from_file_location("fresh_budget", budget.__file__)
+    fresh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fresh)
+    guard = fresh.default_guard()
+    assert guard.limit_usd == 4.5 and guard._credit is fresh.key_credit
+
+
 # --- a whole trial ------------------------------------------------------------------------------------------
 
 def v2_trial(tmp_path, guard, router=None, **kw):
@@ -213,7 +331,17 @@ def test_spend_prints_the_cost_per_model(tmp_path, capsys):
     assert cli.build_parser().parse_args(["spend"]).func is cli.cmd_spend
     assert cli.cmd_spend(None, (tmp_path,)) == 0
     out = capsys.readouterr().out
-    assert "openrouter / vendor-3/model-3" in out and "$0.0010" in out and "$0.0070 spent of $4.50, $4.4930 left" in out
+    assert "openrouter / vendor-3/model-3" in out and "$0.0010" in out and "$0.0070 spent of our own limit of $4.50, $4.4930 left" in out
+    assert "report on the key: not available" in out
+
+
+@pytest.mark.parametrize("key,expected", [
+    (KeyCredit(0.1, 5, 4.9), "$0.1000 used, limit $5.00, $4.9000 left"), (KeyCredit(0.1, None, None), "no limit on the key"),
+    (KeyCredit(0.1, None, 2.0), "no key limit, $2.0000 left"),
+])
+def test_spend_prints_what_openrouter_says_about_the_key(tmp_path, capsys, key, expected):
+    cli.cmd_spend(None, (tmp_path,), credit=lambda: key)
+    assert expected in capsys.readouterr().out
 
 
 def test_spend_shows_gemini_calls_as_not_reported(capsys):

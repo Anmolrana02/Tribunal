@@ -1,7 +1,8 @@
 """The Run a trial page: access code, limits, and live progress of the 7 agents.
 
-Cost protection (SPEC section 7): starting a trial needs the access code (no code configured
-means the page is closed), one trial per browser session at a time, a daily cap for each version
+Cost protection (SPEC section 7): starting a trial needs the access code. If config.yaml has a
+``public_access_code``, the page shows it to everyone; otherwise it is the ACCESS_CODE secret, and
+without one the page is closed. There is also one trial per browser session at a time, a daily cap for each version
 and a shared concurrency cap from config.yaml, and room in the OpenRouter budget. Browsing saved trials is always free.
 """
 from __future__ import annotations
@@ -15,7 +16,7 @@ import streamlit as st
 
 from tribunal import app_secrets, budget
 from tribunal.assets import ADVOCATE_SLUGS, JUDGE_SLUGS
-from tribunal.config import VERSIONS, app_settings, roster
+from tribunal.config import VERSIONS, app_settings, public_access_code, roster
 from tribunal.graph import ClientFactory
 from tribunal.llm import roster_factory
 from tribunal.providers import PROVIDERS
@@ -129,7 +130,8 @@ def render() -> None:
                 "minutes, a v2 trial about two to four, sometimes longer. "
                 "Browsing saved trials is free; starting one needs the access code.")
     st.caption(common.TEMPORARY_NOTE)
-    expected = app_secrets.access_code()
+    public = public_access_code()
+    expected = public or app_secrets.access_code()
     if not expected:
         st.warning("Starting new trials is switched off on this deployment: no access code is configured. "
                    "You can still read every saved trial.")
@@ -149,6 +151,8 @@ def render() -> None:
     version = st.radio("Version", VERSIONS, format_func=ABOUT_VERSION.get, key="version_input")
     st.markdown("**Who plays each seat**")
     st.table(common.roster_rows(version))
+    if public:
+        st.info(f"Anyone may start a trial. The access code is **{public}**")
     code = st.text_input("Access code", type="password", key="code_input")
     seed = st.number_input("Seed (optional)", min_value=1, step=1, value=None, placeholder="random",
                            help="The seed fixes the order in which each judge sees the four arguments.")

@@ -9,7 +9,7 @@ from helpers import GEMINI_KIT, OPENROUTER_KIT, Router
 
 from tribunal import budget
 from tribunal.budget import BudgetGuard, KeyCredit, trial_estimate
-from tribunal.config import REPO_ROOT, load_config, roster
+from tribunal.config import REPO_ROOT, load_config, public_access_code, roster
 from tribunal.ui import run_page
 from tribunal.ui.limits import TrialLimits
 
@@ -25,6 +25,7 @@ def setup(monkeypatch, tmp_path):
     monkeypatch.setenv("ACCESS_CODE", CODE)
     monkeypatch.setenv("GEMINI_API_KEY", "AI" + "za" + "FAKE" + "KEYMARKER" + "0123456789")
     monkeypatch.setattr(run_page, "limits", lambda: LIMITS)
+    monkeypatch.setattr(run_page, "public_access_code", lambda: None)  # the private code, unless a test says otherwise
     use(Router(GEMINI_KIT))
     global LIMITS
     LIMITS = TrialLimits(daily_cap=10, max_concurrent=2)
@@ -92,6 +93,30 @@ def test_too_many_wrong_codes_lock_the_session_even_for_the_right_code(tmp_path)
     assert button(at) is None and not at.text_input and "job" not in at.session_state
     assert any("Too many wrong access codes" in e.value for e in at.error)
     assert not list(tmp_path.glob("*.json")) and LIMITS.started_today() == 0
+
+
+@pytest.mark.parametrize("version", ["v1", "v2"])
+def test_the_public_code_of_config_yaml_is_shown_and_starts_a_trial_without_any_secret(tmp_path, monkeypatch, version):
+    monkeypatch.delenv("ACCESS_CODE")
+    monkeypatch.setattr(run_page, "public_access_code", public_access_code)
+    at = page(tmp_path)
+    assert public_access_code() == "1234567890" and any("1234567890" in i.value for i in at.info)
+    at.radio(key="version_input").set_value(version).run()
+    at = finish(enter(at, "1234567890"))
+    assert not at.exception and any("finished and was saved" in s.value for s in at.success)
+    [path] = list(tmp_path.glob("*.json"))
+    assert json.loads(path.read_text(encoding="utf-8"))["version"] == version
+
+
+def test_with_a_public_code_the_private_one_is_never_shown_and_the_daily_cap_still_holds(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_page, "public_access_code", public_access_code)
+    global LIMITS
+    LIMITS = TrialLimits(daily_cap=1, max_concurrent=2)
+    assert LIMITS.try_start("v1").ok
+    at = page(tmp_path)
+    assert CODE not in all_text(at)
+    at = enter(at, "1234567890")
+    assert at.warning and "job" not in at.session_state and not list(tmp_path.glob("*.json"))
 
 
 def test_the_right_code_starts_a_trial_that_runs_and_is_listed(tmp_path):

@@ -100,7 +100,8 @@ fact ID that does not exist fails validation.
 - Model and provider are set in config only and can be swapped without code changes.
 - API keys are never committed. The deployed app reads them from secrets.
 - The public app is protected against cost abuse: browsing demo trials is free,
-  and running a new trial needs an access code and is rate-limited.
+  and new trials are rate-limited, with a budget check for v2. The access code is public since 30 Dec 2026, so that
+  reviewers can run a trial.
 - Unit tests run without network access (LLM calls are mocked).
 - A full trial makes 7 calls, plus up to 2 retries per agent if an output is invalid. The aim was under 2 minutes. Measured: v1 66 s
   (1 run), which meets it; v2 121, 138 and 160 s (3 runs), which does not do so reliably. All three v2 trials ran before the hosts were
@@ -168,9 +169,12 @@ repo with the first build commits (project setup and assets split out).
 - **Non-determinism:** this is measured, not hidden (see Section 8).
 - **One model, several hosts:** the same model name behaved differently on two hosts, so every v2 seat is pinned to one, without
   fallback. A host that is down makes the trial fail, and the failure is saved.
-- **API cost on a public app:** access code, rate limit and cached demo trials.
+- **API cost on a public app:** daily limits, budget guard and cached demo trials. The access code is public, so it does not limit who can run a trial.
 
 ## Changelog
+
+- **2026-12-30 (after `v1.0-final`): the access code is public.** The run page shows it (`app.public_access_code` in `config.yaml`), so that a reviewer can
+  start a trial. The daily limits, the concurrency limit and the budget guard are unchanged. Nothing in a trial changed.
 
 - **2026-12-28 (Session 12): final version, 1.2.** No change to prompts, models, roster, host pins or reasoning settings. The final system:
   two versions, v1 on Gemini directly and v2 on OpenRouter with one pinned host per seat, `medium` for both. Section 7 gives the

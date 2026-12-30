@@ -41,4 +41,6 @@ app:                           # the web app's cost protection (SPEC section 7)
   daily_trial_cap: 10          # new v1 trials per UTC day, all visitors together
   daily_trial_cap_v2: 3        # the same for v2, which spends the OpenRouter budget
   max_concurrent_trials: 2     # trials running at the same moment, all visitors together
+  public_access_code: "1234567890"   # shown on the run page, so anyone can start a trial (user's decision, 2026-12-30).
+                               # Remove this line to go back to the private ACCESS_CODE secret.
   max_wrong_codes: 5           # wrong access codes before a browser session is locked

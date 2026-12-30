@@ -1052,3 +1052,13 @@ The live app, <https://tribunal-1.streamlit.app/>, is open to a visitor who is n
 ### Next step
 
 None for the submission: tag `v1.0-final`.
+
+## After v1.0-final: public access code
+
+- **Date and time:** 2026-12-30, this entry 11:05, after the submission deadline
+- **Goal:** let the professor, or anyone, start a trial on the live app (user's decision).
+- **Change:** `app.public_access_code` in `config.yaml`; the run page shows it and accepts it. The `ACCESS_CODE` secret is not used while that line is there.
+  README, SPEC and the requirements trace say so. No prompt, model, roster, host pin or reasoning setting changed. The tag `v1.0-final` was not moved.
+- **Unchanged protection:** 10 v1 and 3 v2 trials a day, 2 at once, and the OpenRouter budget guard.
+- **Known risk:** anyone can use up a day's trials. The counters reset when the app restarts, and the Gemini key has no dollar limit of ours.
+- **Tests:** the public code starts a v1 and a v2 trial with no secret set, the private code is never shown, the daily limit still holds. The full suite ran in the commit hook.

@@ -12,10 +12,11 @@ rule `JUSTIFIED` or `NOT JUSTIFIED` on their own. The three rulings are shown si
 |---|---|---|
 | Who plays the 7 roles | **one** model: Gemini 3.8 Flash | **7 different** models from 7 families ([roster](#the-two-versions)) |
 | Read a saved trial (free, no login) | [Live app](https://tribunal-1.streamlit.app/) > **Trials** > filter **v1 (one model)** | same page > filter **v2 (7 models)** |
-| Run a new trial in the app | **Run a trial** > choose v1 > access code | **Run a trial** > choose v2 > access code |
+| Run a new trial in the app | **Run a trial** > choose v1 > code `1234567890` | **Run a trial** > choose v2 > code `1234567890` |
 | Run it yourself | `uv run python -m tribunal.cli run --version v1` | `uv run python -m tribunal.cli run --version v2` |
 
-New trials cost real API money, so the app asks for an access code. It is not published here: ask the author for it.
+Anyone may start a trial: the access code is **`1234567890`**, and the page shows it too. New trials cost real API money, so they are limited to
+10 for v1 and 3 for v2 a day.
 
 ## Headline findings
 
@@ -85,7 +86,7 @@ Judge A has the same model as v1 on purpose. The roster is in [config.yaml](conf
 | The argument order is shuffled for each judge, with a saved seed | No side is always first, and any order can be repeated |
 | Each v2 model is pinned to one host, without fallback | The same model behaved differently on two hosts (finding 1) |
 | A budget guard runs before every OpenRouter call | Parallel calls and retries cannot spend more than our limit or the key's credit |
-| New trials in the app need an access code and have daily limits | A public page must not be able to spend our quota |
+| New trials in the app have daily limits, and v2 trials a budget check. The access code is public | Reviewers can run a trial, but a public page cannot spend without limit |
 | Temperature is never set | Some providers reject it or ignore it, so both versions use each model's default |
 
 ## Evaluation
@@ -155,8 +156,8 @@ uv run python -m tribunal.cli eval --report           # rebuild the evaluation r
 ```
 
 **Keys, for new trials only:** `cp .env.example .env` and fill in `GEMINI_API_KEY` (v1) and `OPENROUTER_API_KEY` (v2). To start
-trials from the page you also need an `ACCESS_CODE`: put it in `.env`, or copy `.streamlit/secrets.toml.example` to
-`.streamlit/secrets.toml`. Both files are git-ignored. Keys are never written to a run record.
+trials from the page, type the public code above. The keys can also go in `.streamlit/secrets.toml` (copy
+`.streamlit/secrets.toml.example`). Both files are git-ignored. Keys are never written to a run record.
 
 ## Audit trail
 
@@ -194,7 +195,9 @@ and could go out of date.
 
 Good to know:
 
-- **Cost protection:** without an `ACCESS_CODE` the run page is closed. The limits are 10 new v1 trials and 3 new v2 trials a day and 2 at once
+- **Access code:** `app.public_access_code` in `config.yaml` is shown on the run page and is the one that counts. Remove that line to make the code
+  private again: then the `ACCESS_CODE` secret counts, and without one the run page is closed.
+- **Cost protection:** The limits are 10 new v1 trials and 3 new v2 trials a day and 2 at once
   (`app:` in `config.yaml`). A v2 trial starts only if its worst case fits the budget. The counters are in memory and reset when the app restarts,
   so set a spending limit on the API keys too.
 - **Runs are temporary:** the server's disk is wiped on restart. Each trial has a **Download this run (JSON)** button. The demo trials come from the

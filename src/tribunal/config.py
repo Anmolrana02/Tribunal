@@ -207,3 +207,14 @@ def app_settings(cfg: dict[str, Any] | None = None) -> dict[str, int]:
             raise ConfigError(f"app.{key} must be a positive integer, not {value!r}")
         out[key] = value
     return out
+
+
+def public_access_code(cfg: dict[str, Any] | None = None) -> str | None:
+    """``app.public_access_code``: a code the run page shows to everyone, or None to use the private secret."""
+    cfg = cfg if cfg is not None else load_config()
+    value = (cfg.get("app") or {}).get("public_access_code")
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.strip():
+        raise ConfigError(f"app.public_access_code must be text in quotes, not {value!r}")
+    return value.strip()

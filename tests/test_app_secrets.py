@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from tribunal import app_secrets
-from tribunal.config import ConfigError, app_settings
+from tribunal.config import ConfigError, app_settings, public_access_code
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -24,6 +24,14 @@ def test_bad_app_settings_are_refused(bad):
             app_settings(cfg)
     with pytest.raises(ConfigError):
         app_settings({})
+
+
+def test_the_public_access_code_is_optional_and_must_be_text():
+    assert public_access_code({"app": {}}) is None
+    assert public_access_code({"app": {"public_access_code": " abc "}}) == "abc"
+    for bad in (1234567890, "", "  "):
+        with pytest.raises(ConfigError, match="public_access_code"):
+            public_access_code({"app": {"public_access_code": bad}})
 
 
 def test_secrets_win_over_the_environment(monkeypatch):
